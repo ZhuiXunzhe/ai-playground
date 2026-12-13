@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
+<title>云端急递 · 飞鼠邮局</title>
+<meta name="description" content="长按抓住空中邮机，松手飞出，把包裹送到日落海湾。">
+<style>/*STYLE*/</style>
+</head>
+<body>
+<canvas id="sky" aria-label="按住挂钩，松手飞出"></canvas>
+<div id="area">
+<header>
+<a href="../index.html" id="lobby"><svg viewBox="0 0 24 24"><path d="M14 5 7 12 14 19"/></svg>游乐场</a>
+<div id="nav">
+<button data-do="tips" aria-label="玩法">?</button>
+<button data-do="sound" aria-label="声音"></button>
+<button data-do="share" aria-label="分享同局"><svg viewBox="0 0 24 24"><path d="M8 10 16 6M8 14 16 18"/><circle cx="5" cy="12" r="3"/><circle cx="19" cy="5" r="3"/><circle cx="19" cy="19" r="3"/></svg></button></div>
+</header>
+<section id="menu">
+<div class="title">
+<div class="kicker"><span></span> SKY EXPRESS <span></span></div>
+<h1 data-text="云端急递">云端急递</h1>
+<small>飞 鼠 邮 局</small>
+</div>
+<div class="tray">
+<p id="record"></p>
+<div class="picker">
+<button data-do="prev" aria-label="上一条路线">‹</button>
+<button data-do="route"><b id="name"></b><span id="stars"></span></button>
+<button data-do="next" aria-label="下一条路线">›</button>
+</div>
+<div class="options">
+<button data-do="trips" aria-label="选择路线"><svg viewBox="0 0 24 24"><path d="M2 5 9 2 15 5 22 2V19L15 22 9 19 2 22ZM9 2V19M15 5V22"/></svg><span>邮路</span></button>
+<button class="go" data-do="start">开始派送<svg viewBox="0 0 24 24"><path d="M5 4 20 12 5 20Z" fill="currentColor"/></svg></button>
+<button data-do="wardrobe" aria-label="更换飞行服"><svg viewBox="0 0 24 24"><path d="M8 3 Q12 10 16 3 L22 6 20 12 17 10V21H7V10L4 12 2 6Z"/></svg><span>换装</span></button>
+</div>
+</div>
+</section>
+<section id="flight" hidden>
+<div id="row">
+<div class="hud" id="score"></div>
+<div class="hud" id="mail"></div>
+<div class="hud" id="secs"></div>
+<button data-do="pause" aria-label="暂停">Ⅱ</button></div>
+<div id="bar"><div></div></div>
+<div id="message"></div>
+<div id="coach"><div id="instruction"></div><div id="hint"></div></div>
+</section>
+</div>
+<div id="toast" role="status"></div>
+<div id="shade" hidden><article aria-modal="true" role="dialog" aria-labelledby="title"><div id="stripe"></div><button aria-label="关闭" data-do="close" id="close">×</button><div id="sheet"></div></article></div>
+<script>/*DATA*/</script>
+</body>
+</html>

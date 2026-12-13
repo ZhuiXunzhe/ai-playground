@@ -1,0 +1,72 @@
+[
+  {
+    "id": "cloud",
+    "title": "云端急递",
+    "en": "CLOUD POST",
+    "kind": "一键摆荡",
+    "short": "长按挂钩，松手飞越天台",
+    "goal": "完成一次投递",
+    "color": "#ffcf87",
+    "ink": "#f57838",
+    "cover": "夕阳下的小飞鼠靠弹力绳穿越屋顶",
+    "storage": "cloudpost-v1",
+    "field": "stars",
+    "badge": "M3 7 12 3 21 7V17L12 21 3 17ZM3 7 12 12 21 7M12 12V21M8 5 17 9V13"
+  },
+  {
+    "id": "echo",
+    "title": "影子搭档",
+    "en": "ECHO PARTNER",
+    "kind": "时差解谜",
+    "short": "带上三步前的自己闯关",
+    "goal": "解开任意一关",
+    "color": "#a4e5ca",
+    "ink": "#328d73",
+    "cover": "白猫和影猫站在悬浮的小岛上",
+    "storage": "echo_partner_v1",
+    "field": "best",
+    "badge": "M3 11 4 3 9 7Q12 6 15 7L20 3 21 11Q24 21 12 21T3 11ZM8 12V13M16 12V13M10 16Q12 18 14 16"
+  },
+  {
+    "id": "feast",
+    "title": "怪兽夜市",
+    "en": "MONSTER MARKET",
+    "kind": "限时经营",
+    "short": "猜口味，卡准节拍出餐",
+    "goal": "完成挑战局并得分",
+    "color": "#ffb6c7",
+    "ink": "#e74d78",
+    "cover": "怪兽们在灯笼下期待美味小串",
+    "storage": "starlitFeast1",
+    "field": "best",
+    "badge": "M3 20 20 3M9 6 13 2 22 11 18 15ZM3 12 7 8 16 17 12 21Z"
+  },
+  {
+    "id": "race",
+    "title": "夜弧疾驰 2",
+    "en": "NEON APEX II",
+    "kind": "街机竞速",
+    "short": "选台跑车，漂移冲线",
+    "goal": "完成任意一场比赛",
+    "color": "#b4d9ff",
+    "ink": "#3d7ac4",
+    "cover": "橙色跑车加速冲过霓虹跨海桥",
+    "storage": "neonApex_v2",
+    "field": "record",
+    "badge": "M5 22V3M5 4H20L17 9 20 14H5ZM10 4V14M15 4V14M5 9H17"
+  },
+  {
+    "id": "sea",
+    "title": "晚安星海 2",
+    "en": "STAR TIDE II",
+    "kind": "音乐探索",
+    "short": "画洋流，给朋友寄旋律",
+    "goal": "点亮一关或每日漂流",
+    "color": "#ccc2ff",
+    "ink": "#8562cc",
+    "cover": "发光水母在珊瑚间彼此相遇",
+    "storage": "starTide2.1",
+    "field": "scores",
+    "badge": "M3 13Q3 3 12 3T21 13Q18 17 15 13Q12 17 9 13Q6 17 3 13ZM7 17Q4 19 7 21M12 17V22M17 17Q14 19 17 21M9 10V11M15 10V11"
+  }
+]

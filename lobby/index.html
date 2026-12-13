@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>AI 游乐场 · 夜弧疾驰 2 & 晚安星海</title>
-<meta name="description" content="在霓虹弯道上漂移，或在星海里画一首歌。两款手机、电脑都能玩的原创小游戏。">
+<title>AI 游乐场 · 和朋友一起玩</title>
+<meta name="description" content="与影子搭档解谜，在天台间飞行，为小怪兽烤一串星糖。五款原创游戏，打开就能玩。">
 <link rel="icon" href="assets/star.svg" type="image/svg+xml">
-<link rel="stylesheet" href="arcade.css">
+<link rel="stylesheet" href="arcade.css?v=2">
 </head>
 <body>
 <svg class="icons" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -31,23 +31,17 @@
   </g></svg>
  </div>
  <div class="games">
-  <article class="race">
-   <a class="game" href="race/index.html" aria-label="开玩夜弧疾驰 2">
-    <div class="cover"><img src="assets/race.webp" alt="橙色跑车亮起蓝色尾焰，穿过霓虹跨海桥" fetchpriority="high"><b><i></i>街机竞速</b></div>
-    <div class="detail"><div><small>NEON APEX  /  02</small><h2>夜弧疾驰 <i>2</i></h2><p>8 辆赛车，5 条赛道，漂移冲线。</p></div><span class="go"><svg><use href="#play"/></svg>开玩</span></div>
-   </a>
-   <button class="share" data-share="1" aria-label="分享夜弧疾驰 2"><svg><use href="#share"/></svg></button>
-  </article>
-  <article class="sea">
-   <a class="game" href="sea/index.html" aria-label="开玩晚安星海">
-    <div class="cover"><img src="assets/sea.webp" alt="小水母漂浮在月光照亮的星海里" fetchpriority="high"><b><i></i>音乐解谜</b></div>
-    <div class="detail"><div><small>STAR TIDE</small><h2>晚安星海</h2><p>划过星星，把旋律寄给朋友。</p></div><span class="go"><svg><use href="#play"/></svg>开玩</span></div>
-   </a>
-   <button class="share" data-share="2" aria-label="分享晚安星海"><svg><use href="#share"/></svg></button>
+  <!--CARDS-->
+  <article class="passport">
+   <div class="ticket"><small>PLAY PASS ✦</small><strong id="total">0 / {{COUNT}}</strong></div>
+   <h2>游乐护照</h2>
+   <div id="medals" aria-hidden="true"></div>
+   <p id="status">每款游戏，藏着一枚印章。</p>
+   <button id="passport">查看任务　↗</button>
   </article>
  </div>
 </main>
-<footer><span><svg viewBox="0 0 28 24" fill="none" stroke="currentColor" stroke-width="2.1"><rect x="1.5" y="2" width="19" height="14" rx="2"/><path d="M10 16v5H5h11"/><rect fill="#f8f7ee" x="16" y="7" width="10" height="15" rx="2"/><path d="M20 19h2"/></svg>手机和电脑都能玩 · 免安装</span><a href="https://github.com/ZhuiXunzhe/ai-playground" target="_blank" rel="noopener">GitHub ↗</a></footer>
+<footer><span><svg viewBox="0 0 28 24" fill="none" stroke="currentColor" stroke-width="2.1"><rect x="1.5" y="2" width="19" height="14" rx="2"/><path d="M10 16v5H5h11"/><rect fill="#f8f7ee" x="16" y="7" width="10" height="15" rx="2"/><path d="M20 19h2"/></svg>手机和电脑都能玩 · 免安装</span><a href="sea/classic/index.html">初代星海</a><a href="https://github.com/ZhuiXunzhe/ai-playground" target="_blank" rel="noopener">GitHub ↗</a></footer>
 <dialog aria-labelledby="dialogTitle">
  <button class="close" aria-label="关闭">×</button><h2 id="dialogTitle"></h2>
  <img id="code" alt="游戏二维码" width="208" height="208">
@@ -56,6 +50,14 @@
  <div class="actions"><button class="copy">复制链接</button><button class="send" hidden>系统分享</button></div>
  <div id="info" role="status"></div>
 </dialog>
-<script src="arcade.js"></script>
+<dialog id="book" aria-labelledby="caption">
+ <button class="close" aria-label="关闭护照">×</button>
+ <small>PLAY PASS</small><h2 id="caption">我的游乐护照</h2>
+ <div id="missions"></div>
+ <p id="private"></p>
+ <div class="actions"><button id="surprise">抽一款玩</button><button id="souvenir" hidden>保存纪念卡</button></div>
+ <div id="award"></div>
+</dialog>
+<script src="arcade.js?v=2"></script>
 </body>
 </html>
