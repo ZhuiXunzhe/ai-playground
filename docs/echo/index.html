@@ -1,0 +1,1927 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="theme-color" content="#344580"><title>影子搭档 · 云上猫旅</title>
+<style>
+:root{--ink:#25345f;--gold:#ffe095;--glass:linear-gradient(150deg,#293861dc,#141d4bd9);--text:#fffaf1;--light:#acefee;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;color:var(--text);-webkit-tap-highlight-color:transparent}
+*{box-sizing:border-box;-webkit-user-select:none;user-select:none}html,body{position:fixed;inset:0;margin:0;background:#33447f;overflow:hidden;overscroll-behavior:none}
+#air,#app{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+#app{top:env(safe-area-inset-top);bottom:env(safe-area-inset-bottom);left:env(safe-area-inset-left);right:env(safe-area-inset-right);width:auto;height:auto;pointer-events:none}
+button,a{font:inherit;font-weight:650;touch-action:manipulation;color:var(--text);border:1px solid #fbfff952;background:var(--glass);border-radius:32px;min-width:44px;min-height:44px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;box-shadow:inset 0 1px 1px #fff3,0 5px 13px #16285019;padding:9px 15px;transition:transform .15s,filter .2s;flex-shrink:0;pointer-events:auto}
+button:active,a:active{transform:translateY(2px) scale(.96);filter:brightness(1.2)}button:disabled{opacity:.47;cursor:default}
+button:focus-visible,a:focus-visible{outline:3px solid #fcd787;outline-offset:3px}
+@media(hover:hover){button:not(:disabled):hover,a:hover{filter:brightness(1.15)}}
+svg{width:21px;height:21px;flex:none;vertical-align:middle}
+[hidden]{display:none!important}
+header{position:absolute;top:clamp(10px,2.8vh,30px);left:4%;right:4%;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;z-index:5}
+#music{margin-left:auto}.circle{padding:0;width:44px;height:44px}
+#title,#hud,#controls,#entry,#banner,#toast{position:absolute;left:50%;transform:translateX(-50%);text-align:center;width:100%}
+#title{top:12.3%;text-shadow:0 3px 24px #474b90b8}
+.en{letter-spacing:.27em;font-weight:800;color:var(--light);font-size:11px}
+#title .en{color:#fff8cc;font-weight:900;letter-spacing:.35em}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(39px,min(12.4vw,8.8vh),90px);letter-spacing:.025em;font-weight:950;color:#fff7d9;line-height:1.27;transform:rotate(-4deg);text-shadow:0 .075em #eb8361,0 .105em #513e80,0 .17em .45em #392e83;-webkit-text-stroke:.04em #4a3872;paint-order:stroke fill}
+h1 span{color:#a5ffff;text-shadow:0 .075em #6288d5,0 .105em #513e80,0 .17em .45em #392e83}
+#title p{font-size:13px;font-weight:650;letter-spacing:.1em;margin-top:13px;color:#fffdec;text-shadow:0 2px 6px #302768}
+#entry{bottom:5.3%;display:grid;justify-items:center;gap:13px}
+.main{color:#432c47;border:2px solid #fff7cd;background:linear-gradient(#fff0a7,#ffbb69);box-shadow:0 4px #be6446,0 8px 20px #321c5344;font-weight:850;min-width:130px}
+#entry .main{min-width:min(69vw,270px);font-size:19px;min-height:58px;letter-spacing:.04em;gap:18px}
+.main small{font-size:12px;font-weight:650;color:#864e44}
+.row{display:flex;align-items:center;justify-content:center;gap:9px}
+#entry .row{font-size:14px}.muted{font-size:13px;line-height:1.55;color:#ced4f0}
+#entry .muted{color:#fff1d6;text-shadow:0 1px 4px #222656;font-size:14px}
+#hud{top:10.7%;max-width:450px;padding:0 10px;text-shadow:0 2px 7px #1e17437c}
+h2{font-size:24px;font-weight:800;letter-spacing:.03em}
+#hud .en{color:#fff4b8;letter-spacing:.13em}
+#hud .stats{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:7px;flex-wrap:wrap;font-size:13px;font-weight:750}
+.stats span{background:#292f607a;border:1px solid #fffffe3b;padding:4px 12px;border-radius:22px;display:flex;align-items:center;gap:6px}
+.stats strong{color:var(--gold);font-size:15px}.stats i{font-style:normal;color:var(--light);font-size:15px}
+#banner{bottom:calc(var(--pad) + 6.5%);display:grid;justify-items:center;gap:7px;padding:0 7px}
+#clue{background:#1a214dcc;border:1px solid #ffd5997c;border-radius:18px;padding:8px 13px;font-size:13px;line-height:1.42;max-width:min(97%,510px);color:#fffdea;letter-spacing:.01em}
+#queue{display:flex;align-items:center;justify-content:center;gap:6px;height:34px;border-radius:30px;font-size:13px;color:#ddfffe;background:#1e24578f;padding:3px 12px}
+#queue i{font-size:15px;font-weight:800;font-style:normal;width:25px;height:25px;border-radius:50%;display:grid;place-items:center;background:#202a55aa}
+#queue i:first-of-type{color:#162548;background:#a1ffef}
+#queue i.wait{font-size:12px}#queue b{color:#9ef2f7}
+#play{--k:clamp(42px,min(5.9vh,14.5vw),57px);--pad:calc(var(--k) * 3 + 8px)}
+#controls{bottom:3%;width:min(94%,530px);display:flex;align-items:center;justify-content:space-around;gap:6px}
+.cmds{display:grid;gap:11px;justify-items:center}.cmds button{font-size:13px;padding:8px 10px;min-width:68px}
+.cmds svg{width:18px;height:18px}
+.pad{display:grid;grid-template-columns:repeat(3,var(--k));grid-template-rows:repeat(3,var(--k));gap:4px;justify-content:center}
+.pad button{border-radius:17px;min-width:0;min-height:0;padding:0;border-color:#fff9}
+.pad svg{width:26px;height:26px}
+.pad button:nth-child(1){grid-area:1/2}.pad button:nth-child(2){grid-area:2/3}.pad button:nth-child(3){grid-area:3/2}.pad button:nth-child(4){grid-area:2/1}.pad button:nth-child(5){grid-area:2/2;color:var(--ink);background:linear-gradient(#fff7cf,#ffc976);gap:0;flex-direction:column;border-color:white;font-size:10px}
+.pad button:nth-child(5) svg{width:22px;height:22px}
+#toast{top:25%;width:max-content;padding:9px 16px;font-size:14px;font-weight:700;color:#fff5be;background:#151b4cec;border-radius:20px;max-width:90%;z-index:5;opacity:0;transition:opacity .18s}
+#toast.on{opacity:1}
+#veil{position:fixed;inset:0;display:grid;place-items:center;padding:max(11px,env(safe-area-inset-top)) 13px max(14px,env(safe-area-inset-bottom));background:#1017368e;backdrop-filter:blur(8px);z-index:10;touch-action:pan-y}
+section{width:min(420px,100%);max-height:100%;overflow:auto;overscroll-behavior:contain;background:radial-gradient(ellipse at top,#425587,#18204b 76%);border:1px solid #e7eaff73;border-radius:30px;position:relative;padding:30px 20px 25px;text-align:center;box-shadow:0 20px 45px #181b4344}
+#close{position:absolute;right:9px;top:8px;background:none;box-shadow:none;border:0;font-size:24px}
+h3{font-size:26px;letter-spacing:.04em;margin:7px 0 11px}
+section p{color:#e1edff;font-size:14px;line-height:1.8;margin:9px 0 15px}section b{color:#ffe4a5}
+section .row{margin-top:15px;flex-wrap:wrap}section button{font-size:14px}
+#levels{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:11px auto 15px}
+#levels button{display:grid;padding:7px 0;gap:3px;border-radius:13px;background:#1b265b80;font-size:13px}
+#levels .active{border-color:#a3f5fb;background:#4f739885}
+#levels span{font-size:12px;letter-spacing:.12em;color:#ffdc83}
+.earned{font-size:39px;color:#ffd378;letter-spacing:.11em;text-shadow:0 3px #854067;line-height:1.35}
+.tutorial{text-align:left;line-height:1.75}.tutorial b{display:block;margin-top:8px}
+input{width:100%;font-size:16px;user-select:text;-webkit-user-select:text;padding:10px 14px;border-radius:15px;border:0;color:#202449;margin-top:12px}
+#copyState{font-size:13px;color:#a0ffed;margin:11px 0 0}
+@media(min-width:790px) and (min-height:620px){
+ #hud{top:3%}#play{--k:46px}
+ #controls{bottom:2.4%;width:min(93%,590px);gap:15px}
+ .cmds{display:flex;gap:11px}.cmds button{min-width:85px;font-size:14px}
+ #banner{bottom:calc(var(--pad) + 3.6%)}
+ #title{top:6%}#entry{bottom:4%}
+}
+@media(max-height:705px) and (orientation:portrait){
+ #title{top:11%}#title p{margin-top:7px;font-size:12px}#entry{gap:10px;bottom:3.8%}#entry .main{min-height:47px;font-size:17px}
+ #hud{top:11%}h2{font-size:21px}#hud .stats{margin-top:3px;gap:5px;font-size:12px}
+ #controls{bottom:1.8%}#banner{bottom:calc(var(--pad) + 3.9%);gap:4px}#clue{font-size:12px;padding:6px 10px}#queue{height:29px}
+ .cmds button{padding:8px;font-size:12px;min-width:62px}
+}
+@media(max-width:355px){.cmds button{padding:7px;gap:4px;min-width:60px}.cmds svg{width:15px}}
+@media(max-height:620px) and (orientation:landscape){
+ #title,#entry{left:77%;width:44%}
+ #title{top:18%}h1{font-size:min(6vw,12.6vh)}#title p{font-size:12px;margin-top:7px}
+ #entry{bottom:8%;gap:10px}#entry .main{min-width:min(34vw,240px);min-height:44px;font-size:16px}#entry .row button{font-size:12px;padding:7px 11px}
+ #entry .muted{font-size:12px}
+ header{top:7px;left:10px;right:10px}
+ header button,header a,.circle{min-width:37px;min-height:37px;height:37px;font-size:12px}
+ #hud,#controls,#banner{left:77%;width:44%}
+ #hud{top:5px;padding:0;max-width:100%}h2{font-size:18px;margin:0 0 2px}#hud .en{font-size:10px}
+ #hud .stats{margin-top:4px;gap:4px;font-size:11px}
+ .stats span{padding:3px 8px}.stats strong,.stats i{font-size:13px}
+ #play{--k:clamp(36px,12vh,57px)}#controls{bottom:4%;padding:0 8px}
+ #banner{bottom:calc(var(--pad) + 9%);gap:4px}
+ #clue{font-size:12px;padding:6px 9px}#queue{height:27px;font-size:12px}
+ #queue i{width:21px;height:21px}
+ .cmds button{font-size:12px;min-width:46px;padding:7px;flex-direction:column;gap:2px}
+ #toast{left:29%;top:7%;max-width:50%}#app.play header{right:47%}
+ .pad button{border-radius:12px}.pad button:nth-child(5) svg{height:18px}
+}
+@media(max-height:335px) and (orientation:landscape){#entry .muted{display:none}#hud .en{display:none}#banner{bottom:calc(var(--pad) + 7%)}.cmds{gap:5px}#controls{bottom:3%}}
+</style></head>
+<body><canvas id="air" aria-label="漂浮岛棋盘，用方向键、滑动或点相邻格移动"></canvas>
+<div id="app">
+<header><button id="back"></button><button class="circle" id="music" aria-label="声音"></button><button class="circle" id="guide" aria-label="帮助"></button></header>
+<div id="title"><div class="en">AFTERPAWS</div><h1><span>影子</span>搭档</h1><p>一路同行，和几步前的自己</p></div>
+<div id="entry"><div class="muted" id="progress"></div><button class="main" id="begin"></button><div class="row"><button data-go="select">选关</button><button data-go="share">邀请搭档</button></div></div>
+<div id="play" hidden><div id="hud"><div id="number" class="en"></div><h2 id="levelName"></h2><div class="stats"></div></div>
+<div id="banner"><div id="clue"></div><div id="queue"></div></div>
+<div id="controls"><div class="cmds"><button data-go="undo"></button><button data-go="restart"></button></div><div class="pad"></div><div class="cmds"><button data-go="hint"></button><button data-go="select"></button></div></div></div>
+<div id="toast" role="status"></div>
+</div>
+<div id="veil" hidden><section role="dialog" aria-modal="true" aria-labelledby="head"><button id="close" aria-label="关闭">×</button><div id="panel"></div></section></div>
+<script>
+'use strict';
+const levels = [
+  // 同步基础，月台与日门同时亮起。星片改变最短路，等待不会耗费真实时间。
+  ['初次相遇', 3, '先走到月亮，再等一步，向右进日门。', ['#..*#', 'S.M.G', '*..##']],
+  ['一步之遥', 3, '按中间的爪印原地等，影子也会前进。', ['##.o.', '..#MG', 'S...*']],
+  ['星光绕道', 3, '星片要由白猫拾取，收齐后再去日门。', ['.o.#.', '.*.MG', 'S...#']],
+  ['天台漫步', 4, '月亮是影子的终点，想好最后四步。', ['.o..##', '..#..G', 'S#....', '....M*']],
+  ['回声栈道', 4, '影子踩着紫色菱形时，你能进入紫桥。', ['#.*#o.', 'Sa..A.', '.#.*#G', '..*#M.']],
+  ['等风来', 3, '离开菱形后数三步，第四步跨入紫桥。', ['#o.*#', '...AG', 'S#a#M', '....*']],
+  ['花园守夜', 4, '星星藏在桥那头。必要时原地等一等。', ['*..#.o', 'S..A..', '#a.#G#', '..*M..']],
+  ['折返山谷', 4, '先让影子开桥，再带着它返回。', ['#..o#.#', '..#*#..', 'S.a..A.', '#.*#G#o', '.*.M...']],
+  ['双重奏', 4, '每次进入紫桥，都要让影子重新压住开关。', ['*..#..*', 'S.aA.a.', '..#*##A', 'o.#.MG.']],
+  ['薄冰之上', 3, '冰块离开后会碎。影子的记忆不会消失。', ['..o.##', 'S#*x.M', '.x.x#G', '*o.#..']],
+  ['未寄出的信', 4, '只有脚下的冰块会裂，先计划回来的路。', ['#o..x.#', '..#*#.o', 'S.x..x.', '*x#M..G']],
+  ['琉璃森林', 4, '回忆会穿过裂缝，白猫却不能走回头路。', ['.o.#.o', 'xx.#..', '..a.A.', 'S#x*#M', '*...G.']],
+  ['星河渡口', 3, '踩入蓝色漩涡会瞬间跳至另一个漩涡。', ['.o##p.', '..*.MG', 'S.p#..']],
+  ['半颗月亮', 4, '影子记住你出现在彼岸的位置。', ['*o.*..G', '..p##..', 'S*#o#M.', '..x..p#']],
+  ['双城列车', 4, '把闪现也算作一步，影子会跟随传送。', ['#..o#.G', 'S.a.#M.', '.#p##A#', 'o..*p..']],
+  ['千层海', 4, '碎冰、折跃和桥，可以分开想。', ['Sx..#o.', '.#.A.a.', 'o#.#.#p', '..a#x#*', '*xp#GM.']],
+  [
+    '落日之前',
+    4,
+    '星光比日落更早出现。试着分别访问两座岛。',
+    ['.o.*.o.', 'x#.A.#.', 'S.a#.xM', '.*.#p#G', '..p#..*'],
+  ],
+  [
+    '归来的你',
+    5,
+    '最后一次，与五步前的自己在月光下重逢。',
+    ['*o.#o..', 'x#p#.#x', 'S.a.A..', 'x#.##MG', 'o..*p.*'],
+  ],
+];
+const moves = [
+  ['↑', 0, -1],
+  ['→', 1, 0],
+  ['↓', 0, 1],
+  ['←', -1, 0],
+  ['等', 0, 0],
+];
+function parse(k) {
+  const [title, d, tip, rows] = levels[k],
+    w = rows[0].length,
+    h = rows.length,
+    b = rows.join(''),
+    ports = [],
+    bits = {},
+    mask = [],
+    ice = [];
+  if (rows.some((r) => r.length !== w)) throw Error(title + '地图宽度');
+  for (let i = 0; i < b.length; i++) {
+    if (b[i] === 'p') ports.push(i);
+    if (b[i] === 'o') {
+      bits[i] = 1 << mask.length;
+      mask.push(i);
+    }
+    if (b[i] === 'x') {
+      bits[i] = 1 << ice.length;
+      ice.push(i);
+    }
+  }
+  return {
+    title,
+    d,
+    tip,
+    w,
+    h,
+    b,
+    ports,
+    bits,
+    mask,
+    ice,
+    start: b.indexOf('S'),
+    goal: b.indexOf('G'),
+    moon: b.indexOf('M'),
+    all: (1 << mask.length) - 1,
+  };
+}
+function fresh(L) {
+  return { q: Array(L.d + 1).fill(L.start), s: 0, f: 0 };
+}
+function won(L, v) {
+  return v.q[0] === L.moon && v.q[L.d] === L.goal && v.s === L.all;
+}
+function step(L, v, n) {
+  const [_, dx, dy] = moves[n],
+    p = v.q[L.d],
+    x = (p % L.w) + dx,
+    y = Math.floor(p / L.w) + dy;
+  if (x < 0 || y < 0 || x >= L.w || y >= L.h) return null;
+  let b = x + y * L.w,
+    z = L.b[b];
+  if ('#*_'.includes(z)) return null;
+  if (n !== 4 && z === 'A' && L.b[v.q[0]] !== 'a') return null;
+  if (z === 'x' && v.f & L.bits[b]) return null;
+  if (z === 'p' && n !== 4) b = L.ports[0] === b ? L.ports[1] : L.ports[0];
+  return {
+    q: v.q.slice(1).concat(b),
+    s: v.s | (z === 'o' ? L.bits[b] : 0),
+    f: v.f | (n !== 4 && L.b[p] === 'x' ? L.bits[p] : 0),
+  };
+}
+// 只记下回放队列、已点亮星片与碎冰状态。宽度优先搜索的首个答案恰好是最短解。
+// 数字键避免频繁拼接字符串，棋盘尺寸和延迟限制保证编码精度。
+function code(L, v) {
+  let id = (v.f << 3) + v.s;
+  for (let j = 0; j <= L.d; j++) id = id * L.b.length + v.q[j];
+  return id;
+}
+function solve(L, v = fresh(L)) {
+  const seen = new Set([code(L, v)]),
+    states = [v],
+    parents = [-1],
+    last = [-1];
+  for (let i = 0; i < states.length; i++) {
+    if (won(L, states[i])) {
+      let path = [];
+      while (i > 0) {
+        path.push(last[i]);
+        i = parents[i];
+      }
+      return path.reverse();
+    }
+    for (let j = 0; j < 5; j++) {
+      const b = step(L, states[i], j);
+      if (!b) continue;
+      const key = code(L, b);
+      if (seen.has(key)) continue;
+      seen.add(key);
+      states.push(b);
+      last.push(j);
+      parents.push(i);
+    }
+    states[i] = null;
+  }
+  return null;
+}
+
+const tau = Math.PI * 2,
+  { sin, cos, abs, min, max, round, floor, pow } = Math;
+const clamp = (x, a = 0, b = 1) => min(b, max(a, x)),
+  mix = (a, b, k) => a + (b - a) * k;
+function seeded(n) {
+  return () => (n = (Math.imul(n, 1664525) + 1013904223) >>> 0) / 4294967296;
+}
+let C,
+  sky,
+  W,
+  H,
+  D,
+  scale,
+  ox,
+  oy,
+  theme = 0,
+  time = 0;
+const worlds = [
+  [
+    '#33447f',
+    '#9c93d7',
+    '#ffb6a1',
+    '#ffe3af',
+    '#635a9a',
+    '#9ef9af',
+    '#62d5af',
+    '#499198',
+    '#1b4068',
+    '#367186',
+    '#2e5d81',
+    '#087c70',
+    '#56efbb',
+    '#abe897',
+  ],
+  [
+    '#192956',
+    '#485ab6',
+    '#a990ed',
+    '#feb5b7',
+    '#3c458e',
+    '#c0dcfa',
+    '#7492dc',
+    '#7168b6',
+    '#2a285f',
+    '#52558f',
+    '#363974',
+    '#6050b0',
+    '#b5a0fc',
+    '#fcaff5',
+  ],
+  [
+    '#0e4466',
+    '#45aea5',
+    '#ffbc99',
+    '#ffe6bd',
+    '#476581',
+    '#ffdd94',
+    '#ffa778',
+    '#ba7574',
+    '#443564',
+    '#944e68',
+    '#804569',
+    '#ac475e',
+    '#ff9d7b',
+    '#ffe08c',
+  ],
+];
+let colors = worlds[0];
+function grad(x, y, u, v, ...s) {
+  let g = C.createLinearGradient(x, y, u, v);
+  s.forEach((f, i) => g.addColorStop(i / (s.length - 1), f));
+  return g;
+}
+function shine(x, y, r, f, k = 1) {
+  let g = C.createRadialGradient(x, y, 0, x, y, r);
+  g.addColorStop(0, f);
+  g.addColorStop(1, f + '00');
+  C.save();
+  C.globalAlpha *= k;
+  C.fillStyle = g;
+  C.fillRect(x - r, y - r, r * 2, r * 2);
+  C.restore();
+}
+function paint(f, b, w = 1) {
+  if (f) {
+    C.fillStyle = f;
+    C.fill();
+  }
+  if (b) {
+    C.strokeStyle = b;
+    C.lineWidth = w;
+    C.stroke();
+  }
+}
+function oval(x, y, rx, ry, f, b, w, t = 0) {
+  C.beginPath();
+  C.ellipse(x, y, max(0.01, rx), max(0.01, ry), t, 0, tau);
+  paint(f, b, w);
+}
+function rect(x, y, w, h, r, f, b, d) {
+  C.beginPath();
+  C.roundRect(x, y, w, h, r);
+  paint(f, b, d);
+}
+function line(arr, f, w) {
+  C.beginPath();
+  C.moveTo(...arr[0]);
+  for (let k = 1; k < arr.length; k++) C.lineTo(...arr[k]);
+  paint(null, f, w);
+}
+function poly(arr, f, b, w) {
+  C.beginPath();
+  C.moveTo(...arr[0]);
+  for (let k = 1; k < arr.length; k++) C.lineTo(...arr[k]);
+  C.closePath();
+  paint(f, b, w);
+}
+function star(x, y, r, f, n = 4, b = '', d = 1) {
+  let a = [];
+  for (let i = 0; i < n * 2; i++) {
+    let t = (i * Math.PI) / n,
+      s = i % 2 ? r * (n === 4 ? 0.33 : 0.54) : r;
+    a.push([x + sin(t) * s, y - cos(t) * s]);
+  }
+  poly(a, f, b, d);
+}
+function cloud(x, y, s, light) {
+  C.save();
+  C.translate(x, y);
+  C.scale(s, s);
+  C.beginPath();
+  C.moveTo(-142, 0);
+  C.bezierCurveTo(-80, -8, -90, -36, -60, -31);
+  C.bezierCurveTo(-34, -105, 15, -77, 24, -48);
+  C.bezierCurveTo(72, -65, 67, -28, 81, -23);
+  C.quadraticCurveTo(113, -19, 164, 3);
+  C.quadraticCurveTo(0, 18, -142, 0);
+  paint(grad(0, -62, 0, 5, light + 'db', light + '23'));
+  oval(65, 16, 121, 2, light + '46');
+  C.restore();
+}
+function pine(x, y, s, seed = 0, shade = false) {
+  let [, , , , , , , , dark, , , leaf, lit, edge] = colors;
+  C.save();
+  C.translate(x, y);
+  C.scale(s, s);
+  rect(-4, -26, 8, 29, 2, '#66485f');
+  for (let k = 0; k < 4; k++) {
+    let l = 31 - k * 4,
+      p = -k * 17 - 11;
+    C.beginPath();
+    C.moveTo(0, p - 55);
+    C.quadraticCurveTo(-l * 0.6, p - 21, -l, p - 7);
+    C.quadraticCurveTo(-l - 6, p, 0, p + 3);
+    C.quadraticCurveTo(l + 6, p, l, p - 7);
+    C.quadraticCurveTo(l * 0.5, p - 25, 0, p - 55);
+    paint(grad(-l, p - 31, l, p, k === 3 ? edge : lit, leaf, dark));
+    poly(
+      [
+        [0, p - 51],
+        [4, p - 9],
+        [l * 0.94, p - 5],
+      ],
+      '#05113f20',
+    );
+    oval(-l * 0.47, p - 18, 2.4, 7, lit + 'bb', null, 0, 0.44);
+    if (k % 2) oval(l * 0.42, p - 15, 3, 3, '#ffeb9b');
+  }
+  C.restore();
+}
+function floating(x, y, s, k) {
+  C.save();
+  C.translate(x, y);
+  C.scale(s, s);
+  let g = grad(0, 0, 0, 109, colors[4], colors[4] + '30');
+  poly(
+    [
+      [-77, 0],
+      [79, 0],
+      [54, 46],
+      [40, 39],
+      [18, 87],
+      [0, 64],
+      [-13, 112],
+      [-34, 56],
+      [-57, 49],
+    ],
+    g,
+  );
+  oval(0, 0, 78, 17, colors[4]);
+  for (let i = 0; i < 6; i++) {
+    let q = i * 21 - 53,
+      h = 18 + 26 * (1 + sin(i * 43 + k));
+    poly(
+      [
+        [q - 14, 0],
+        [q, -h],
+        [q + 14, 0],
+      ],
+      colors[4],
+    );
+  }
+  C.fillStyle = grad(0, 0, 0, 196, '#a6ffff', '#8cb8fe00');
+  C.fillRect(14, 4, 14, 196);
+  C.restore();
+}
+// 渐变、群山与云层只在换景或视口变化时绘制，降低手机端持续耗电。
+function backdrop() {
+  let old = C;
+  sky = document.createElement('canvas');
+  sky.width = round(W * D);
+  sky.height = round(H * D);
+  C = sky.getContext('2d');
+  C.scale(D, D);
+  let [a, b, c, d, e] = colors,
+    r = seeded(1022),
+    s = min(H / 660, W / 520),
+    x = W * 0.75,
+    y = H * 0.27,
+    R = min(W * 0.088, H * 0.123);
+  C.fillStyle = grad(0, 0, 0, H, a, b, c, d, b, a);
+  C.fillRect(0, 0, W, H);
+  shine(x, y, R * 2.7, d, 0.7);
+  oval(x, y, R, R, grad(x, y - R, x, y + R, '#fffce4', d + '99'));
+  C.strokeStyle = '#ffffff50';
+  C.lineWidth = 1;
+  for (let i = 0; i < 2; i++) oval(x, y, R * (1.16 + i * 0.13), R * (1.16 + i * 0.13), null, '#fffdcc43', 1);
+  for (let i = 0; i < 420; i++) {
+    let x = W * r(),
+      y = H * 0.43 * r();
+    star(x, y, r() * 2.1, '#fffefcc4');
+  }
+  for (let i = 0; i < 15; i++) {
+    C.globalAlpha = r() * 0.6 + 0.2;
+    cloud(W * r(), H * (0.28 + 0.44 * r()), (0.36 + r() * 0.91) * s, d);
+  }
+  for (let j = 0; j < 3; j++) {
+    C.globalAlpha = 0.17 + j * 0.09;
+    C.beginPath();
+    C.moveTo(0, H);
+    for (let i = 0; i <= 220; i++) {
+      let u = i / 220;
+      C.lineTo(
+        W * u,
+        H *
+          (0.67 +
+            j * 0.113 -
+            0.23 * abs(2 * u - 1) +
+            0.073 * sin(15 * u + j * 9) +
+            0.047 * cos(31 * u + j) +
+            0.018 * sin(u * 81) +
+            r() * 0.02),
+      );
+    }
+    C.lineTo(W, H);
+    paint(grad(0, H * 0.46, 0, H, e, a));
+  }
+  C.globalAlpha = 0.49;
+  floating(W * 0.089, H * 0.27, s * 0.83, 4);
+  floating(W * 0.92, H * 0.49, s * 0.62, 7);
+  for (let i = 0; i < 19; i++) {
+    C.globalAlpha = r() * 0.52 + 0.21;
+    cloud(W * r(), H * (0.76 + 0.19 * r()), (0.56 + r() * 1.19) * s, '#ffe5fa');
+  }
+  C.globalAlpha = 1;
+  C.fillStyle = grad(0, H * 0.55, 0, H, '#34346400', '#16244cab');
+  C.fillRect(0, H * 0.55, W, H * 0.45);
+  C = old;
+}
+function xy(p) {
+  return [((p % L.w) - (L.w - 1) * 0.5) * 100, (floor(p / L.w) - (L.h - 1) * 0.5) * 72];
+}
+function island(i, z) {
+  const [, , , , , light, col, side, dark, stone, deep, leaf, lit, edge] = colors;
+  let r = seeded(178 * (i + 2));
+  let broken = z === 'x' && v.f & L.bits[i],
+    bridge = z === 'A',
+    open = L.b[v.q[0]] === 'a';
+  if (broken) {
+    for (let k = 0; k < 6; k++) {
+      let x = r() * 74 - 37,
+        y = r() * 37 - 9 + sin(time * 1.7 + k) * 2;
+      poly(
+        [
+          [x - 6, y],
+          [x + 2, y - 5],
+          [x + 7, y + 2],
+          [x, y + 10],
+        ],
+        '#dbfaff96',
+      );
+    }
+    return;
+  }
+  if (bridge) {
+    let ready = open || v.q[L.d] === i;
+    for (let k = 0; k < 5; k++) {
+      let x = k * 19 - 47,
+        y = ready ? -31 : -14 + sin(time * 2 + k) * 4;
+      rect(x, y + 8, 17, 61, 4, ready ? '#926bdd' : '#392c72');
+      rect(x, y, 17, 61, 4, ready ? '#dfb2ff' : '#7868ad', '#f2ddff85', 1);
+    }
+    if (!ready) {
+      rect(-21, -23, 42, 46, 12, '#492567ce', '#ebb9ff', 1.9);
+      C.beginPath();
+      C.arc(0, -6, 6, Math.PI, tau);
+      paint(null, '#fff3f7', 3.5);
+      rect(-10, -6, 20, 14, 4, '#ffefff');
+    } else {
+      shine(0, 0, 53, '#f89aff', 0.85);
+      poly(
+        [
+          [0, -13],
+          [17, 0],
+          [0, 13],
+          [-17, 0],
+        ],
+        '#bf62f5',
+        '#fff',
+        2,
+      );
+    }
+    return;
+  }
+  let edgeTile =
+    i + L.w >= L.b.length || L.b[i + L.w] === '_' || L.b[i + L.w] === 'A' || L.b[i + L.w] === 'x';
+  if (edgeTile) {
+    let h = 37 + 51 * r();
+    poly(
+      [
+        [-47, 13],
+        [-47, 37 + h * 0.39],
+        [-26, 37 + h * 0.42],
+        [-7, 37 + h],
+        [18, 37 + h * 0.45],
+        [43, 37 + h * 0.34],
+        [47, 18],
+      ],
+      grad(0, 31, 0, 38 + h, stone, dark),
+    );
+    poly(
+      [
+        [-20, 35],
+        [-8, 35 + h],
+        [17, 36 + h * 0.41],
+        [26, 34],
+      ],
+      deep,
+    );
+    rect(-49, -18, 98, 89, 14, dark);
+    rect(-47, -11, 94, 76, 12, grad(-43, 24, 40, 55, stone, deep));
+    rect(-40, 53, 29, 5, 2, '#86d4d745');
+  }
+  let ice = z === 'x',
+    wall = '#*'.includes(z);
+  rect(-49, -29, 98, 77, 11, ice ? '#6390d7' : side);
+  rect(-49, -35, 98, 74, 12, ice ? '#bbeaff' : wall ? leaf : dark);
+  rect(
+    -49,
+    -36,
+    98,
+    70,
+    12,
+    ice
+      ? grad(-30, -20, 20, 35, '#a1edff', '#6499fc')
+      : wall
+        ? grad(0, -35, 0, 28, leaf, side)
+        : grad(-20, -33, 16, 36, light, col),
+    ice ? '#edffff' : light + 'b5',
+    1.65,
+  );
+  if (ice) {
+    line(
+      [
+        [-37, -29],
+        [-11, -9],
+        [-21, 1],
+        [3, 16],
+        [6, 32],
+      ],
+      '#fff',
+      2.6,
+    );
+    line(
+      [
+        [-11, -9],
+        [11, -11],
+        [24, -3],
+        [46, -9],
+      ],
+      '#ecffff',
+      2.1,
+    );
+  }
+  if (edgeTile) {
+    for (let k = 0; k < 5; k++) {
+      let x = -39 + 18 * k,
+        y = 36 + 8 * r();
+      oval(x, y, 11, 5, leaf);
+      oval(x, y - 3, 10, 4, lit);
+    }
+    if (i % 3 !== 0) {
+      let x = -36 + r() * 52;
+      C.beginPath();
+      C.moveTo(x, 38);
+      C.quadraticCurveTo(x + 10, 61, x - 4, 81);
+      paint(null, leaf, 2.9);
+      for (let j = 0; j < 5; j++)
+        oval(
+          x + sin(j * 0.77) * 3 + 5 * (j % 2 ? 1 : -1),
+          46 + j * 7,
+          5.2,
+          3,
+          j % 2 ? lit : edge,
+          null,
+          0,
+          j % 2 ? -0.6 : 0.55,
+        );
+    }
+  }
+  for (let k = 0; k < 9; k++) {
+    let x = r() * 80 - 40,
+      y = r() * 53 - 27;
+    if (!ice) oval(x, y, 1 + r() * 4, 0.8 + r() * 1.67, k % 2 ? '#fffdd457' : '#30597824');
+  }
+  if (z === '.' || z === 'S') {
+    rect(-38, -27, 76, 53, 10, null, '#ebffe762', 1.5);
+    for (let k = 0; k < 3; k++) oval(-34 + 5 * k, 24, 1.5, 4, leaf + '91', null, 0, k * 0.5 - 0.5);
+    if (i % 3 === 1) star(-34, 19, 4, '#fff5bf', 5);
+  }
+  if (wall) {
+    oval(0, 7, 43, 17, '#18385969');
+    if (z === '#') {
+      // 下排的树冠不能挡住上排的桥锁或目标。
+      let small = playing && i >= L.w && !['#', '*'].includes(L.b[i - L.w]);
+      pine(11, 8, (small ? 0.48 : 0.77) + r() * 0.09, i);
+      pine(-20, 14, 0.39 + r() * 0.12, i);
+    } else
+      for (let j = -1; j < 2; j++) {
+        let h = j === 0 ? (playing && i >= L.w ? 51 : 72) : 41;
+        C.save();
+        C.translate(j * 21, 8);
+        C.rotate(j * 0.23);
+        poly(
+          [
+            [-14, -h * 0.62],
+            [0, -h],
+            [14, -h * 0.62],
+            [11, 0],
+            [-11, 0],
+          ],
+          grad(-10, -h, 14, 3, '#fff1ff', '#7be7ff', '#6969f2'),
+          '#fff2ff',
+          1.4,
+        );
+        poly(
+          [
+            [0, -h],
+            [0, 0],
+            [11, 0],
+            [14, -h * 0.62],
+          ],
+          '#6432cd5e',
+        );
+        line(
+          [
+            [-14, -h * 0.62],
+            [0, -h * 0.43],
+            [14, -h * 0.62],
+          ],
+          '#fffefdc9',
+          1,
+        );
+        C.restore();
+      }
+    for (let j = 0; j < 6; j++) {
+      let x = -33 + r() * 66;
+      oval(x, 18, 9, 6, leaf);
+      oval(x, 15, 8, 5, j % 2 ? edge : lit);
+      if (j % 2) star(x, 12, 5, '#ffce8a', 5);
+    }
+  }
+  if (z === 'o' && !(L.bits[i] & v.s)) {
+    let y = -18 + sin(time * 3 + i) * 4;
+    oval(0, 8, 15, 6, '#64404554');
+    shine(0, y, 50, '#fff29d');
+    star(0, y, 21, '#ff9e3e', 5, '#fffdcd', 2);
+    star(-2, y - 4, 15, '#ffeb79', 5);
+    star(-6, y - 7, 6, 'white');
+  }
+  if (z === 'a') {
+    let lit = v.q[0] === i;
+    oval(0, 2, 35, 24, lit ? '#fff6ff' : '#793bc5', '#f7dbff', 2.4);
+    poly(
+      [
+        [0, -16],
+        [22, 1],
+        [0, 18],
+        [-22, 1],
+      ],
+      lit ? '#bc52ef' : '#eeb2ff',
+      lit ? '#c05df1' : '#fffefd',
+      3,
+    );
+  }
+  if (z === 'M') {
+    oval(0, 4, 39, 25, '#395fb7', '#c8fffd', 3);
+    oval(0, 3, 32, 20, '#2a3779', '#82c8fd', 1.5);
+    C.beginPath();
+    C.moveTo(6, -15);
+    C.bezierCurveTo(-23, -15, -23, 23, 4, 18);
+    C.quadraticCurveTo(16, 16, 18, 7);
+    C.bezierCurveTo(-1, 12, -6, -8, 6, -15);
+    paint('#abffff');
+    star(11, -7, 6, '#e0ffff');
+    shine(2, 2, 39, '#acefff', 0.37);
+  }
+  if (z === 'p') {
+    oval(0, 0, 37, 26, '#1c4caa', '#d8ffff', 3);
+    for (let n = 0; n < 3; n++) {
+      C.beginPath();
+      C.ellipse(0, 0, 30 - n * 7, 19 - 4 * n, 0, time * 3 + n, time * 3 + n + 4.2);
+      paint(null, n % 2 ? '#fff' : '#4afffa', 3);
+    }
+    shine(0, 0, 49, '#74e9ff', 0.55);
+  }
+  if (z === 'G') {
+    let bright = activeWin || v.s === L.all;
+    oval(0, 1, 42, 24, '#dc853f', '#fff9c9', 3);
+    oval(0, 0, 34, 18, '#ffcf62');
+    C.beginPath();
+    C.moveTo(-31, 0);
+    C.lineTo(-31, -34);
+    C.arc(0, -34, 31, Math.PI, tau);
+    C.lineTo(31, 0);
+    paint(grad(0, -62, 0, 0, '#ff9c52dd', '#fffa8f4a'), '#b05432', 13);
+    paint(null, '#ffd172', 9);
+    paint(null, '#fff5b1', 2.5);
+    shine(0, -37, 65, '#ffcb58', bright ? 0.83 : 0.45);
+    C.save();
+    C.translate(0, -36);
+    C.rotate(time * 0.28);
+    for (let j = 0; j < 8; j++) {
+      C.rotate(Math.PI / 4);
+      rect(-1.6, -22, 3.2, 5, 1.6, '#fff4b9');
+    }
+    oval(0, 0, 13, 13, '#ffb526', '#fff9c4', 2.5);
+    C.restore();
+  }
+}
+function cat(x, y, r, ghost, direction, jump, joy = false) {
+  C.save();
+  C.translate(x, y);
+  C.scale(r, r);
+  oval(1, 5, 26 - jump * 0.3, 10, ghost ? '#22245852' : '#29235360');
+  C.translate(0, -jump - 2 * sin(time * 3) * 0.75);
+  let body = ghost ? '#363489' : '#fff7dc',
+    shade = ghost ? '#191550' : '#e99779',
+    lit = ghost ? '#a2f3fd' : '#fffbde',
+    eye = ghost ? '#9bfaf9' : '#39294c',
+    tip = ghost ? '#6ccdf7' : '#ff8c49',
+    d = direction || 1;
+  if (ghost) {
+    C.globalAlpha = 0.88;
+    shine(0, -29, 54, '#80ffff', 0.6);
+  }
+  C.lineCap = 'round';
+  C.beginPath();
+  C.moveTo(-8 * d, -4);
+  C.bezierCurveTo(-34 * d, 0, -40 * d, -14, -35 * d, -21 + sin(time * 4) * 5);
+  paint(null, shade, 11);
+  paint(null, tip, 8);
+  oval(0, -12, 19, 18, grad(0, -17, 0, 7, body, shade), ghost ? lit : '#b96e5e', 1.2);
+  for (let k of [-1, 1]) oval(k * 12, 2, 7.2, 5.6, body, shade, 1.5);
+  poly(
+    [
+      [-12, -16],
+      [-23, -10],
+      [-30, -4],
+      [-14, -5],
+      [7, -15],
+    ],
+    ghost ? '#89f6fb' : '#f76d3a',
+  );
+  rect(-20, -22, 40, 11, 5, ghost ? '#70edfb' : '#f65033');
+  C.save();
+  C.translate(0, -37 + sin(time * 3) * 1.1);
+  C.rotate(d * 0.044 + sin(time * 2) * 0.032);
+  for (let k of [-1, 1]) {
+    C.save();
+    C.scale(k, 1);
+    C.beginPath();
+    C.moveTo(7, -16);
+    C.quadraticCurveTo(25, -37, 26, -26);
+    C.lineTo(28, -4);
+    C.closePath();
+    paint(ghost ? body : k == 1 ? tip : body, ghost ? lit : shade, 2);
+    poly(
+      [
+        [14, -14],
+        [23, -24],
+        [24, -10],
+      ],
+      ghost ? '#847dfb' : '#ffa192',
+    );
+    C.restore();
+  }
+  C.beginPath();
+  C.moveTo(-29, 3);
+  C.bezierCurveTo(-32, -27, 28, -31, 29, 2);
+  C.bezierCurveTo(36, 31, -34, 29, -29, 3);
+  paint(
+    grad(-5, -19, 6, 23, ghost ? '#5752bb' : '#ffffff', body, body, ghost ? '#32266c' : '#ffe0ab'),
+    ghost ? lit : shade,
+    1.7,
+  );
+  if (ghost) star(0, -10, 6, lit, 4);
+  else {
+    for (let k = -1; k <= 1; k++) oval(k * 6, -14, 2.35, 5.7 - abs(k) * 1.3, k === 0 ? '#ffb562' : '#ffd49a');
+  }
+  for (let k of [-1, 1]) {
+    let x = k * 12 + d * 1.8;
+    if (joy || sin(time * 1.84 + (ghost ? 0 : 2)) > 0.993) {
+      C.beginPath();
+      C.arc(x, 6, 3.8, 3.38, 6.08);
+      paint(null, eye, 2.6);
+    } else {
+      oval(x, 4, 3.2, 4.7, eye);
+      oval(x - 1, 2.5, 1.15, 1.3, 'white');
+    }
+    oval(k * 19, 9, 4, 2.5, ghost ? '#8981fc' : '#ffa799');
+  }
+  C.beginPath();
+  C.moveTo(-5, 10);
+  C.quadraticCurveTo(-3, 14, 0, 10);
+  C.quadraticCurveTo(3, 14, 5, 10);
+  paint(null, eye, 1.45);
+  C.restore();
+  oval(0, -12, 4, 4, ghost ? '#65fffc' : '#ffba34', lit, 1);
+  C.restore();
+  C.globalAlpha = 1;
+}
+
+const $ = (s) => document.querySelector(s),
+  canvas = $('#air'),
+  context = canvas.getContext('2d', { alpha: false }),
+  app = $('#app'),
+  veil = $('#veil'),
+  panel = $('#panel');
+const icon = {
+  left: 'M14 5L7 12 14 19',
+  music: 'M9 17V6L20 4V15M9 9L20 7M9 17a3.2 2.7 0 1 0 .01 .01M20 15a3.2 2.7 0 1 0 .01 .01',
+  mute: 'M4 4L20 20M10 17a3 3 0 1 1-.01-.01M10 17V10M10 6V4L19 3V11',
+  guide: 'M8 8A4 4 0 1 1 14 11L12 13V14M12 18V18.2M12 2A10 10 0 1 1 11.99 2',
+  paw: 'M5 16Q12 6 19 16Q22 22 15 21Q12 20 9 21Q2 22 5 16ZM5 10A1.4 2 0 1 1 4.99 10M10 7A1.4 2.2 0 1 1 9.99 7M15 7A1.4 2.2 0 1 1 14.99 7M20 10A1.4 2 0 1 1 19.99 10',
+  restart: 'M4 10A8.2 8.2 0 1 1 5 17M3 4V11H10',
+  undo: 'M8 5L3 10 8 15M4 10H14A5.5 5.5 0 1 1 14 21H10',
+  select: 'M3 3H10V10H3ZM14 3H21V10H14ZM3 14H10V21H3ZM14 14H21V21H14Z',
+  hint: 'M15 17Q15 15 18 12A7 7 0 1 0 6 12Q9 15 9 17ZM10 21H14',
+  link: 'M8 11L16 6M8 13L16 18M5 9A3 3 0 1 1 4.99 9M19 2A3 3 0 1 1 18.99 2M19 16A3 3 0 1 1 18.99 16',
+  arrow: 'M5 13L12 6 19 13M12 6V20',
+};
+const svg = (key, angle = 0) =>
+  '<svg viewBox="0 0 24 24" style="transform:rotate(' +
+  angle +
+  'deg)" fill="none" stroke="currentColor" stroke-width="2.15" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="' +
+  icon[key] +
+  '"/></svg>';
+const button = (key, s, main = false) =>
+  '<button data-go="' + key + '"' + (main ? ' class="main"' : '') + '>' + s + '</button>';
+let data = { paths: {}, best: Array(18).fill(0), sound: true, last: 0 },
+  memory = false;
+try {
+  let old = JSON.parse(localStorage.getItem('echo_partner_v1'));
+  if (Array.isArray(old?.best) && old.best.length === 18) {
+    data.best = old.best.map((n) => (Number.isSafeInteger(n) && n >= 0 ? n : 0));
+    data.sound = old.sound !== false;
+    if (old.paths && typeof old.paths === 'object')
+      for (let k = 0; k < 18; k++) {
+        let route = old.paths[k];
+        if (typeof route === 'string' && route.length <= 300) data.paths[k] = route;
+      }
+    if (Number.isInteger(old.last)) data.last = clamp(old.last, 0, 17);
+  }
+} catch {
+  memory = true;
+}
+const params = new URLSearchParams(location.search),
+  challenge = Number(params.get('level')) - 1,
+  target = Number(params.get('steps')),
+  seenChallenge = Number.isInteger(challenge) && challenge >= 0 && challenge < 18;
+let level = seenChallenge ? challenge : data.last,
+  playing = false,
+  activeWin = false,
+  L,
+  v,
+  states = [],
+  keys = [],
+  par = 0,
+  elapsed = 0,
+  last = 0,
+  lastMove = -2,
+  former = null,
+  dir = 1,
+  burst = [],
+  wobble = 0,
+  promptMove = -1,
+  queue = [],
+  hintText = '',
+  nonce = 0,
+  completion = null,
+  sparkles = [],
+  preview = false,
+  focusBack = null;
+let ac = null,
+  out = null,
+  hover = null,
+  toastTimer;
+const chapters = ['霞光群岛', '星夜森林', '余晖港口'],
+  best = (n) => data.best[n] || 0,
+  complete = () => data.best.filter((x) => x > 0).length;
+const numbered = (n) => String(n + 1).padStart(2, '0'),
+  challenging = () => challenge === level && Number.isInteger(target) && target >= par && target <= 9999;
+const starsFor = (n, limit) => (!n ? 0 : n <= limit ? 3 : n <= limit + 3 ? 2 : 1);
+function save() {
+  try {
+    localStorage.setItem('echo_partner_v1', JSON.stringify(data));
+  } catch {
+    if (!memory) notify('浏览器未开放存储，本次仍可游玩');
+    memory = true;
+  }
+}
+function audio() {
+  if (!data.sound) return;
+  try {
+    if (!ac) {
+      ac = new (window.AudioContext || window.webkitAudioContext)();
+      out = ac.createGain();
+      out.gain.value = 0.21;
+      out.connect(ac.destination);
+    }
+    if (ac.state === 'suspended') ac.resume();
+  } catch {
+    data.sound = false;
+    soundIcon();
+    notify('浏览器未开放音频');
+  }
+}
+function tone(note, l = 0.2, delay = 0, vol = 0.34, type = 'sine') {
+  if (!data.sound || !ac || document.hidden) return;
+  const o = ac.createOscillator(),
+    g = ac.createGain(),
+    t = ac.currentTime + delay;
+  o.type = type;
+  o.frequency.value = 440 * 2 ** ((note - 69) / 12);
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(vol, t + 0.014);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + l);
+  o.connect(g);
+  g.connect(out);
+  o.start(t);
+  o.stop(t + l + 0.01);
+}
+function soundIcon() {
+  $('#music').innerHTML = svg(data.sound ? 'music' : 'mute');
+  $('#music').setAttribute('aria-label', data.sound ? '关闭声音' : '开启声音');
+}
+function notify(message, ms = 1550) {
+  clearTimeout(toastTimer);
+  $('#toast').textContent = message;
+  $('#toast').classList.toggle('on', !!message);
+  toastTimer = setTimeout(() => $('#toast').classList.remove('on'), ms);
+}
+function resize() {
+  const b = canvas.getBoundingClientRect();
+  W = b.width;
+  H = b.height;
+  if (!W || !H) return;
+  D = min(window.devicePixelRatio || 1.5, 2, 2020 / max(W, H));
+  C = context;
+  canvas.width = round(W * D);
+  canvas.height = round(H * D);
+  C.setTransform(D, 0, 0, D, 0, 0);
+  C.lineJoin = 'round';
+  C.lineCap = 'round';
+  sparkles = [];
+  let r = seeded(179);
+  for (let j = 0; j < 54; j++) sparkles.push([W * r(), H * r(), 0.85 + 2.9 * r(), r() * tau]);
+  backdrop();
+  layout();
+}
+function layout() {
+  if (!L) return;
+  let wide = matchMedia('(orientation:landscape) and (max-height:620px)').matches,
+    rect = app.getBoundingClientRect(),
+    a = rect.top,
+    b = rect.bottom,
+    l = rect.left,
+    r = rect.right;
+  if (preview) {
+    a = H * 0.015;
+    b = H * 0.975;
+    l = W * 0.025;
+    r = W * 0.975;
+  } else if (wide) {
+    r = l + rect.width * 0.559;
+    a += playing ? 48 : 10;
+    b -= 6;
+  } else {
+    a = $(playing ? '#hud' : '#title').getBoundingClientRect().bottom + 6;
+    b = $(playing ? '#banner' : '#entry').getBoundingClientRect().top - 6;
+    l += 9;
+    r -= 9;
+  }
+  const vw = L.w * 100 + 4,
+    vh = L.h * 72 + 139;
+  scale = min((r - l) / vw, max(115, b - a) / vh, preview ? 4 : 1.31);
+  ox = (l + r) * 0.5;
+  oy = (a + b) * 0.5 - 18 * scale;
+}
+function demo() {
+  // 起始页展示同一套棋盘和角色。不会以演示状态写入本地通关进度。
+  let b = ['#.*..G#', '..o...*', '*.M..o.', '.#...#.'];
+  L = { w: 7, h: 4, b: b.join(''), d: 4, bits: { 9: 1, 19: 2 }, all: 3, goal: 5, moon: 16 };
+  v = { q: [15, 16, 17, 18, 11], s: 0, f: 0 };
+}
+function resetState() {
+  activeWin = false;
+  completion = null;
+  queue = [];
+  burst = [];
+  former = null;
+  lastMove = -2;
+  states = [];
+  keys = [];
+  dir = 1;
+  promptMove = -1;
+  wobble = 0;
+  hintText = '';
+  nonce++;
+  notify('');
+}
+function showHome() {
+  closePanel();
+  resetState();
+  playing = false;
+  theme = floor(level / 6);
+  colors = worlds[theme];
+  demo();
+  app.className = '';
+  $('#play').hidden = true;
+  $('#entry').hidden = $('#title').hidden = false;
+  $('#back').innerHTML = svg('left') + (location.protocol === 'file:' ? '游戏介绍' : '游乐场');
+  let invited = challenging() && target >= optimal[level],
+    first = complete() === 0 && level === 0;
+  $('#progress').textContent = invited
+    ? '好友在第 ' + (level + 1) + ' 关用了 ' + target + ' 步'
+    : complete()
+      ? '穿过 ' + complete() + ' / 18 座岛屿　·　' + (memory ? '进度仅本次' : '本机已保存')
+      : '白猫进日门 · 影子踩月台';
+  $('#begin').innerHTML =
+    (invited ? '接受挑战' : first ? '开始旅程' : complete() === 18 ? '再玩一关' : '继续旅程') +
+    '<small>' +
+    numbered(level) +
+    '　' +
+    levels[level][0] +
+    ' ›</small>';
+  resize();
+}
+function start(k) {
+  closePanel();
+  resetState();
+  playing = true;
+  level = k;
+  theme = floor(k / 6);
+  colors = worlds[theme];
+  L = parse(k);
+  v = fresh(L);
+  par = optimal[k];
+  data.last = k;
+  save();
+  app.className = 'play';
+  $('#back').innerHTML = svg('left') + '首页';
+  $('#play').hidden = false;
+  $('#entry').hidden = $('#title').hidden = true;
+  $('#number').textContent = chapters[theme] + '　' + numbered(k) + ' / 18';
+  $('#levelName').textContent = L.title;
+  hud();
+  resize();
+  tone(67, 0.41);
+  tone(74, 0.45, 0.13);
+}
+const moveLabel = ['上', '右', '下', '左', '等一步'];
+function suggestion() {
+  if (activeWin) return '日月同步，搭档集合！';
+  if (hintText) return hintText;
+  if (L.b[v.q[0]] === 'a') return '紫桥已开启，现在可以跨过去。';
+  if (L.b[v.q[L.d]] === 'G' && v.s !== L.all) return '日门还缺星光，先收齐金色星片。';
+  if (L.b[v.q[L.d]] === 'G' && v.q.includes(L.moon)) return '在日门原地等，影子正前往月台。';
+  if (L.b[v.q[L.d]] === 'G') return '先踩月亮，再用 ' + L.d + ' 步回到日门。';
+  if (!level && keys.join('') === '11') return '踩到月亮了！点中间的爪印，等一步。';
+  if (!level && keys.join('') === '114') return '再向右走两步，影子就会抵达月亮。';
+  if (v.q[L.d] === L.moon && v.s === L.all) return '现在用 ' + L.d + ' 步去日门，原地等也算一步。';
+  if (level === 0 && keys.length === 1) return '再向右走一步，站上蓝色月亮。';
+  if (level === 0 && states.length) return '白猫进金色日门，影子要同时踩在月亮上。';
+  return L.tip;
+}
+function hud() {
+  let count = L.mask.filter((i) => v.s & L.bits[i]).length;
+  $('.stats').innerHTML =
+    '<span>步数 <strong>' +
+    states.length +
+    '</strong> / ' +
+    par +
+    '</span>' +
+    (L.mask.length ? '<span>星片 <strong>' + count + '/' + L.mask.length + '</strong></span>' : '') +
+    '<span>影子慢 <i>' +
+    L.d +
+    '</i> 步</span>';
+  let q = Array(L.d).fill(4).concat(keys).slice(-L.d);
+  $('#queue').innerHTML =
+    '<b>影子下步</b>' +
+    q.map((i) => '<i class="' + (i === 4 ? 'wait' : '') + '">' + moves[i][0] + '</i>').join('');
+  $('#clue').textContent = suggestion();
+  $('[data-go=undo]').disabled = !states.length;
+  layout();
+}
+function posAt(i) {
+  let [x, y] = xy(i);
+  return [ox + x * scale, oy + y * scale];
+}
+function puff(i, col, count = 18) {
+  let [x, y] = xy(i);
+  for (let n = 0; n < count; n++) {
+    let a = Math.random() * tau,
+      k = Math.random() * 72 + 26;
+    burst.push({
+      x,
+      y: y - 15,
+      u: k * cos(a),
+      v: k * sin(a) - 60,
+      r: 2 + Math.random() * 6,
+      col,
+      t: time,
+      max: 0.36 + 0.52 * Math.random(),
+    });
+  }
+}
+function attempt(n) {
+  if (!playing || !veil.hidden || activeWin) return;
+  if (time - lastMove < 0.138) {
+    if (queue.length < 2) queue.push(n);
+    return;
+  }
+  move(n);
+}
+function move(n) {
+  let next = step(L, v, n),
+    p = v.q[L.d];
+  if (!next) {
+    let [_, dx, dy] = moves[n],
+      to = p + dx + dy * L.w,
+      z = L.b[to];
+    wobble = time + 0.2;
+    tone(39, 0.19, 0, 0.36, 'triangle');
+    if (!queue.length)
+      notify(z === 'A' ? '影子踩住紫菱形时才能过桥' : z === 'x' ? '冰裂开了，试试撤销' : '路被挡住了', 880);
+    queue = [];
+    return;
+  }
+  notify('');
+  nonce++;
+  former = v;
+  states.push(v);
+  keys.push(n);
+  lastMove = time;
+  v = next;
+  hintText = '';
+  promptMove = -1;
+  if (n === 1 || n === 3) dir = n === 1 ? 1 : -1;
+  tone([69, 72, 74, 67, 62][n], 0.21, 0, 0.25);
+  if (former.q[0] !== v.q[0]) tone(55 + (v.q[0] % 4) * 2, 0.24, 0.09, 0.18);
+  let dest = v.q[L.d];
+  if (v.s !== former.s) {
+    puff(dest, '#ffff8a');
+    tone(81, 0.5, 0.09);
+    tone(86, 0.55, 0.19);
+  }
+  if (v.f !== former.f) {
+    puff(p, '#96f4ff');
+    tone(90, 0.22, 0, 0.13);
+  }
+  if (n !== 4 && L.b[dest] === 'p') {
+    puff(dest, '#85fbff');
+    puff(
+      L.ports.find((j) => j !== dest),
+      '#85fbff',
+    );
+    tone(74, 0.4, 0.04);
+    tone(86, 0.5, 0.18);
+  }
+  if (L.b[v.q[0]] === 'a' && former.q[0] !== v.q[0]) {
+    puff(v.q[0], '#f6b3ff');
+    tone(78, 0.39, 0.12);
+  }
+  if (won(L, v)) {
+    activeWin = true;
+    queue = [];
+    puff(L.moon, '#c0ffff', 40);
+    puff(L.goal, '#fff68f', 50);
+    let record = best(level);
+    if (!record || record >= states.length) {
+      data.best[level] = states.length;
+      data.paths[level] = states.length <= 300 ? keys.join('') : '';
+    }
+    data.last = level === 17 ? data.best.findIndex((n) => !n) : level + 1;
+    if (data.last < 0) data.last = 0;
+    save();
+    [64, 67, 71, 76, 79, 83].forEach((n, i) => tone(n, 0.82, 0.11 * i, 0.4));
+    completion = { at: time + 0.86, record };
+  }
+  hud();
+}
+function undo() {
+  if (!states.length || activeWin) return;
+  nonce++;
+  queue = [];
+  v = states.pop();
+  keys.pop();
+  promptMove = -1;
+  hintText = '';
+  former = null;
+  burst = [];
+  lastMove = -2;
+  hud();
+  tone(57, 0.27);
+}
+function helpMove() {
+  if (activeWin) return;
+  queue = [];
+  let token = ++nonce;
+  const remaining = optimalRoutes[level];
+  let path;
+  if (keys.every((n, i) => n === remaining[i])) path = remaining.slice(keys.length);
+  else path = solve(L, v);
+  if (token !== nonce) return;
+  promptMove = path?.[0] ?? -1;
+  hintText = path
+    ? '下一步 ' +
+      moves[promptMove][0] +
+      '　' +
+      (promptMove === 4 ? '原地等' : '向' + moveLabel[promptMove] + '走') +
+      ' · 还需 ' +
+      path.length +
+      ' 步'
+    : '冰路已断，请撤销几步再试。';
+  hud();
+  tone(83, 0.3);
+}
+function openPanel(title, html, label = 'AFTERPAWS') {
+  playback = null;
+  if (veil.hidden) focusBack = document.activeElement;
+  veil.hidden = false;
+  queue = [];
+  hover = null;
+  panel.innerHTML = '<div class="en">' + label + '</div><h3 id="head">' + title + '</h3>' + html;
+  $('section').scrollTop = 0;
+  $('#close').focus({ preventScroll: true });
+}
+function closePanel() {
+  if (veil.hidden) return;
+  playback = null;
+  veil.hidden = true;
+  panel.replaceChildren();
+  if (focusBack?.isConnected) focusBack.focus({ preventScroll: true });
+}
+function levelsMenu() {
+  let all = data.best.reduce((sum, b, i) => sum + starsFor(b, optimal[i]), 0);
+  openPanel(
+    '岛屿航线',
+    '<p>自由选关　·　' +
+      complete() +
+      ' / 18 已过　·　★ ' +
+      all +
+      ' / 54</p><div id="levels">' +
+      levels
+        .map(([name], k) => {
+          let rank = starsFor(best(k), optimal[k]);
+          return (
+            '<button class="' +
+            (k === level ? 'active' : '') +
+            '" data-go="level' +
+            k +
+            '">' +
+            numbered(k) +
+            ' ' +
+            name +
+            '<span>' +
+            '★'.repeat(rank) +
+            '☆'.repeat(3 - rank) +
+            '</span></button>'
+          );
+        })
+        .join('') +
+      '</div><div class="muted">到达得一星，最优步数 +3 以内得两星，最短解得三星。<br>收集 6、12、18 座岛可解锁星光发饰。</div>',
+  );
+}
+function guide() {
+  openPanel(
+    '让日月同时亮起',
+    '<div class="tutorial"><b>① 带白猫穿过云岛</b>滑动屏幕、点相邻格或用方向键移动。收齐星片后，白猫走进金色日门。<b>② 影子会重复你走过的路</b>影子慢 3～5 步。先踩月亮，再在规定步数内到日门。点中间的爪印或按空格可原地等，影子会前进。<b>③ 看清下一步</b>轨迹上的光圈是影子下一站。压住紫菱形即可过桥。薄冰离开后会碎，蓝色漩涡成对传送。<b>键盘</b>方向键或 WASD 移动，Z 撤销，R 重来，H 提示。</div><div class="row">' +
+      button('close', '记住了', true) +
+      '</div>',
+    'HOW TO PLAY',
+  );
+}
+function result(record) {
+  winRecord = record;
+  let steps = states.length,
+    n = starsFor(steps, par),
+    lastLevel = level === 17;
+  let text = challenging()
+    ? target === steps
+      ? '与好友打成平手'
+      : target > steps
+        ? '比好友少 ' + (target - steps) + ' 步'
+        : '比好友多 ' + (steps - target) + ' 步'
+    : steps === par
+      ? '找到了最短路线！'
+      : !record || record > steps
+        ? '刷新个人纪录'
+        : '搭档，又见面啦';
+  if (!record && [6, 12, 18].includes(complete())) text += ' · 解锁星光发饰';
+  openPanel(
+    lastLevel && complete() === 18 ? '十八座云岛，再次相遇' : '日月同步！',
+    '<div class="earned">' +
+      '★'.repeat(n) +
+      '☆'.repeat(3 - n) +
+      '</div><p>' +
+      text +
+      '</p><p>本次 <b>' +
+      steps +
+      '</b> 步　·　最优 <b>' +
+      par +
+      '</b> 步　·　个人最佳 <b>' +
+      best(level) +
+      '</b> 步</p><div class="row">' +
+      button('restart', '重新挑战') +
+      button('share', '分享成绩') +
+      '</div><div class="row">' +
+      button('trace', '看我的回放') +
+      (friendTrace() ? button('friend', '看好友回放') : '') +
+      '</div><div class="row">' +
+      button(lastLevel ? 'select' : 'next', lastLevel ? '回看航线' : '下一关　›', true) +
+      '</div>',
+    numbered(level) + '　' + L.title,
+  );
+}
+function share() {
+  const url =
+    location.protocol === 'file:'
+      ? new URL('https://zhuixunzhe.github.io/ai-playground/echo/')
+      : new URL(location.origin + location.pathname);
+  url.searchParams.set('level', level + 1);
+  if (best(level)) url.searchParams.set('steps', best(level));
+  const recorded = decodeTrace(level, data.paths[level]);
+  if (recorded && recorded.length === best(level) + 1) url.searchParams.set('path', data.paths[level]);
+  let message = best(level)
+    ? '我用 ' + best(level) + ' 步通过了「' + levels[level][0] + '」，来试试！'
+    : '来玩「影子搭档」第 ' + (level + 1) + ' 关吧！';
+  openPanel(
+    '给朋友的挑战',
+    '<p>' +
+      message +
+      '</p><div class="muted">对方打开后可进入同一关，挑战你的个人最佳。' +
+      (url.searchParams.has('path') ? '链接含最佳路线，通关后可看回放。' : '') +
+      '</div><input id="link" readonly aria-label="挑战链接"><div class="row">' +
+      button('copy', '复制链接', true) +
+      (navigator.share ? button('send', '系统分享') : '') +
+      '</div><div id="copyState" role="status"></div>' +
+      (activeWin && level < 17 ? '<div class="row">' + button('next', '下一关　›') + '</div>' : ''),
+    'FRIEND CHALLENGE',
+  );
+  $('#link').value = url.href;
+  $('#link').onclick = () => $('#link').select();
+  $('[data-go=copy]').onclick = async () => {
+    const el = $('#copyState'),
+      link = $('#link');
+    try {
+      await navigator.clipboard.writeText(url.href);
+      el.textContent = '已复制，粘贴给朋友就能玩。';
+    } catch {
+      link.focus();
+      link.select();
+      link.setSelectionRange(0, link.value.length);
+      el.textContent = '长按选中的网址即可复制。';
+    }
+  };
+  if (navigator.share)
+    $('[data-go=send]').onclick = async () => {
+      try {
+        await navigator.share({ title: '影子搭档', text: message, url: url.href });
+      } catch (e) {
+        if (e.name !== 'AbortError' && $('#copyState')) $('#copyState').textContent = '请复制链接分享。';
+      }
+    };
+}
+function command(id) {
+  if (!id) return;
+  audio();
+  if (id.startsWith('level')) {
+    start(+id.slice(5));
+    return;
+  }
+  if (id.startsWith('mv')) {
+    attempt(+id.slice(2));
+    return;
+  }
+  switch (id) {
+    case 'begin':
+      start(level);
+      break;
+    case 'next':
+      start((level + 1) % 18);
+      break;
+    case 'restart':
+      start(level);
+      break;
+    case 'select':
+      levelsMenu();
+      break;
+    case 'share':
+      share();
+      break;
+    case 'trace':
+      playTrace(false);
+      break;
+    case 'friend':
+      playTrace(true);
+      break;
+    case 'toResult':
+      result(winRecord);
+      break;
+    case 'toggle':
+    case 'advance':
+    case 'prev':
+      traceControl(id);
+      break;
+    case 'hint':
+      helpMove();
+      break;
+    case 'undo':
+      undo();
+      break;
+    case 'close':
+      closePanel();
+      if (activeWin) showHome();
+      break;
+    case 'guide':
+      guide();
+      break;
+    case 'home':
+      showHome();
+      break;
+  }
+}
+function setup() {
+  for (let [id, label] of [
+    ['undo', '撤销'],
+    ['restart', '重来'],
+    ['hint', '提示'],
+    ['select', '选关'],
+  ])
+    for (let el of document.querySelectorAll('[data-go=' + id + ']')) el.innerHTML = svg(id) + label;
+  $('[data-go=share]').innerHTML = svg('link') + '邀请搭档';
+  $('.pad').innerHTML = moves
+    .map(
+      (m, n) =>
+        '<button data-go="mv' +
+        n +
+        '" aria-label="' +
+        moveLabel[n] +
+        '">' +
+        (n === 4 ? svg('paw') + '等待' : svg('arrow', 90 * n)) +
+        '</button>',
+    )
+    .join('');
+  soundIcon();
+  $('#guide').innerHTML = svg('guide');
+  $('#music').onclick = () => {
+    data.sound = !data.sound;
+    soundIcon();
+    save();
+    if (data.sound) {
+      audio();
+      if (out) out.gain.value = 0.21;
+      tone(74);
+    } else if (out) out.gain.value = 0;
+  };
+  $('#back').onclick = () => {
+    if (playing) {
+      level = data.last;
+      showHome();
+    } else if (location.protocol === 'file:') guide();
+    else location.assign('../index.html');
+  };
+  $('#guide').onclick = guide;
+  $('#begin').onclick = () => command('begin');
+  $('#close').onclick = () => command('close');
+  document.addEventListener('click', (e) => {
+    if (e.target === veil) command('close');
+    else command(e.target.closest('[data-go]')?.dataset.go);
+  });
+  const map = {
+    ArrowUp: 0,
+    KeyW: 0,
+    ArrowRight: 1,
+    KeyD: 1,
+    ArrowDown: 2,
+    KeyS: 2,
+    ArrowLeft: 3,
+    KeyA: 3,
+    Space: 4,
+  };
+  document.addEventListener('keydown', (e) => {
+    if (e.ctrlKey || e.altKey || e.metaKey) return;
+    if (e.code === 'Escape') {
+      if (!veil.hidden) command('close');
+      else if (playing) showHome();
+      return;
+    }
+    if (!veil.hidden) return;
+    if (e.code === 'Enter' && !playing) {
+      e.preventDefault();
+      command('begin');
+      return;
+    }
+    if (!playing) return;
+    if (e.code in map) {
+      e.preventDefault();
+      if (!e.repeat) command('mv' + map[e.code]);
+    } else if (e.code === 'KeyZ') command('undo');
+    else if (e.code === 'KeyR') command('restart');
+    else if (e.code === 'KeyH') command('hint');
+  });
+  canvas.addEventListener('pointerdown', (e) => {
+    if (!playing || activeWin || !veil.hidden || hover) return;
+    audio();
+    canvas.setPointerCapture(e.pointerId);
+    hover = [e.pointerId, e.clientX, e.clientY];
+  });
+  canvas.addEventListener('pointerup', (e) => {
+    if (!hover || e.pointerId !== hover[0]) return;
+    let dx = e.clientX - hover[1],
+      dy = e.clientY - hover[2];
+    hover = null;
+    if (!playing || activeWin || !veil.hidden) return;
+    if (Math.hypot(dx, dy) >= 16) {
+      attempt(abs(dx) > abs(dy) ? (dx > 0 ? 1 : 3) : dy > 0 ? 2 : 0);
+      return;
+    }
+    let p = v.q[L.d],
+      x = round((e.clientX - ox) / scale / 100 + (L.w - 1) * 0.5),
+      y = round((e.clientY - oy) / scale / 72 + (L.h - 1) * 0.5);
+    if (x < 0 || x >= L.w || y < 0 || y >= L.h) return;
+    let j = moves.findIndex(([_, a, b]) => a + (p % L.w) === x && b + floor(p / L.w) === y);
+    if (j >= 0) attempt(j);
+    else notify('点白猫相邻的格子，或向想去的方向滑动。');
+  });
+  for (let event of ['pointercancel', 'lostpointercapture'])
+    canvas.addEventListener(event, (e) => {
+      if (e.pointerId === hover?.[0]) hover = null;
+    });
+  window.addEventListener('resize', resize);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      queue = [];
+      hover = null;
+      ac?.suspend();
+    } else if (data.sound) ac?.resume();
+  });
+}
+function heroAt(i, ghost) {
+  let p = xy(v.q[i]),
+    f = clamp((time - lastMove) / 0.19),
+    t = 1 - (1 - f) ** 2,
+    jump = 0;
+  if (former && f < 1) {
+    let prev = xy(former.q[i]),
+      jumpSize = former.q[i] === v.q[i] ? 6 : 19;
+    if (abs(prev[0] - p[0]) + abs(prev[1] - p[1]) < 160) {
+      p = p.map((n, k) => mix(prev[k], n, t));
+      jump = sin(f * Math.PI) * jumpSize;
+    } else {
+      if (f < 0.5) p = prev;
+      C.globalAlpha = abs(f - 0.5) * 2;
+      jump = sin(f * Math.PI) * 12;
+    }
+  }
+  let same = v.q[0] === v.q[L.d];
+  if (same) p[0] += ghost ? -21 : 16;
+  let protectedAbove = playing && ['a', 'A', 'G', 'M', 'o', 'p'].includes(L.b[v.q[i] - L.w]);
+  if (protectedAbove) p[1] += 12;
+  let r = playing ? (same ? 0.92 : protectedAbove ? 0.91 : 1.09) : preview ? 1.99 : 1.56;
+  if (!playing) {
+    p = xy(ghost ? 16 : 18);
+    p[1] += sin(time * 1.5) * 4;
+  }
+  cat(p[0], p[1], r, ghost, ghost ? 1 : playing ? dir : -1, jump, activeWin);
+  if (!ghost && complete() >= 6) {
+    let x = p[0] - 17 * r,
+      y = p[1] - 56 * r - jump;
+    star(x, y, 8 * r, complete() >= 12 ? '#ffb846' : '#ff96b8', 5, '#fffee0', 1.7);
+    if (complete() === 18) for (let n of [-1, 1]) star(x + n * 12, y + 2, 4 * r, '#fffda8');
+  }
+  C.globalAlpha = 1;
+}
+function draw() {
+  C = context;
+  C.setTransform(D, 0, 0, D, 0, 0);
+  C.drawImage(sky, 0, 0, W, H);
+  for (let [x, y, r, k] of sparkles) {
+    C.globalAlpha = 0.39 + 0.3 * sin(time * 1.3 + k);
+    star(x + 8 * sin(time * 0.44 + k), (y + H - ((time * r * 1.6) % H)) % H, r * 1.23, '#fffbe3');
+  }
+  C.globalAlpha = 1;
+  C.save();
+  C.translate(ox + max(0, wobble - time) * 19 * sin(time * 83), oy + (playing ? 0 : 5 * sin(time * 1.6)));
+  C.scale(scale, scale);
+  let start = floor(L.w / 2);
+  C.save();
+  C.globalAlpha = 0.62;
+  for (let j = 0; j < 3; j++) {
+    let x = (j - 1) * L.w * 41 + sin(time * 0.8 + j) * 7,
+      y = L.h * 36 + 20;
+    let g = grad(x, y, x, y + 146, '#a4fff8', '#98ddff00');
+    C.fillStyle = g;
+    C.fillRect(x, y, 20 + j * 8, 154);
+    for (let k = 0; k < 7; k++) {
+      let v = y + ((time * 67 + k * 43) % 118);
+      line(
+        [
+          [x + 3 + k * 3, v],
+          [x + 3 + k * 3, v + 18],
+        ],
+        '#fff7c873',
+        1.4,
+      );
+    }
+  }
+  C.restore();
+  for (let i = 0; i < L.b.length; i++) {
+    let z = L.b[i];
+    if (z === '_') continue;
+    let [x, y] = xy(i);
+    C.save();
+    C.translate(x, y);
+    island(i, z);
+    C.restore();
+  }
+  if (playing) {
+    // 接近目标时保留侧边标记，避免角色遮住倒数第二排的机关。
+    for (let [i, tint] of [
+      [L.goal, '#f49238'],
+      [L.moon, '#285fb9'],
+    ]) {
+      let [u, v0] = xy(i);
+      let hot = (i === L.goal && v.q[L.d] === i) || (i === L.moon && v.q[0] === i);
+      rect(u - 33, v0 + 20, 66, 11, 5.5, tint, hot ? '#ffffbb' : '#fffffe9e', hot ? 3 : 1.3);
+      if (hot) star(u, v0 + 25, 10, '#fffed1');
+    }
+    // 显示接下来几步，传送点之间不画横穿整座岛的连线。
+    C.setLineDash([6, 7]);
+    C.lineDashOffset = -time * 17;
+    for (let j = 1; j <= L.d; j++) {
+      let a = xy(v.q[j - 1]),
+        b = xy(v.q[j]);
+      if (abs(a[0] - b[0]) + abs(a[1] - b[1]) < 160) line([a, b], '#efffffcd', 3.4);
+    }
+    C.setLineDash([]);
+    let [x, y] = xy(v.q[1]);
+    oval(x, y, 35, 24, null, '#cdffff', 2.5 + sin(time * 4));
+    if (promptMove >= 0) {
+      let [u, v0] = xy(v.q[L.d]),
+        [_, dx, dy] = moves[promptMove];
+      oval(u + dx * 100, v0 + dy * 72, 42, 29, '#fbffa455', '#fff8b2', 4 + 1.4 * sin(time * 5));
+    }
+  } else {
+    // 两只猫之间连接一条星光回放轨迹。
+    C.beginPath();
+    C.moveTo(-96, -58);
+    C.quadraticCurveTo(0, -133, 96, -58);
+    C.setLineDash([4, 10]);
+    C.lineDashOffset = -time * 14;
+    paint(null, '#fff2c8', 3);
+    C.setLineDash([]);
+    for (let k = 0; k < 3; k++)
+      star(0, -98, 18 - k * 3, ['#ffab21', '#ffd445', '#ffffbc'][k], 5, '#fff8b6', 1);
+  }
+  let a = v.q[0],
+    b = v.q[L.d];
+  if (playing && a > b) {
+    heroAt(L.d, false);
+    heroAt(0, true);
+  } else {
+    heroAt(0, true);
+    heroAt(L.d, false);
+  }
+  for (let q of burst) {
+    let age = time - q.t,
+      f = age / q.max;
+    if (f >= 1) continue;
+    C.globalAlpha = 1 - f;
+    star(q.x + q.u * age, q.y + q.v * age + 108 * age * age, q.r, q.col);
+  }
+  burst = burst.filter((q) => time - q.t < q.max);
+  C.restore();
+}
+// 只接受五个动作组成的完整过关录像。回放不调用玩家移动接口，以免把别人的路线写进个人纪录。
+function decodeTrace(k, raw) {
+  if (typeof raw !== 'string' || !/^[0-4]{1,300}$/.test(raw)) return null;
+  let spec = parse(k),
+    state = fresh(spec),
+    seq = [state];
+  for (let c of raw) {
+    if (won(spec, state)) return null;
+    state = step(spec, state, Number(c));
+    if (!state) return null;
+    seq.push(state);
+  }
+  return won(spec, state) ? seq : null;
+}
+function friendTrace() {
+  if (!challenging()) return null;
+  let path = decodeTrace(level, params.get('path'));
+  return path && path.length - 1 === target ? path : null;
+}
+let playback = null,
+  winRecord = 0;
+function playTrace(friend) {
+  const steps = friend ? friendTrace() : [...states, v];
+  if (!steps) return;
+  const title = friend ? '搭档的旅程' : '我的旅程';
+  openPanel(
+    title,
+    '<canvas id="memory" width="720" height="508" style="display:block;width:100%;border-radius:18px"></canvas><p id="readout"></p><div class="row">' +
+      button('prev', '上一步') +
+      button('toggle', '暂停') +
+      button('advance', '下一步') +
+      '</div><div class="row">' +
+      button('toResult', '回到结算', true) +
+      '</div>',
+    'AFTERPAWS　/　回放',
+  );
+  playback = { steps, at: 0, prev: 0, changed: -2, pause: false, deadline: time + 0.65, drawn: -1 };
+  paintTrace();
+}
+function traceControl(action) {
+  const r = playback;
+  if (!r || !$('#memory')) return;
+  if (action === 'toggle') {
+    if (r.at === r.steps.length - 1) {
+      r.at = 0;
+      r.prev = 0;
+      r.pause = false;
+      r.changed = -2;
+    } else r.pause = !r.pause;
+    r.deadline = time + 0.54;
+  } else {
+    r.pause = true;
+    r.prev = r.at;
+    r.at = clamp(r.at + (action === 'prev' ? -1 : 1), 0, r.steps.length - 1);
+    r.changed = time;
+  }
+  paintTrace();
+}
+function paintTrace() {
+  const r = playback,
+    c = $('#memory');
+  if (!r || !c) return;
+  if (!r.pause && time >= r.deadline) {
+    r.prev = r.at;
+    r.at = min(r.steps.length - 1, r.at + 1);
+    r.changed = time;
+    r.deadline = time + 0.52;
+    if (r.at === r.steps.length - 1) r.pause = true;
+    tone(r.pause ? 79 : 64 + (r.at % 4) * 3, 0.26, 0, 0.21);
+  }
+  if (r.drawn !== r.at) {
+    $('#readout').textContent =
+      '第 ' +
+      r.at +
+      ' / ' +
+      (r.steps.length - 1) +
+      ' 步' +
+      (r.at === r.steps.length - 1 ? '　日月同步！' : '');
+    r.drawn = r.at;
+    $('[data-go=prev]').disabled = !r.at;
+    $('[data-go=advance]').disabled = r.at === r.steps.length - 1;
+  }
+  const label = r.at === r.steps.length - 1 ? '重播' : r.pause ? '播放' : '暂停',
+    button = $('[data-go=toggle]');
+  if (button.textContent !== label) button.textContent = label;
+  // 暂借主场景画笔绘制独立小窗，归还时保持结算局面、存档和步数不变。
+  const old = [C, v, former, lastMove, dir, activeWin];
+  try {
+    C = c.getContext('2d');
+    v = r.steps[r.at];
+    former = r.steps[r.prev];
+    lastMove = r.changed;
+    activeWin = r.at === r.steps.length - 1;
+    dir = v.q[L.d] % L.w < former.q[L.d] % L.w ? -1 : 1;
+    C.save();
+    C.lineJoin = 'round';
+    C.lineCap = 'round';
+    C.drawImage(sky, 0, 0, c.width, c.height);
+    C.translate(c.width / 2, c.height / 2 - 9);
+    let s = min(694 / (L.w * 100), 493 / (L.h * 72 + 102));
+    C.scale(s, s);
+    for (let i = 0; i < L.b.length; i++) {
+      C.save();
+      C.translate(...xy(i));
+      island(i, L.b[i]);
+      C.restore();
+    }
+    C.setLineDash([6, 7]);
+    line(v.q.map(xy), '#edffffcc', 3);
+    C.setLineDash([]);
+    heroAt(0, true);
+    heroAt(L.d, false);
+    C.restore();
+  } finally {
+    [C, v, former, lastMove, dir, activeWin] = old;
+  }
+}
+
+function frame(ms) {
+  time += last ? clamp((ms - last) / 1000, 0, 0.09) : 0.01;
+  last = ms;
+  if (veil.hidden) {
+    if (queue.length && !activeWin && time - lastMove >= 0.16) move(queue.shift());
+    if (completion && time > completion.at) {
+      let r = completion.record;
+      completion = null;
+      result(r);
+    }
+    draw();
+  } else if (playback && $('#memory')) paintTrace();
+  requestAnimationFrame(frame);
+}
+// 预计算的关卡最优解随构建写入，手机无需为显示目标步数进行全图求解。
+const optimalRoutes = [
+    [1, 1, 1, 1, 4],
+    [1, 1, 1, 0, 0, 1, 2],
+    [0, 0, 1, 1, 2, 1, 1, 0, 2],
+    [0, 0, 1, 1, 1, 2, 1, 2, 2, 0, 0, 1, 4],
+    [1, 0, 2, 1, 1, 1, 0, 1, 2, 2, 2, 3, 1, 0, 0, 2],
+    [0, 1, 0, 1, 2, 2, 0, 0, 2, 1, 1, 2, 0, 2, 0],
+    [1, 2, 0, 0, 1, 2, 1, 1, 0, 1, 2, 3, 2, 2, 3, 1, 0, 0, 2],
+    [0, 1, 0, 1, 1, 3, 3, 2, 2, 1, 1, 1, 2, 0, 1, 1, 2, 2, 3, 3, 3, 1, 0, 0, 2],
+    [2, 2, 0, 0, 1, 1, 0, 2, 0, 2, 1, 1, 1, 1, 2, 2, 3, 3, 1, 1, 3, 4],
+    [0, 1, 1, 3, 3, 2, 2, 1, 2, 1, 0, 1, 0, 1, 1, 2, 0, 2],
+    [0, 1, 0, 1, 1, 1, 1, 2, 1, 2, 2, 3, 3, 3, 1, 1, 1, 4],
+    [0, 0, 0, 1, 1, 2, 2, 0, 2, 1, 4, 1, 0, 0, 1, 2, 2, 2, 0, 2, 2, 3],
+    [0, 0, 1, 2, 2, 1, 2, 1, 0, 2],
+    [2, 1, 1, 1, 0, 2, 1, 1, 0, 3, 1, 2, 0, 0, 0, 1, 4],
+    [2, 2, 0, 0, 1, 0, 1, 1, 2, 3, 0, 2, 2, 1, 0, 0, 0, 1, 2, 0],
+    [2, 2, 2, 1, 1, 2, 0, 0, 3, 2, 3, 2, 2, 2, 1, 1, 3, 3, 4],
+    [0, 0, 1, 1, 2, 2, 2, 2, 0, 0, 0, 1, 1, 2, 2, 0, 2, 2, 4],
+    [2, 2, 1, 1, 0, 0, 0, 1, 3, 2, 1, 1, 0, 0, 2, 2, 1, 2, 2, 3, 0, 3, 1, 2, 1, 0, 0, 1, 0, 2, 2],
+  ],
+  optimal = optimalRoutes.map((q) => q.length);
+setup();
+showHome();
+requestAnimationFrame(frame);
+
+</script></body></html>

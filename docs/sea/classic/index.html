@@ -1,0 +1,1293 @@
+<!doctype html><html data-arcade lang="zh-CN"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>晚安星海 · 给你一片会唱歌的海</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}body{margin:0;background:#081130;color:#fff;font:15px -apple-system,"PingFang SC","Microsoft YaHei",sans-serif;overflow:hidden}
+canvas,main{position:fixed;inset:0;width:100%;height:100%}canvas{touch-action:none}
+main{pointer-events:none;max-width:880px;margin:auto;text-align:center}
+button,input{font:inherit;color:inherit;border:1px solid #dff7ff50;background:#101e49a8;border-radius:35px;backdrop-filter:blur(12px);padding:12px 18px;pointer-events:auto;cursor:pointer;letter-spacing:1px;transition:.2s}
+button:hover{background:#465588}button:active{transform:scale(.95)}button:focus-visible{outline:3px solid #ffcf8a}
+header,footer{position:absolute;left:0;right:0;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 5%}
+header{top:max(18px,env(safe-area-inset-top))}footer{bottom:max(22px,env(safe-area-inset-bottom));justify-content:center}
+.logo{font:600 12px Avenir,sans-serif;letter-spacing:3px;color:#c5fff5}
+#hero,#hud,#tip,#toast{position:absolute;width:100%;left:0}
+#hero{top:14%}h1,h2{font-family:"Songti SC","STSong",serif;font-weight:500;letter-spacing:.14em;margin:.16em 0;text-shadow:0 0 24px #a4eaff99}
+h1{font-size:min(12vw,8vh,85px);padding-left:.14em}h2{font-size:28px}
+.sub{letter-spacing:.29em;font-size:13px;color:#d9f4ff}
+#hud{top:9.5%}#hud strong{font-weight:500;font-size:20px;letter-spacing:3px}#count{margin:6px 0 9px;font-size:13px;color:#ffe5b4;letter-spacing:2px}
+#bar{margin:auto;width:160px;height:3px;background:#ffffff36;border-radius:3px;overflow:hidden}#ink{height:100%;background:#8effe3}
+#tip{bottom:14%;font-size:15px;letter-spacing:1px;text-shadow:0 1px 5px #081130,0 1px 12px #081130;padding:0 10px}
+#tip span{display:inline-block;padding:8px 15px;border-radius:20px;background:#0b184b73}
+#toast{top:66%;letter-spacing:2px;text-shadow:0 1px 6px #000;transition:.3s}
+.primary,.primary:hover{color:#112e52;background:linear-gradient(120deg,#defff7,#8ee5ea);box-shadow:0 0 28px #89f9ff47;font-weight:600;padding:14px 27px}
+#start{min-width:190px}#sound,#menu{font-size:13px;padding:10px 14px}
+#veil{position:fixed;inset:0;background:#030a24a8;display:grid;place-items:center;padding:18px;backdrop-filter:blur(9px)}
+article{border:1px solid #a5ecff54;border-radius:28px;background:linear-gradient(155deg,#213965f5,#141936f5);width:min(420px,100%);max-height:92dvh;overflow:auto;padding:26px;text-align:center;box-shadow:0 30px 100px #0006}
+article p{font-size:14px;line-height:1.85;color:#d1e8fa;margin:12px 0 18px}
+article button{margin:4px 2px;font-size:14px}
+#levels{display:grid;grid-template-columns:1fr 1fr;gap:3px;margin:12px 0}
+#levels button{padding:11px 4px;border-radius:15px;font-size:13px}b{color:#ffe0a9}
+input{user-select:text;width:100%;cursor:text;margin-bottom:14px;text-align:center;letter-spacing:0}
+[hidden]{display:none!important}
+@media(max-width:540px){#hero{top:15%}h1{font-size:11vw}footer button{font-size:14px;padding:12px 15px}#tip{font-size:13px}#hud{top:10%}#count{font-size:12px}.sub{font-size:12px}}
+@media(max-height:560px){#hero{top:9%}#hud{top:2%}footer{bottom:6px}#tip{bottom:15%;font-size:12px}footer button,.primary{padding:8px 16px}}
+
+body{overscroll-behavior:none}
+#arcade{border:0;background:none;text-decoration:none;font-size:14px;color:#defbff;pointer-events:auto;display:none;min-height:44px;align-items:center}
+#arcade:not([hidden]){display:flex}
+#tip span{overflow-wrap:anywhere}
+header{padding-left:max(4%,env(safe-area-inset-left));padding-right:max(4%,env(safe-area-inset-right))}
+footer{padding:0 9px}
+#veil{padding-top:max(12px,env(safe-area-inset-top));padding-bottom:max(12px,env(safe-area-inset-bottom))}
+article{max-height:min(92vh,100%);overscroll-behavior:contain}
+article input{font-size:16px;-webkit-user-select:text}
+input:focus{outline:2px solid #8ee5ea}
+@media(max-width:420px){
+ #hud{top:max(11.5%,calc(env(safe-area-inset-top) + 50px))}
+ footer{gap:5px}
+ footer button,footer .primary{font-size:14px;padding:12px clamp(8px,3.2vw,14px);white-space:nowrap;letter-spacing:0;min-height:46px}
+ #start{min-width:54vw}
+ article{padding:18px 14px}
+ #menu,#sound{min-height:44px}
+ #tip{bottom:max(14%,calc(env(safe-area-inset-bottom) + 57px))}
+}
+@media(max-height:560px) and (orientation:landscape){
+ header{top:max(6px,env(safe-area-inset-top))}
+ footer{bottom:max(6px,env(safe-area-inset-bottom))}
+ #tip{bottom:calc(49px + env(safe-area-inset-bottom));line-height:1.1}
+ #tip span{padding:5px 10px}
+ #hud strong{font-size:16px}
+ #count{margin:2px 0 4px;font-size:11px}
+ .primary,footer button{min-height:38px}
+ #hero{top:4%}
+ #veil{padding:8px 25px}
+ article{padding:15px}
+}
+</style>
+<canvas id="ocean"></canvas><main><header><a id="arcade" hidden href="../../index.html">‹ 游乐场</a><div class="logo">✧ &nbsp; STAR TIDE</div><button id="menu" hidden>星图</button><button id="sound">♫ &nbsp;声音开</button></header>
+<div id="hero"><h1>晚安星海</h1><div class="sub">给你一片会唱歌的海</div></div>
+<div id="hud" hidden><strong id="title"></strong><div id="count"></div><div id="bar"><div id="ink"></div></div></div>
+<div id="toast"></div><div id="tip"></div><footer></footer></main>
+<div id="veil" hidden><article role="dialog" aria-modal="true"></article></div>
+<script id="gift" type="application/json">null</script>
+<script>
+const surface=(w,h)=>{let b=document.createElement('canvas');b.width=w;b.height=h;return b};
+let W,
+  H,
+  S,
+  bg,
+  sea,
+  stars,
+  lines,
+  seed = 431;
+const pi = Math.PI,
+  T = 2 * pi,
+  { sin, cos, pow, sqrt, exp } = Math,
+  rand = () =>
+    (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296,
+  mix = (a, b, p) => a + (b - a) * p,
+  cl = (x) => Math.max(0, Math.min(1, x)),
+  ease = (x) => cl(x) ** 2 * (3 - 2 * cl(x)),
+  pick = (a, b) => mix(a, b, rand());
+const hues = [
+  "#7bfff6",
+  "#ff9cc5",
+  "#bca4ff",
+  "#ffcf7f",
+  "#8fbfff",
+  "#ffa699",
+  "#92ffcf",
+];
+function dot(c, x, y, r, f) {
+  c.fillStyle = f;
+  c.beginPath();
+  c.arc(x, y, r, 0, T);
+  c.fill();
+}
+function grad(c, y, h, cols) {
+  let g = c.createLinearGradient(0, y, 0, y + h);
+  cols.forEach((v, i) => g.addColorStop(i / (cols.length - 1), v));
+  return g;
+}
+function glow(c, x, y, r, f, a = 1) {
+  let g = c.createRadialGradient(x, y, 0, x, y, r);
+  g.addColorStop(0, f);
+  g.addColorStop(0.26, f + "77");
+  g.addColorStop(1, f + "00");
+  c.save();
+  c.globalAlpha *= a;
+  c.fillStyle = g;
+  c.fillRect(x - r, y - r, 2 * r, 2 * r);
+  c.restore();
+}
+function spark(c, x, y, r, f) {
+  c.fillStyle = f;
+  c.beginPath();
+  c.moveTo(x, y - r);
+  for (let k = 0; k < 4; k++) {
+    let a = (k * pi) / 2;
+    c.quadraticCurveTo(x, y, x + r * cos(a), y + r * sin(a));
+  }
+  c.fill();
+}
+function init(w, h) {
+  W = w;
+  H = h;
+  S = Math.min(w / 490, h / 810);
+  sea = h * 0.775;
+  seed = 975;
+  bg = surface(w, h);
+  let c = bg.getContext("2d"),
+    mx = w * 0.77,
+    my = h * 0.236;
+  c.fillStyle = grad(c, 0, sea, [
+    "#060d30",
+    "#14285a",
+    "#305596",
+    "#846bb1",
+    "#ffaf99",
+  ]);
+  c.fillRect(0, 0, w, h);
+  c.globalCompositeOperation = "screen";
+  for (let i = 0; i < 55; i++) {
+    let x = rand() * w,
+      y =
+        h *
+        (0.58 - (0.38 * x) / w + 0.07 * sin((x / w) * 8) + pick(-0.06, 0.06));
+    glow(c, x, y, pick(45, 164) * S, i % 3 ? "#4561d6" : "#35dadb", 0.072);
+  }
+  for (let i = 0; i < (w * h) / 133; i++) {
+    let x = rand() * w,
+      y = rand() * sea;
+    if (i % 2)
+      y =
+        h *
+        (0.58 -
+          (0.38 * x) / w +
+          0.07 * sin((x / w) * 8) +
+          (rand() - rand()) * 0.12);
+    c.globalAlpha = pick(0.1, 0.76);
+    dot(c, x, y, pick(0.1, 0.8) * S, i % 2 ? "#fff5ce" : "#9fefff");
+  }
+  c.globalAlpha = 1;
+  glow(c, mx, my, 122 * S, "#ffd398", 0.48);
+  for (let i = 0; i < 2; i++) {
+    c.strokeStyle = "#fff0bb33";
+    c.lineWidth = 0.65 * S;
+    c.beginPath();
+    c.arc(mx, my, (43 + i * 6) * S, 0, T);
+    c.stroke();
+  }
+  c.save();
+  c.translate(mx, my);
+  c.rotate(-0.44);
+  c.scale(S, S);
+  c.beginPath();
+  c.arc(0, 0, 30, -1.15, 1.15, true);
+  c.bezierCurveTo(-19, 21, -19, -21, 30 * cos(1.15), -30 * sin(1.15));
+  c.fillStyle = "#fff7cf";
+  c.fill();
+  spark(c, 13, 2, 6, "#ffe796");
+  c.restore();
+  // 云层由不同透明度的细长云团叠出，保留远处的晚霞。
+  for (let j = 0; j < 38; j++) {
+    let x = pick(-0.1, 1.1) * w,
+      y = pick(0.52, 0.77) * h,
+      l = pick(28, 155) * S;
+    for (let i = 0; i < 32; i++) {
+      let q = pick(-1, 1);
+      c.fillStyle = i % 3 ? "#ffb48a10" : "#ffd8ad15";
+      c.beginPath();
+      c.ellipse(
+        x + l * q,
+        y + q * l * 0.05 + rand() * l * 0.055,
+        l * pick(0.04, 0.36),
+        l * pick(0.003, 0.046) * (1 - q * q),
+        0,
+        0,
+        T,
+      );
+      c.fill();
+    }
+  }
+  c.globalCompositeOperation = "source-over";
+  for (let j = 0; j < 4; j++) {
+    c.fillStyle = ["#9871a3", "#655693", "#424785", "#1d3160"][j];
+    c.beginPath();
+    c.moveTo(0, sea);
+    for (let x = 0; x <= w + 3; x += 2) {
+      let u = x / w;
+      let m = pow(Math.abs(u * 2 - 1), 0.85);
+      let n = 0;
+      for (let i = 1; i <= 64; i *= 2)
+        n += (sin((i * x) / (52 * S) + j * 5 + i) * 0.29) / i;
+      c.lineTo(
+        x,
+        sea - S * (15 - j * 7 + 64 * m * (1 + n) + 6 * sin(u * 15 + j * 3)),
+      );
+    }
+    c.lineTo(w, sea);
+    c.fill();
+  }
+  c.fillStyle = grad(c, sea, h - sea, [
+    "#e998ab",
+    "#685497",
+    "#263b79",
+    "#102452",
+    "#06142d",
+  ]);
+  c.fillRect(0, sea, w, h - sea);
+  for (let i = 0; i < (w * h) / 130; i++) {
+    let x = rand() * w,
+      p = rand(),
+      y = sea + p * (h - sea);
+    c.fillStyle = i % 3 ? "#ffc1ce36" : "#08143c55";
+    c.fillRect(x, y, pick(2, 29) * S * (0.4 + p), S * pick(0.25, 1.3));
+  }
+  stars = Array.from({ length: 120 }, () => [
+    rand() * w,
+    rand() * sea,
+    pick(1, 4) * S,
+    rand() * T,
+  ]);
+  lines = Array.from({ length: 550 }, () => [
+    rand() * w,
+    rand() ** 1.7,
+    rand() * T,
+    rand(),
+  ]);
+}
+function world(c, t) {
+  c.drawImage(bg, 0, 0, W, H);
+  c.save();
+  c.globalCompositeOperation = "lighter";
+  for (let [x, y, r, k] of stars) {
+    c.globalAlpha = 0.48 + 0.43 * sin(t * 1.6 + k * 5);
+    spark(c, x, y, r, "#fff3dc");
+  }
+  for (let i = 0; i < 3; i++) {
+    let u = (t * 0.23 + i * 0.347 + 0.03) % 1;
+    if (u > 0.25) continue;
+    let x = W * (0.82 - i * 0.27) - u * W * 0.9,
+      y = H * (0.04 + i * 0.11 + u * 0.38);
+    c.globalAlpha = sin(u * 4 * pi) * 0.85;
+    let g = c.createLinearGradient(x, y, x + 80 * S, y - 34 * S);
+    g.addColorStop(0, "#fff4dd");
+    g.addColorStop(1, "#8adfff00");
+    c.strokeStyle = g;
+    c.lineWidth = 1.4 * S;
+    c.beginPath();
+    c.moveTo(x, y);
+    c.lineTo(x + 80 * S, y - 34 * S);
+    c.stroke();
+    spark(c, x, y, 4 * S, "white");
+  }
+  for (let [x, p, k, r] of lines) {
+    c.globalAlpha = (0.5 + 0.48 * sin(t * 2 + k + p * 8)) * (1 - p) * 0.6;
+    c.fillStyle =
+      Math.abs(x - W * 0.77) < S * (21 + 95 * p) ? "#ffdf89" : "#81cbff";
+    c.fillRect(
+      x + S * 6 * sin(k + t),
+      sea + p * (H - sea),
+      S * (1 + r * 19),
+      S * (0.5 + p * 1.6),
+    );
+  }
+  c.restore();
+}
+function jelly(c, x, y, r, t, f, lean = 0) {
+  c.save();
+  c.translate(x, y);
+  c.rotate(lean + 0.09 * sin(t));
+  c.scale(r / 60, r / 60);
+  let b = sin(t * 2.7);
+  c.scale(1 + 0.076 * b, 1 - 0.05 * b);
+  c.globalCompositeOperation = "lighter";
+  glow(c, 0, 9, 120, f, 0.24);
+  c.lineCap = "round";
+  for (let i = -5; i <= 5; i++) {
+    let a = 1 - Math.abs(i) / 7,
+      l = 61 + 66 * a + 19 * cos(i * 4),
+      g = grad(c, 0, l, [f + "a2", i % 2 ? "#ffe3a8a0" : f + "70", f + "00"]);
+    c.strokeStyle = g;
+    c.lineWidth = i % 3 === 0 ? 5 : 1.6;
+    c.beginPath();
+    for (let j = 0; j <= 26; j++) {
+      let v = j / 26,
+        xx =
+          i * 8 +
+          v *
+            (sin(t * 2 - v * 6 + i) * 12 +
+              sin(v * 12 + i - t * 3) * 6 +
+              16 * sin(t - v * 3)),
+        yy = v * l + 8;
+      if (j === 0) c.moveTo(xx, yy);
+      else c.lineTo(xx, yy);
+      if (j % 7 === 0) dotAt(xx, yy);
+    }
+    c.stroke();
+    function dotAt(x, y) {
+      c.fillStyle = "#fff7c799";
+      c.fillRect(x - 1, y - 1, 2, 2);
+    }
+  }
+  c.globalCompositeOperation = "source-over";
+  c.fillStyle = grad(c, -58, 86, [f + "ff", f + "b5", "#6551b7bc"]);
+  c.strokeStyle = "#fffefaee";
+  c.lineWidth = 1.45;
+  c.beginPath();
+  c.moveTo(-60, 8);
+  c.bezierCurveTo(-60, -75, 57, -79, 60, 8);
+  for (let i = 0; i < 6; i++)
+    c.quadraticCurveTo(50 - i * 20, 26, 40 - i * 20, 8);
+  c.closePath();
+  c.fill();
+  c.stroke();
+  c.globalCompositeOperation = "screen";
+  glow(c, -10, -21, 52, f, 0.63);
+  for (let i = -2; i <= 2; i++) {
+    c.strokeStyle = "#ffffff48";
+    c.lineWidth = 1;
+    c.beginPath();
+    c.moveTo(-4, -55);
+    c.quadraticCurveTo(i * 20, -50, i * 20, 8);
+    c.stroke();
+  }
+  c.strokeStyle = "#ffffffb0";
+  c.lineWidth = 5;
+  c.beginPath();
+  c.moveTo(-39, -27);
+  c.quadraticCurveTo(-31, -40, -19, -43);
+  c.stroke();
+  dot(c, -12, -46, 2, "white");
+  for (let i = 0; i < 14; i++)
+    dot(
+      c,
+      51 * sin(i * 4),
+      -9 + 12 * sin(i * 3),
+      0.7 + (i % 3) * 0.45,
+      "#fffde190",
+    );
+  c.globalCompositeOperation = "source-over";
+  for (let i of [-1, 1]) {
+    dot(c, i * 22, -1, 5, "#ff8eae96");
+    c.fillStyle = "#27254c";
+    c.beginPath();
+    c.ellipse(i * 15, -8, 2.8, sin(t * 2) > 0.98 ? 0.7 : 4, 0, 0, T);
+    c.fill();
+  }
+  c.strokeStyle = "#27254c";
+  c.lineWidth = 2;
+  c.beginPath();
+  c.arc(0, -6, 5, 0.3, pi - 0.3);
+  c.stroke();
+  c.restore();
+}
+function whale(c, t) {
+  let u = cl(t / 9),
+    a = ease(t) * ease(9 - t);
+  if (!a) return;
+  c.save();
+  c.globalAlpha = a;
+  c.translate(W * (0.85 - 0.77 * u), H * (0.52 - 0.19 * sin(u * pi)));
+  c.rotate(0.46 * cos(u * pi));
+  c.scale(S * 0.87, S * 0.87);
+  let k = 28 * sin(t * 2);
+  c.beginPath();
+  c.moveTo(-154, 4);
+  c.bezierCurveTo(-165, -63, -88, -75, 2, -42);
+  c.bezierCurveTo(72, -17, 80, 18, 132, k);
+  c.quadraticCurveTo(144, k - 43, 192, k - 37);
+  c.quadraticCurveTo(159, k - 23, 154, k);
+  c.quadraticCurveTo(176, k + 5, 187, k + 39);
+  c.quadraticCurveTo(151, k + 41, 132, k + 12);
+  c.bezierCurveTo(60, 58, -133, 91, -154, 4);
+  c.fillStyle = grad(c, -61, 123, ["#72faff", "#4b70cb", "#9d9aff", "#fff1dc"]);
+  c.strokeStyle = "#e8ffff";
+  c.lineWidth = 1.5;
+  c.shadowColor = "#8cffff";
+  c.shadowBlur = 18 * S;
+  c.fill();
+  c.stroke();
+  c.shadowBlur = 0;
+  c.save();
+  c.clip();
+  for (let i = 0; i < 220; i++)
+    spark(c, 145 * sin(i * 378), 62 * cos(i * 57), (i % 5) * 0.7, "#ffffdeaa");
+  for (let i = 0; i < 6; i++) {
+    c.beginPath();
+    c.moveTo(-156, 6 + i * 5);
+    c.quadraticCurveTo(-100, 44 + i * 6, 46, 26 + i * 7);
+    c.strokeStyle = "#f4ffff88";
+    c.stroke();
+  }
+  c.restore();
+  c.beginPath();
+  c.moveTo(-51, 18);
+  c.quadraticCurveTo(-23, 84, 45, 83);
+  c.quadraticCurveTo(20, 35, -14, 13);
+  c.fill();
+  c.stroke();
+  dot(c, -102, 1, 5, "#222658");
+  dot(c, -103, 0, 1.8, "white");
+  c.restore();
+}
+
+// 链接只保存音符、节奏和触星位置。完整轨迹保留在离线版里。
+function letter() {
+  try {
+    if (!location.hash.startsWith("#sea=")) return null;
+    const [day, l, msg, notes] = JSON.parse(
+      decodeURIComponent(location.hash.slice(5)),
+    );
+    if (
+      !Number.isInteger(l) ||
+      l < 0 ||
+      l > 8 ||
+      !Number.isInteger(day) ||
+      typeof msg !== "string" ||
+      msg.length > 32 ||
+      !Array.isArray(notes) ||
+      notes.length !== [5, 7, 7, 6, 7, 6, 7, 7, 7][l]
+    )
+      return null;
+    let path = [],
+      record = [],
+      time = 0,
+      ids = new Set();
+    for (let [n, d, x, y] of notes) {
+      if (
+        ![n, d, x, y].every(Number.isInteger) ||
+        n < 0 ||
+        n >= notes.length ||
+        ids.has(n) ||
+        d < 0 ||
+        d > 500 ||
+        Math.abs(x) > 1000 ||
+        Math.abs(y) > 1000
+      )
+        return null;
+      ids.add(n);
+      time += d / 100;
+      path.push([x / 1000, y / 1000, time, 0]);
+      record.push([time, n, x / 1000, y / 1000]);
+    }
+    return { day, l, msg, paths: [path], record, short: true };
+  } catch {
+    return null;
+  }
+}
+async function copySong() {
+  let notes = record.map(([t, i, x, y], k) => [
+    i,
+    k ? Math.min(500, Math.round((t - record[k - 1][0]) * 100)) : 0,
+    Math.round(x * 1000),
+    Math.round(y * 1000),
+  ]);
+  let link =
+    location.href.split("#")[0] +
+    "#sea=" +
+    encodeURIComponent(JSON.stringify([code, level, $("input").value, notes]));
+  try {
+    await navigator.clipboard.writeText(link);
+    $("#info").textContent = "已复制，发给朋友就能听。链接含留言，请只发给想分享的人。";
+  } catch {
+    // 部分内置浏览器不给剪贴板权限，保留原留言和一条可长按的链接。
+    let field = $("#songLink");
+    if (!field) {
+      field = document.createElement("input");
+      field.id = "songLink";
+      field.readOnly = true;
+      field.setAttribute("aria-label", "旋律链接");
+      $("#info").after(field);
+    }
+    field.value = link;
+    field.focus();
+    field.select();
+    field.setSelectionRange(0, link.length);
+    $("#info").textContent = "长按选中的链接复制，链接包含你的留言。";
+  }
+}
+const $ = (s) => document.querySelector(s),
+  cv = $("#ocean"),
+  ctx = cv.getContext("2d"),
+  gift = letter() || JSON.parse($("#gift").textContent);
+const charts = [
+  [
+    "初次见面",
+    "从任意位置起笔，划过星星就能听见它们",
+    [
+      [0.18, 0.73],
+      [0.36, 0.51],
+      [0.58, 0.59],
+      [0.79, 0.35],
+      [0.59, 0.15],
+    ],
+    1.55,
+  ],
+  [
+    "绕月飞行",
+    "蓝条是每笔的长度，松手就能续画",
+    [
+      [0.14, 0.54],
+      [0.28, 0.26],
+      [0.52, 0.16],
+      [0.82, 0.34],
+      [0.76, 0.68],
+      [0.52, 0.79],
+      [0.41, 0.49],
+    ],
+    1.98,
+  ],
+  [
+    "双生潮",
+    "倒影也能采星，试着只画半边",
+    [
+      [0.18, 0.23],
+      [0.82, 0.23],
+      [0.32, 0.56],
+      [0.68, 0.56],
+      [0.15, 0.8],
+      [0.85, 0.8],
+      [0.5, 0.34],
+    ],
+    1.48,
+    "m",
+  ],
+  [
+    "折叠海峡",
+    "穿过金色环，光会从另一端继续走",
+    [
+      [0.11, 0.78],
+      [0.23, 0.58],
+      [0.15, 0.32],
+      [0.72, 0.39],
+      [0.87, 0.62],
+      [0.72, 0.83],
+    ],
+    1.59,
+    "p",
+  ],
+  [
+    "风的节拍",
+    "等待星星靠近，也是一种走法",
+    [
+      [0.15, 0.28],
+      [0.37, 0.48],
+      [0.56, 0.26],
+      [0.82, 0.38],
+      [0.68, 0.74],
+      [0.45, 0.66],
+      [0.18, 0.81],
+    ],
+    2.02,
+    "w",
+  ],
+  [
+    "月光卡农",
+    "按数字依次点亮，走过头可以回头",
+    [
+      [0.16, 0.61],
+      [0.4, 0.25],
+      [0.58, 0.57],
+      [0.81, 0.26],
+      [0.84, 0.79],
+      [0.53, 0.84],
+    ],
+    2.14,
+    "o",
+  ],
+  [
+    "镜中的雨",
+    "借倒影接住移动的星星",
+    [
+      [0.14, 0.35],
+      [0.86, 0.35],
+      [0.29, 0.68],
+      [0.71, 0.68],
+      [0.42, 0.22],
+      [0.58, 0.22],
+      [0.5, 0.82],
+    ],
+    1.48,
+    "mw",
+  ],
+  [
+    "鲸歌终章",
+    "依次采星，第三颗之后试试穿过金环",
+    [
+      [0.13, 0.83],
+      [0.32, 0.55],
+      [0.16, 0.32],
+      [0.73, 0.38],
+      [0.86, 0.66],
+      [0.66, 0.81],
+      [0.5, 0.55],
+    ],
+    2.05,
+    "po",
+  ],
+];
+let date = new Date(),
+  day =
+    date.getFullYear() * 10000 + (date.getMonth() + 1) * 100 + date.getDate(),
+  code = gift?.day || day;
+seed = code;
+let daily = Array.from({ length: 7 }, (_, i) => [
+  0.5 + 0.33 * cos((i * T) / 7 + code),
+  0.5 + 0.33 * sin((i * T) / 7 + code) + pick(-0.05, 0.05),
+]);
+charts.push(["今日潮汐", "每天一张新星图，找一条自己的路", daily, 1.99, "w"]);
+const verses = [
+  "第一颗星听见你了。",
+  "月亮也有慢慢圆起来的日子。",
+  "海的另一边，有人在回应你。",
+  "绕了一点路，看见了另一片海。",
+  "偶尔停一停，星星也会向你游来。",
+  "这段旋律，只有你这样弹。",
+  "两个小小的光点，照亮了整片海。",
+  "今晚，把好梦留给你。",
+  "今天的海，记住了你的声音。",
+];
+let saved = {};
+try {
+  saved = JSON.parse(localStorage.starSeaV1 || "{}");
+} catch {}
+let brief = false;
+let state = "home",
+  level = 0,
+  cur,
+  rule = "",
+  starsNow = [],
+  paths = [],
+  record = [],
+  stroke,
+  prev,
+  spent = 0,
+  drag = false,
+  warp = false,
+  done = 0,
+  fx = [],
+  t = 0,
+  start = 0,
+  finish = 0,
+  last = 0,
+  paused = false,
+  playing = false,
+  playIndex = 0,
+  playStart,
+  ratio,
+  B,
+  X,
+  Y,
+  ac,
+  sound = true,
+  next = 0,
+  msgUntil = 0;
+function fit() {
+  ratio = Math.min(
+    2,
+    devicePixelRatio,
+    1920 / Math.max(innerWidth, innerHeight),
+  );
+  cv.width = Math.round(innerWidth * ratio);
+  cv.height = Math.round(innerHeight * ratio);
+  init(cv.width, cv.height);
+  B = Math.min(W * 0.98, H * (innerHeight < 490 ? 0.54 : 0.61));
+  X = (W - B) / 2;
+  Y = 0.49 * H - B / 2;
+  drag = false;
+}
+fit();
+window.onresize = fit;
+function unlock() {
+  if (!sound) return;
+  try {
+    if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)();
+    if (ac.state === "suspended") ac.resume();
+  } catch {
+    sound = false;
+    $("#sound").textContent = "静音";
+  }
+}
+function chime(n, vol = 0.09, d = 2, wait = 0) {
+  if (!ac || !sound) return;
+  let time = ac.currentTime + wait;
+  for (let k of [1, 2.005, 3.99]) {
+    let osc = ac.createOscillator(),
+      g = ac.createGain();
+    osc.frequency.value = 440 * 2 ** ((n - 69) / 12) * k;
+    g.gain.setValueAtTime(0.00001, time);
+    g.gain.exponentialRampToValueAtTime(vol / (k * k), time + 0.023);
+    g.gain.exponentialRampToValueAtTime(0.00001, time + d);
+    osc.connect(g);
+    g.connect(ac.destination);
+    osc.start(time);
+    osc.stop(time + d + 0.05);
+  }
+}
+$("#sound").onclick = () => {
+  sound = !sound;
+  if (sound) {
+    unlock();
+    chime(81);
+  } else ac?.suspend();
+  $("#sound").textContent = sound ? "♫  声音开" : "♫  静音";
+};
+const tones = [74, 77, 81, 84, 79, 72, 89];
+function footer(items) {
+  let f = $("footer");
+  f.replaceChildren();
+  items.forEach(([name, fn, cls, id]) => {
+    let b = document.createElement("button");
+    b.textContent = name;
+    b.className = cls || "";
+    if (id) b.id = id;
+    b.onclick = () => {
+      unlock();
+      fn();
+    };
+    f.append(b);
+  });
+}
+function hint(s) {
+  $("#tip").replaceChildren();
+  let span = document.createElement("span");
+  span.textContent = s;
+  $("#tip").append(span);
+}
+function toast(s) {
+  $("#toast").textContent = s;
+  msgUntil = t + 1.6;
+}
+function closeBox() {
+  paused = false;
+  $("#veil").hidden = true;
+}
+function box(html) {
+  drag = false;
+  paused = true;
+  $("#veil").hidden = false;
+  $("article").innerHTML = html;
+  $("#back").onclick = closeBox;
+}
+$("#veil").onclick = (e) => {
+  if (e.target === $("#veil")) closeBox();
+};
+document.onkeydown = (e) => {
+  if (e.key === "Escape") closeBox();
+};
+function key(i) {
+  return i === 8 ? "d" + code : i;
+}
+function home() {
+  closeBox();
+  state = "home";
+  $("#toast").textContent = "";
+  playing = false;
+  drag = false;
+  fx = [];
+  $("#hero").hidden = false;
+  $("#hud").hidden = true;
+  $("#menu").hidden = true;
+  const inArcade=document.documentElement.hasAttribute("data-arcade") && location.protocol !== "file:";
+  $("#arcade").hidden = !inArcade;
+  $(".logo").hidden = inArcade;
+  hint(gift ? gift.msg : "画一条洋流，听星星唱歌");
+  footer([
+    [
+      gift ? "听你的来信  ›" : "启 程  ›",
+      () =>
+        gift
+          ? replay(gift)
+          : begin(
+              Math.max(
+                0,
+                charts.findIndex((_, i) => !saved[key(i)]),
+              ),
+            ),
+      "primary",
+      "start",
+    ],
+    ["星图", map],
+  ]);
+}
+function map() {
+  box(
+    '<div class="logo">STAR ATLAS</div><h2>选择海域</h2><div id="levels"></div><p>✧ 自由探索　✦ 已点亮　<b>★ 一笔成曲</b><br>蓝条耗尽时松手，下一笔可从任意处开始。<br>完成后可以把你的旋律寄给朋友。</p><button id="back">返回</button> <button id="home">回到首页</button>',
+  );
+  charts.forEach(([s], i) => {
+    let b = document.createElement("button");
+    b.innerHTML =
+      (saved[key(i)] === 2 ? "<b>★</b>" : saved[key(i)] ? "✦" : "✧") + " " + s;
+    b.onclick = () => {
+      unlock();
+      begin(i);
+    };
+    $("#levels").append(b);
+  });
+  $("#home").onclick = home;
+}
+$("#menu").onclick = map;
+function begin(i) {
+  closeBox();
+  brief = false;
+  level = i;
+  cur = charts[i];
+  rule = cur[4] || "";
+  state = "draw";
+  playing = false;
+  start = t;
+  drag = false;
+  warp = false;
+  spent = done = 0;
+  paths = [];
+  record = [];
+  fx = [];
+  starsNow = cur[2].map(([x, y], i) => ({ x, y, i, lit: false }));
+  $("#hero").hidden = true;
+  $("#hud").hidden = false;
+  $("#menu").hidden = false;
+  $("#arcade").hidden = true;
+  $(".logo").hidden = true;
+  $("#title").textContent = String(i + 1).padStart(2, "0") + " · " + cur[0];
+  hint(cur[1]);
+  footer([
+    ["重画", () => begin(i)],
+    ["玩法", help],
+    ["换片海", map],
+  ]);
+  hud();
+}
+function help() {
+  box(
+    "<h2>画一条洋流</h2><p>" +
+      cur[1] +
+      '。<br>按住屏幕或鼠标，穿过发光的星星。每颗星都有自己的音高，走法和停顿决定旋律。<br>蓝条用完就抬手，已点亮的星会保留。<br>想拿金星？试着只用一笔。没有时间限制。</p><button id="back" class="primary">继续漂流</button>',
+  );
+}
+function hud() {
+  $("#count").textContent = playing
+    ? "♫  正在重温旋律"
+    : done + " / " + starsNow.length + "  ✦　" + paths.length + " 笔";
+  $("#ink").style.width = 100 * cl(1 - spent / cur[3]) + "%";
+}
+function finishRun() {
+  state = "finish";
+  finish = t;
+  drag = false;
+  let one = paths.length === 1;
+  if (!playing) {
+    saved[key(level)] = Math.max(saved[key(level)] || 0, one ? 2 : 1);
+    try {
+      localStorage.starSeaV1 = JSON.stringify(saved);
+    } catch {
+      toast("本次进度仅在页面内保留");
+    }
+  }
+  playing = false;
+  $("#count").textContent = brief
+    ? "♫ 星海来信"
+    : one
+      ? "★  一笔成曲  ★"
+      : "✦  " + paths.length + " 笔成曲  ✦";
+  $("#ink").style.width = "100%";
+  hint(verses[level]);
+  footer([
+    ["重画", () => begin(level)],
+    ["寄出", share, "primary"],
+    ["重听", () => replay(pack())],
+    [
+      level >= 7 ? "星图" : "下一站",
+      () => (level >= 7 ? map() : begin(level + 1)),
+    ],
+  ]);
+  [53, 60, 65, 69, 72, 77, 81].forEach((n, i) =>
+    chime(n, 0.062, 4, 0.3 + i * 0.14),
+  );
+}
+function pos(s) {
+  let a = rule.includes("w") ? 0.062 * sin((t - start) * 1.42 + s.i * 1.5) : 0;
+  return [s.x, s.y + a];
+}
+const gates = [
+    [0.3, 0.16],
+    [0.78, 0.22],
+  ],
+  dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+function hit(p, idx) {
+  let s = starsNow[idx];
+  if (s.lit) return;
+  s.lit = true;
+  done++;
+  chime(tones[idx], 0.145, 3);
+  fx.push([p, t, idx]);
+  if (!playing) record.push([t - start, idx, ...p]);
+  hud();
+  if (done === starsNow.length) finishRun();
+}
+function touch(p) {
+  for (let s of starsNow) {
+    if (s.lit || (rule.includes("o") && s.i !== done)) continue;
+    let a = pos(s);
+    if (
+      dist(a, p) < 0.068 ||
+      (rule.includes("m") && dist(a, [1 - p[0], p[1]]) < 0.068)
+    ) {
+      hit(a, s.i);
+      if (!drag) return;
+    }
+  }
+}
+function xy(e) {
+  return [(e.clientX * ratio - X) / B, (e.clientY * ratio - Y) / B];
+}
+function add(p, newLine = false) {
+  stroke.push([p[0], p[1], t - start, newLine ? 1 : 0]);
+  touch(p);
+}
+cv.onpointerdown = (e) => {
+  if (paused || playing || state !== "draw" || drag) return;
+  unlock();
+  cv.setPointerCapture(e.pointerId);
+  drag = e.pointerId;
+  spent = 0;
+  warp = false;
+  prev = xy(e);
+  stroke = [];
+  paths.push(stroke);
+  add(prev);
+  hud();
+};
+cv.onpointermove = (e) => {
+  if (e.pointerId !== drag) return;
+  let p = xy(e),
+    d = dist(p, prev);
+  if (d < 0.003) return;
+  // 逐小段采样，快速滑动也可以触星。过门后保留手势的相对位移。
+  let v = [(p[0] - prev[0]) / d, (p[1] - prev[1]) / d];
+  prev = p;
+  while (d > 0 && drag) {
+    let l = Math.min(0.014, d, cur[3] - spent);
+    let q = stroke[stroke.length-1],
+      a = [q[0] + v[0] * l, q[1] + v[1] * l];
+    spent += l;
+    d -= l;
+    add(a);
+    if (!drag) return;
+    if (rule.includes("p") && !warp) {
+      let k = gates.findIndex((g) => dist(g, a) < 0.053);
+      if (k !== -1) {
+        warp = true;
+        add(gates[1 - k], true);
+        chime(86);
+        toast("穿过星门 · 继续滑动");
+      }
+    }
+    if (spent >= cur[3] - 0.00001) {
+      drag = false;
+      toast("抬手，再画一笔");
+      break;
+    }
+  }
+  hud();
+};
+cv.onpointerup =
+  cv.onpointercancel =
+  cv.onlostpointercapture =
+    (e) => {
+      if (e.pointerId === drag) drag = false;
+    };
+function pack() {
+  return { day: code, l: level, paths, record, short: brief };
+}
+function replay(g) {
+  begin(g.l);
+  brief = g.short;
+  playing = true;
+  playIndex = 0;
+  record = g.record;
+  paths = g.paths;
+  playStart = t;
+  let first = paths[0][0][2];
+  start = t - first + 0.25;
+  hud();
+  hint(g.msg || "每次停顿，都在这段旋律里");
+  footer([
+    ["我也来画", () => begin(level), "primary"],
+    ["星图", map],
+  ]);
+}
+function share() {
+  box(
+    '<div class="logo">A LITTLE SEA FOR YOU</div><h2>寄一片海</h2><p>写一句话，和刚刚的旋律一起送出去。<br>可玩版含完整游戏，收件人用浏览器打开即可。<br>图片版适合直接发到聊天里。</p><input maxlength="32" aria-label="留言"><br><button id="post" class="primary">可玩版</button><button id="pic">存图片</button><button id="back">返回</button><p id="info"></p>',
+  );
+  $("input").value = verses[level];
+  if (location.protocol === "https:" || location.hostname === "localhost") {
+    let sendLink = document.createElement("button");
+    sendLink.className = "primary";
+    sendLink.textContent = "复制旋律链接";
+    sendLink.onclick = copySong;
+    $("#post").before(sendLink);
+    $("#info").textContent =
+      "链接重现音符顺序和节奏，停顿最长 5 秒。完整笔迹请选可玩版。";
+  }
+  $("#post").onclick = async () => {
+    let g = pack();
+    g.msg = $("input").value || verses[level];
+    // 只嵌入本局数据，去掉对话框及运行中的界面状态。
+    let page = document.documentElement.cloneNode(true);
+    page.removeAttribute("data-arcade");
+    page.querySelector("article").replaceChildren();
+    page.querySelector("#veil").hidden = true;
+    page.querySelector("#gift").textContent = JSON.stringify(g, (k, v) =>
+      typeof v === "number" ? Math.round(v * 10000) / 10000 : v,
+    ).replaceAll("<", "\\u003c");
+    let file = new File(
+      ["<!doctype html>" + page.outerHTML],
+      "晚安星海-给你.html",
+      { type: "text/html" },
+    );
+    await send(file);
+  };
+  $("#pic").onclick = () => {
+    let b = surface(1080, 1440),
+      c = b.getContext("2d");
+    c.fillStyle = grad(c, 0, 1440, ["#0a183c", "#213463", "#08122c"]);
+    c.fillRect(0, 0, 1080, 1440);
+    let l = Math.min(W, H);
+    c.drawImage(bg, (W - l) / 2, (H - l) / 2, l, l, 0, 165, 1080, 1080);
+    c.save();
+    c.translate(540, 705);
+    c.scale(940 / B, 940 / B);
+    c.translate(-W / 2, -H * 0.49);
+    for (let path of paths) {
+      route(c, path, false);
+      if (rule.includes("m")) route(c, path, true);
+    }
+    for (let [_, i, x, y] of record) {
+      let [a, b] = at([x, y]);
+      glow(c, a, b, 0.07 * B, hues[i]);
+      spark(c, a, b, 0.026 * B, "white");
+    }
+    c.restore();
+    c.save();
+    c.translate(540, 478);
+    c.scale(1.86 / S, 1.86 / S);
+    c.translate(-W * 0.465, -H * 0.33);
+    whale(c, 4.5);
+    c.restore();
+    for (let i = 0; i < 7; i++)
+      jelly(c, 100 + 145 * i, 1080 + 32 * sin(i * 2), 43, i, hues[i]);
+    c.textAlign = "center";
+    c.fillStyle = "#ffffe8";
+    c.font = '56px "Songti SC",serif';
+    c.fillText("晚 安 星 海", 540, 111);
+    c.font = "38px sans-serif";
+    c.fillText($("input").value || verses[level], 540, 1332, 990);
+    c.font = "25px sans-serif";
+    c.fillStyle = "#9feee8";
+    c.fillText(
+      "✦   " +
+        cur[0] +
+        (brief ? "   星海来信" : "     /     " + paths.length + " 笔成曲") +
+        "   ✦",
+      540,
+      1397,
+    );
+    b.toBlob((blob) =>
+      send(new File([blob], "晚安星海.png", { type: "image/png" })),
+    );
+  };
+}
+async function send(file) {
+  if (navigator.maxTouchPoints > 0 && navigator.canShare?.({ files: [file] })) {
+    try {
+      await navigator.share({ files: [file] });
+      return;
+    } catch (e) {
+      if (e.name === "AbortError") return;
+    }
+  }
+  let a = document.createElement("a");
+  a.href = URL.createObjectURL(file);
+  a.download = file.name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+  $("#info").textContent = "已请求保存，可从下载目录发送给朋友。";
+}
+function at(p) {
+  return [X + p[0] * B, Y + p[1] * B];
+}
+function route(c, path, mirror) {
+  c.save();
+  if (mirror) {
+    c.translate(W, 0);
+    c.scale(-1, 1);
+  }
+  c.globalCompositeOperation = "lighter";
+  c.beginPath();
+  let lastP;
+  for (let p of path) {
+    if (playing && p[2] > t - start) break;
+    let [x, y] = at(p);
+    if (!lastP || p[3]) c.moveTo(x, y);
+    else c.lineTo(x, y);
+    lastP = p;
+  }
+  c.lineCap = "round";
+  c.lineJoin = "round";
+  for (let [l, col] of [
+    [0.032, "#62afff26"],
+    [0.013, "#58eaff55"],
+    [0.004, "#ffeebc"],
+  ]) {
+    c.lineWidth = B * l;
+    c.strokeStyle = col;
+    c.stroke();
+  }
+  c.restore();
+  return lastP;
+}
+function playfield(c) {
+  let end = state === "finish",
+    u = t - finish;
+  if (playing) {
+    while (playIndex < record.length && record[playIndex][0] <= t - start) {
+      let [_, i, x, y] = record[playIndex++];
+      hit([x, y], i);
+    }
+  }
+  if (drag && stroke) touch(stroke.at(-1));
+  c.save();
+  if (end) c.globalAlpha = 0.52;
+  if (rule.includes("p"))
+    for (let g of gates) {
+      let [x, y] = at(g);
+      glow(c, x, y, B * 0.1, "#ffcd61", 0.8);
+      for (let j = 0; j < 3; j++) {
+        c.lineWidth = B * 0.004;
+        c.strokeStyle = "#fff1ae";
+        c.beginPath();
+        c.arc(
+          x,
+          y,
+          (0.037 + j * 0.011) * B,
+          t * 2 + j * 2,
+          t * 2 + j * 2 + 4.6,
+        );
+        c.stroke();
+      }
+    }
+  let lastP;
+  for (let path of paths) {
+    let q = route(c, path, false);
+    if (q) lastP = q;
+    if (rule.includes("m")) route(c, path, true);
+  }
+  for (let s of starsNow) {
+    let i = s.i,
+      [x, y] = at(s.lit ? record.find((a) => a[1] === i).slice(2) : pos(s)),
+      r = B * (0.035 + 0.005 * sin(t * 2 + i)),
+      f = hues[i];
+    if (s.lit) {
+      spark(c, x, y, B * 0.023, "#fff9bc");
+      continue;
+    }
+    c.save();
+    if (rule.includes("o") && i !== done) c.globalAlpha = 0.63;
+    glow(c, x, y, B * 0.104, f, 0.86);
+    dot(c, x, y, B * 0.044, "#18295169");
+    c.strokeStyle = f;
+    c.lineWidth = B * 0.0025;
+    c.stroke();
+    spark(c, x, y, r, "#fffcec");
+    spark(c, x + r, y - r, r * 0.31, f);
+    if (rule.includes("o")) {
+      c.fillStyle = "white";
+      c.textAlign = "center";
+      c.font = "600 " + B * 0.043 + "px sans-serif";
+      c.fillText(i + 1, x, y - 0.058 * B);
+    }
+    c.restore();
+  }
+  c.restore();
+  if (end) {
+    whale(c, (u + 0.18) % 12);
+    for (let i = 0; i < 7; i++) {
+      let a = (i * T) / 7 + t * 0.33;
+      jelly(
+        c,
+        W * 0.5 + B * 0.43 * cos(a),
+        H * 0.694 + B * 0.078 * sin(a * 3),
+        B * (0.044 + 0.009 * cos(a)),
+        t + i,
+        hues[i],
+      );
+    }
+  } else if (lastP) {
+    let [x, y] = at(lastP);
+    jelly(c, x, y, 0.049 * B, t, hues[done % 7]);
+    if (rule.includes("m")) jelly(c, W - x, y, 0.049 * B, t, hues[2]);
+  } else {
+    let [x, y] = at(pos(starsNow[0]));
+    jelly(c, x + B * 0.052 * sin(t), y + B * 0.102, 0.047 * B, t, hues[0]);
+  }
+  for (let [p, b, i] of fx) {
+    let a = t - b;
+    if (a > 1) continue;
+    let [x, y] = at(p);
+    c.save();
+    c.globalAlpha = 1 - a;
+    for (let j = 0; j < 21; j++) {
+      let l = B * (0.03 + 0.15 * a) * (1 + 0.35 * sin(j * 64));
+      spark(
+        c,
+        x + l * cos(j * 43),
+        y + l * sin(j * 43) + a * a * B * 0.12,
+        B * 0.009,
+        hues[i],
+      );
+    }
+    c.restore();
+  }
+}
+function tick(now) {
+  let dt = Math.min(0.08, (now - last) / 1000);
+  last = now;
+  if (!paused) {
+    t += dt;
+    if (t > msgUntil) $("#toast").textContent = "";
+    world(ctx, t);
+    if (state === "home") {
+      for (let i = 0; i < 6; i++) {
+        let v = t * 0.23 + i * 3.2;
+        jelly(
+          ctx,
+          W * 0.5 + S * (150 + 22 * sin(i * 8)) * cos(v),
+          H * (0.535 + 0.139 * sin(v + i * 0.17)),
+          S * (18 + 8 * sin(v)),
+          t + i,
+          hues[i + 1],
+        );
+      }
+      jelly(
+        ctx,
+        W * 0.5 + S * 17 * sin(t * 0.62),
+        H * 0.456 + S * 13 * sin(t * 1.4),
+        S * 74,
+        t,
+        hues[0],
+      );
+    } else playfield(ctx);
+    if (sound && ac && t > next) {
+      let n = Math.floor(t / 4) % 4;
+      chime([38, 34, 41, 36][n], 0.039, 5);
+      chime([57, 53, 60, 55][n], 0.027, 5, 0.3);
+      next = t + 4;
+    }
+  }
+  requestAnimationFrame(tick);
+}
+home();
+requestAnimationFrame(tick);
+
+</script></html>

@@ -1,0 +1,2436 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no"
+    />
+    <title>云端急递 · 飞鼠邮局</title>
+    <meta name="description" content="长按抓住空中邮机，松手飞出，把包裹送到日落海湾。" />
+    <style>
+      :root {
+        --ink: #25223c;
+        --cream: #fff4d4;
+        --yellow: #ffce45;
+        --teal: #53eadf;
+        --red: #ff6545;
+        color: var(--ink);
+        font:
+          600 15px/1.45 system-ui,
+          -apple-system,
+          'PingFang SC',
+          'Microsoft YaHei',
+          sans-serif;
+      }
+      * {
+        box-sizing: border-box;
+        -webkit-tap-highlight-color: transparent;
+        user-select: none;
+        -webkit-user-select: none;
+      }
+      html,
+      body {
+        margin: 0;
+        width: 100%;
+        height: 100%;
+        background: #524478;
+        overflow: hidden;
+        overscroll-behavior: none;
+      }
+      canvas,
+      #area,
+      #shade {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+      }
+      canvas {
+        touch-action: none;
+        -webkit-touch-callout: none;
+      }
+      #area {
+        inset: max(env(safe-area-inset-top), 0px) max(env(safe-area-inset-right), 0px)
+          max(env(safe-area-inset-bottom), 0px) max(env(safe-area-inset-left), 0px);
+        width: auto;
+        height: auto;
+        pointer-events: none;
+      }
+      a,
+      button,
+      input {
+        pointer-events: auto;
+        touch-action: manipulation;
+        font: inherit;
+        color: inherit;
+        cursor: pointer;
+        text-decoration: none;
+      }
+      button,
+      a,
+      .hud {
+        border: 2.5px solid var(--ink);
+        border-radius: 99px;
+        display: inline-flex;
+        justify-content: center;
+        align-items: center;
+        min-width: 44px;
+        min-height: 44px;
+        background: var(--cream);
+        box-shadow:
+          0 3px var(--ink),
+          inset 0 -3px #a9776940;
+        gap: 7px;
+        font-weight: 850;
+        padding: 7px 13px;
+        white-space: nowrap;
+      }
+      button:active,
+      a:active {
+        translate: 0 2px;
+        box-shadow: 0 1px var(--ink);
+      }
+      button:focus-visible,
+      a:focus-visible {
+        outline: 3px solid white;
+        outline-offset: 4px;
+      }
+      @media (hover: hover) {
+        button:hover,
+        a:hover {
+          filter: brightness(1.1);
+        }
+      }
+      button svg,
+      a svg {
+        width: 21px;
+        height: 21px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.25px;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      header {
+        position: absolute;
+        top: clamp(14px, 3%, 32px);
+        left: 4%;
+        right: 4%;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        z-index: 3;
+      }
+      #lobby {
+        padding-left: 8px;
+        gap: 3px;
+        font-size: 14px;
+      }
+      #nav {
+        margin-left: auto;
+        display: flex;
+        gap: 10px;
+      }
+      #nav button {
+        padding: 0;
+        font-size: 20px;
+      }
+      #menu,
+      #flight {
+        position: absolute;
+        inset: 0;
+      }
+      .title,
+      .tray,
+      #coach,
+      #message {
+        position: absolute;
+        left: 27%;
+        text-align: center;
+        transform: translateX(-50%);
+      }
+      .title {
+        top: 19%;
+        line-height: 1;
+        rotate: -5deg;
+        transform-origin: 0 0;
+      }
+      h1 {
+        margin: 0 0 0.12em;
+        white-space: nowrap;
+        font:
+          1000 min(9.1vw, 14vh)/1.17 'PingFang SC',
+          'Microsoft Yahei',
+          system-ui,
+          sans-serif;
+        color: var(--cream);
+        position: relative;
+        letter-spacing: -0.075em;
+        transform: skew(-7deg);
+        -webkit-text-stroke: 0.015em var(--cream);
+        isolation: isolate;
+        padding-right: 0.05em;
+      }
+      h1:before {
+        content: attr(data-text);
+        position: absolute;
+        inset: 0;
+        -webkit-text-stroke: 0.095em var(--ink);
+        z-index: -1;
+        text-shadow:
+          0 0.078em var(--ink),
+          0 0.114em #fd6843;
+      }
+      .kicker {
+        font:
+          1000 clamp(11px, 1.25vw, 18px) 'Arial Black',
+          Arial,
+          sans-serif;
+        letter-spacing: 0.16em;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        color: var(--cream);
+        text-shadow: 1px 2px var(--ink);
+        margin-bottom: 3px;
+      }
+      .kicker span {
+        width: 2.2em;
+        height: 0.26em;
+        background: var(--yellow);
+        box-shadow: 1px 2px var(--ink);
+        transform: skew(-20deg);
+      }
+      .title small {
+        display: inline-block;
+        background: var(--ink);
+        color: var(--cream);
+        font-size: clamp(12px, 1.45vw, 19px);
+        letter-spacing: 0.22em;
+        padding: 7px 16px;
+        transform: skew(-11deg);
+        border-radius: 7px;
+      }
+      .tray {
+        width: clamp(318px, 40%, 436px);
+        bottom: 9%;
+        display: grid;
+        gap: 15px;
+      }
+      #record {
+        margin: 0 auto;
+        color: var(--cream);
+        background: #24203ad4;
+        border: 1.5px solid #fff2bc91;
+        padding: 5px 16px;
+        border-radius: 30px;
+        font-size: 13px;
+        letter-spacing: 1px;
+        max-width: 100%;
+      }
+      .options,
+      .picker {
+        display: flex;
+        gap: 11px;
+        justify-content: center;
+        align-items: center;
+      }
+      .options button:not(.go) {
+        display: grid;
+        gap: 0;
+        font-size: 12px;
+        padding: 7px 10px;
+        border-radius: 18px;
+        min-width: 57px;
+        height: 60px;
+      }
+      .options svg {
+        margin: auto;
+      }
+      button.go {
+        background: var(--yellow);
+        padding: 11px 21px;
+        font-size: 21px;
+        border-width: 3px;
+        box-shadow:
+          0 4px var(--ink),
+          inset 0 -5px #f8902b,
+          inset 0 4px #ffec8b;
+        letter-spacing: 0.04em;
+        min-height: 60px;
+      }
+      .options .go {
+        flex: 1;
+        gap: 10px;
+      }
+      .options .go svg {
+        margin: 0;
+      }
+      .picker button {
+        height: 47px;
+        padding: 6px 10px;
+      }
+      .picker button:not([data-do='route']) {
+        font: bold 30px/1 Arial;
+        width: 47px;
+      }
+      [data-do='route'] {
+        flex: 1;
+        justify-content: space-evenly;
+      }
+      #stars {
+        font: 18px/1.2 Arial;
+        color: #e96331;
+      }
+      #flight {
+        padding: 14px clamp(12px, 3vw, 34px);
+        max-width: 850px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 100%;
+      }
+      #row {
+        display: flex;
+        gap: 7px;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .hud {
+        font:
+          900 16px Arial,
+          system-ui;
+        line-height: 1;
+        gap: 5px;
+        font-variant-numeric: tabular-nums;
+        flex: 1;
+        box-shadow: 0 2px var(--ink);
+        min-height: 40px;
+        padding: 5px 8px;
+      }
+      #score {
+        background: var(--yellow);
+        flex: 1.4;
+      }
+      #mail {
+        background: var(--teal);
+      }
+      #secs.low {
+        background: #ff8561;
+      }
+      #bar {
+        height: 9px;
+        background: #261f4394;
+        border-radius: 20px;
+        margin: 10px 5px 0;
+        border: 1.8px solid var(--ink);
+        position: relative;
+      }
+      #bar div {
+        background: linear-gradient(90deg, #02c6bf, #80ffda);
+        height: 100%;
+        border-radius: 20px;
+      }
+      #bar i {
+        position: absolute;
+        top: -4px;
+        width: 11px;
+        height: 13px;
+        border-radius: 6px;
+        border: 2px solid var(--ink);
+        background: var(--cream);
+        transform: translateX(-50%);
+      }
+      #bar i.on {
+        background: var(--yellow);
+      }
+      #coach,
+      #message {
+        left: 50%;
+        white-space: nowrap;
+        z-index: 2;
+      }
+      #coach {
+        bottom: 5%;
+        color: var(--cream);
+        font-size: 13px;
+        letter-spacing: 0.06em;
+      }
+      #instruction {
+        color: var(--ink);
+        display: inline-block;
+        min-width: 150px;
+        font-size: 18px;
+        font-weight: 900;
+        background: var(--cream);
+        border: 2.5px solid var(--ink);
+        box-shadow: 0 3px var(--ink);
+        padding: 9px 20px;
+        border-radius: 14px;
+        transform: rotate(-2deg);
+      }
+      #instruction.now {
+        background: var(--yellow);
+        scale: 1.07;
+      }
+      #hint {
+        margin: 13px auto 0;
+        background: #231c3bcc;
+        border-radius: 20px;
+        padding: 5px 14px;
+      }
+      #message {
+        top: 20%;
+        color: #fff7d2;
+        font-size: clamp(20px, 3.4vh, 29px);
+        font-weight: 1000;
+        text-shadow:
+          0 3px var(--ink),
+          1px -1px var(--ink),
+          -2px 0 var(--ink),
+          2px 0 var(--ink);
+        font-style: italic;
+        transition: opacity 0.17s;
+      }
+      #toast {
+        position: fixed;
+        z-index: 8;
+        top: 18%;
+        left: 50%;
+        transform: translateX(-50%);
+        background: var(--ink);
+        border-radius: 16px;
+        color: var(--cream);
+        padding: 9px 22px;
+        pointer-events: none;
+        font-size: 14px;
+        opacity: 0;
+        transition: opacity 0.25s;
+        max-width: 95%;
+        white-space: nowrap;
+      }
+      #shade {
+        display: grid;
+        place-items: center;
+        padding: 16px max(14px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom));
+        background: #160f30a9;
+        backdrop-filter: blur(5px);
+      }
+      article {
+        position: relative;
+        width: min(100%, 408px);
+        max-height: 100%;
+        overflow: auto;
+        text-align: center;
+        border-radius: 24px;
+        background: #fff5d9;
+        color: var(--ink);
+        border: 3px solid var(--ink);
+        box-shadow: 0 6px var(--ink);
+        overscroll-behavior: contain;
+      }
+      #stripe {
+        height: 12px;
+        background: repeating-linear-gradient(
+          -55deg,
+          #fb734e 0 16px,
+          transparent 16px 31px,
+          #4cccb8 31px 47px,
+          transparent 47px 62px
+        );
+      }
+      #close {
+        position: absolute;
+        top: 16px;
+        right: 7px;
+        padding: 3px;
+        font-size: 27px;
+        border: 0;
+        background: none;
+        box-shadow: none;
+      }
+      #sheet {
+        padding: 19px 22px 23px;
+      }
+      #sheet .tag {
+        font:
+          900 12px/1.4 Arial,
+          system-ui;
+        letter-spacing: 0.17em;
+        color: #a34731;
+      }
+      h2 {
+        font-size: 27px;
+        margin: 4px 0 11px;
+        letter-spacing: 0.04em;
+      }
+      article p {
+        font-size: 14px;
+        line-height: 1.72;
+        font-weight: 600;
+        margin: 10px 0 15px;
+      }
+      article button {
+        font-size: 15px;
+        margin: 5px 3px;
+        padding: 8px 14px;
+      }
+      article button.go {
+        min-height: 50px;
+        font-size: 17px;
+        min-width: 150px;
+      }
+      ol {
+        text-align: left;
+        padding-left: 22px;
+        line-height: 1.65;
+        font-size: 14px;
+      }
+      li {
+        margin: 9px 0;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 9px;
+        margin: 15px auto;
+      }
+      .grid button {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        margin: 0;
+        padding: 9px 2px;
+        border-radius: 14px;
+        font-size: 14px;
+      }
+      button.active {
+        background: #77ebcf;
+      }
+      .grid small {
+        font-size: 12px;
+        line-height: 1.55;
+      }
+      .track {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin: 10px auto;
+        width: 100%;
+        padding: 9px 14px;
+      }
+      .track i {
+        width: 22px;
+        height: 22px;
+        border-radius: 50%;
+        border: 2px solid var(--ink);
+      }
+      .track span {
+        font-size: 13px;
+        opacity: 0.82;
+      }
+      .big {
+        font: 900 42px/1.15 Arial;
+        color: #f76137;
+        letter-spacing: 0.02em;
+      }
+      .stats {
+        display: flex;
+        justify-content: space-evenly;
+        margin: 15px 0;
+        background: #f3e1bd;
+        border-radius: 15px;
+        padding: 11px;
+      }
+      .stats small {
+        font-size: 12px;
+        display: block;
+      }
+      .sheetStars {
+        color: #f9901e;
+        font-size: 27px;
+        letter-spacing: 0.17em;
+      }
+      #sheet input {
+        font-size: 16px;
+        border: 2px solid var(--ink);
+        border-radius: 15px;
+        width: 100%;
+        padding: 10px;
+        -webkit-user-select: text;
+        user-select: text;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      @media (orientation: portrait), (max-aspect-ratio: 11/10) {
+        .title,
+        .tray {
+          left: 50%;
+        }
+        .title {
+          top: 12%;
+        }
+        .title h1 {
+          font-size: min(15.7vw, 8.6vh);
+        }
+        .tray {
+          width: min(90%, 399px);
+          bottom: 4.4%;
+          gap: 12px;
+        }
+      }
+      @media (min-aspect-ratio: 11/10) and (max-height: 540px) {
+        header {
+          top: 9px;
+          left: 2.6%;
+          right: 2.6%;
+        }
+        header button,
+        header a {
+          min-height: 37px;
+          min-width: 39px;
+          padding: 5px 10px;
+        }
+        .title {
+          top: 17%;
+          left: 25%;
+        }
+        .title h1 {
+          font-size: min(8.4vw, 13vh);
+        }
+        .title small {
+          display: none;
+        }
+        .tray {
+          bottom: 5.7%;
+          gap: 8px;
+          width: min(45%, 345px);
+          left: 25%;
+        }
+        .tray .go {
+          padding: 9px 13px;
+          min-height: 47px;
+          font-size: 17px;
+        }
+        .tray .options button:not(.go) {
+          min-width: 46px;
+          height: 47px;
+          font-size: 11px;
+          padding: 5px;
+        }
+        .tray .picker button {
+          height: 40px;
+          min-height: 40px;
+          font-size: 14px;
+          padding: 5px;
+        }
+        .picker button:not([data-do='route']) {
+          font-size: 23px;
+        }
+        #record {
+          font-size: 12px;
+        }
+        #flight {
+          padding: 6px 15px;
+        }
+        #row {
+          justify-content: space-evenly;
+        }
+        .hud {
+          max-width: 118px;
+          min-height: 32px;
+          font-size: 15px;
+        }
+        #bar {
+          margin-top: 4px;
+          height: 6px;
+        }
+        #bar i {
+          height: 9px;
+        }
+        #coach {
+          bottom: 3%;
+          display: flex;
+          align-items: center;
+          gap: 9px;
+        }
+        #instruction {
+          padding: 7px 14px;
+          font-size: 15px;
+          min-width: 124px;
+        }
+        #hint {
+          margin: 0;
+          font-size: 12px;
+        }
+      }
+      @media (max-height: 690px) and (orientation: portrait) {
+        .tray {
+          gap: 9px;
+        }
+        .title {
+          top: 13%;
+        }
+        .tray .go {
+          min-height: 50px;
+          font-size: 18px;
+        }
+        .options button:not(.go) {
+          height: 52px;
+        }
+        .picker button {
+          height: 44px;
+        }
+        .title small {
+          display: none;
+        }
+      }
+      @media (max-width: 369px) {
+        .tray .go {
+          font-size: 17px;
+          padding: 9px;
+        }
+        .hud {
+          font-size: 14px;
+          padding: 5px;
+        }
+        #nav {
+          gap: 6px;
+        }
+        #record {
+          font-size: 12px;
+        }
+        #sheet {
+          padding: 14px;
+        }
+        #hint {
+          font-size: 12px;
+        }
+        #stars {
+          font-size: 15px;
+        }
+        #name {
+          font-size: 13px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="sky" aria-label="按住挂钩，松手飞出"></canvas>
+    <div id="area">
+      <header>
+        <a href="../index.html" id="lobby"
+          ><svg viewBox="0 0 24 24"><path d="M14 5 7 12 14 19" /></svg>游乐场</a
+        >
+        <div id="nav">
+          <button data-do="tips" aria-label="玩法">?</button>
+          <button data-do="sound" aria-label="声音"></button>
+          <button data-do="share" aria-label="分享同局">
+            <svg viewBox="0 0 24 24">
+              <path d="M8 10 16 6M8 14 16 18" />
+              <circle cx="5" cy="12" r="3" />
+              <circle cx="19" cy="5" r="3" />
+              <circle cx="19" cy="19" r="3" />
+            </svg>
+          </button>
+        </div>
+      </header>
+      <section id="menu">
+        <div class="title">
+          <div class="kicker"><span></span> SKY EXPRESS <span></span></div>
+          <h1 data-text="云端急递">云端急递</h1>
+          <small>飞 鼠 邮 局</small>
+        </div>
+        <div class="tray">
+          <p id="record"></p>
+          <div class="picker">
+            <button data-do="prev" aria-label="上一条路线">‹</button>
+            <button data-do="route"><b id="name"></b><span id="stars"></span></button>
+            <button data-do="next" aria-label="下一条路线">›</button>
+          </div>
+          <div class="options">
+            <button data-do="trips" aria-label="选择路线">
+              <svg viewBox="0 0 24 24"><path d="M2 5 9 2 15 5 22 2V19L15 22 9 19 2 22ZM9 2V19M15 5V22" /></svg
+              ><span>邮路</span>
+            </button>
+            <button class="go" data-do="start">
+              开始派送<svg viewBox="0 0 24 24"><path d="M5 4 20 12 5 20Z" fill="currentColor" /></svg>
+            </button>
+            <button data-do="wardrobe" aria-label="更换飞行服">
+              <svg viewBox="0 0 24 24"><path d="M8 3 Q12 10 16 3 L22 6 20 12 17 10V21H7V10L4 12 2 6Z" /></svg
+              ><span>换装</span>
+            </button>
+          </div>
+        </div>
+      </section>
+      <section id="flight" hidden>
+        <div id="row">
+          <div class="hud" id="score"></div>
+          <div class="hud" id="mail"></div>
+          <div class="hud" id="secs"></div>
+          <button data-do="pause" aria-label="暂停">Ⅱ</button>
+        </div>
+        <div id="bar"><div></div></div>
+        <div id="message"></div>
+        <div id="coach">
+          <div id="instruction"></div>
+          <div id="hint"></div>
+        </div>
+      </section>
+    </div>
+    <div id="toast" role="status"></div>
+    <div id="shade" hidden>
+      <article aria-modal="true" role="dialog" aria-labelledby="title">
+        <div id="stripe"></div>
+        <button aria-label="关闭" data-do="close" id="close">×</button>
+        <div id="sheet"></div>
+      </article>
+    </div>
+    <script>
+      // 固定步长模拟。距离、挂点和奖励均使用路线坐标，屏幕比例不改变关卡。
+      const clamp = (n, a, b) => Math.min(b, Math.max(a, n)),
+        lerp = (a, b, q) => a + (b - a) * q,
+        { sin, cos, atan2, hypot, abs, max, min, floor, round, PI } = Math,
+        TAU = PI * 2;
+      function random(seed) {
+        return () => (seed = (Math.imul(1664525, seed) + 1013904223) >>> 0) / 4294967296;
+      }
+      const routes = [
+        ['橘子日落', '把第一封信送到海湾。', 0, 3, 3, 18],
+        ['薄荷列车', '穿过喷气环，抢在末班车之前。', 1, 4, 3, 20],
+        ['月光派对', '远离放电云，守住你的连击。', 2, 5, 3, 24],
+        ['落霞群岛', '沿着高低交错的邮路飞翔。', 0, 4, 5, 31],
+        ['晴空风场', '留意上下移动的风筝。', 1, 5, 5, 33],
+        ['午夜霓虹', '在电云和高楼间穿针引线。', 2, 5, 6, 35],
+        ['晚风航线', '用连续完美松绳穿过群岛。', 0, 6, 6, 39],
+        ['群星之上', '越过最长的跨海邮路。', 2, 7, 7, 52],
+      ];
+      const uniforms = [
+        ['日落橙', '#ff6535', '#ffa835', 0],
+        ['清泉绿', '#00bfa2', '#91ffe6', 2],
+        ['莓果粉', '#fa548e', '#ffc4da', 5],
+        ['银河紫', '#7364f5', '#bbbdff', 9],
+        ['星光金', '#ffb523', '#fff8a3', 15],
+      ];
+      function makeRoute(stage, seed) {
+        const rand = random(seed),
+          [name, desc, theme, span, count, limit] = routes[stage];
+        let hooks = [],
+          tokens = [],
+          roofs = [],
+          gates = [],
+          rings = [],
+          clouds = [],
+          x = 145;
+        for (let i = 0; i < count * span; i++) {
+          let u = stage >= 3 ? 85 : stage === 0 ? 14 : 45;
+          let base = 112 + u * (rand() - 0.5) * 1.42;
+          let hook = { x, y: base, base, i, move: stage >= 4 && i % 3 === 1 ? 37 : 0 };
+          hooks.push(hook);
+          let y = base + 203;
+          for (let j = 0; j < 3; j++)
+            tokens.push({ x: x + j * 37 - 41, y: y - 12 + 17 * sin(j * 1.65), got: false });
+          let delivery = (i + 1) % span === 0,
+            roof = delivery ? 411 : 462 + rand() * 47;
+          let end = x + 83;
+          if (delivery) {
+            gates.push({ x: end, id: gates.length + 1, y: 279, ok: false });
+            for (let j = 1; j <= 2; j++) tokens.push({ x: end + 38 * j, y: y - 27 - j * 26, got: false });
+          } else if (stage > 0 && i % 3 === 1) rings.push({ x: end, y: base + 162, got: false });
+          if (!delivery && stage >= 2 && i % 3 === 2)
+            clouds.push({ x: end + 29, y: stage >= 4 && i % 2 ? 130 : 382, hit: false });
+          roofs.push({ x: x - 100, width: delivery ? 261 : 135 + rand() * 67, y: roof, i, station: delivery });
+          x += stage === 0 ? 256 : stage < 4 ? 247 + rand() * 48 : 254 + rand() * 61;
+        }
+        return {
+          theme,
+          stage,
+          seed,
+          name,
+          desc,
+          limit,
+          hooks,
+          tokens,
+          roofs,
+          gates,
+          rings,
+          clouds,
+          finish: gates[gates.length - 1].x,
+        };
+      }
+      function newRun(stage, seed) {
+        const path = makeRoute(stage, seed);
+        return {
+          path,
+          p: { x: 0, y: 300, vx: 169, vy: 16 },
+          time: 0,
+          score: 0,
+          streak: 0,
+          maxStreak: 0,
+          perfect: 0,
+          coins: 0,
+          mail: 0,
+          bull: 0,
+          down: false,
+          latched: null,
+          used: -1,
+          held: 0,
+          hitTimer: 0,
+          fallen: 0,
+          bounces: 0,
+          burst: 0,
+          end: '',
+          rope: 201,
+          comboAge: 0,
+          aurora: 0,
+          rush: 0,
+        };
+      }
+      function aim(g) {
+        // 后方和刚松开的挂点不再参与选择，提前按住也能接力。
+        const p = g.p;
+        for (const h of g.path.hooks) {
+          let dx = h.x - p.x;
+          if (h.i <= g.used || dx < -37) continue;
+          if (dx > 254) return null;
+          if (dx > -17 || p.vy < 50) return h;
+        }
+        return null;
+      }
+      function lock(g, fx) {
+        let h = aim(g);
+        if (!h) return;
+        g.latched = h;
+        g.held = 0;
+        g.used = h.i;
+        const p = g.p;
+        g.rope = clamp(hypot(p.x - h.x, p.y - h.y) * 0.92, 133, 262);
+        fx('hook', h);
+      }
+      function prime(g) {
+        return (
+          g.latched &&
+          g.held > 0.08 &&
+          g.p.x >= g.latched.x - 14 &&
+          g.p.x <= g.latched.x + [114, 102, 95, 90, 83, 80, 77, 73][g.path.stage]
+        );
+      }
+      function input(g, on, fx) {
+        if (g.end || g.down === on) return;
+        g.down = on;
+        if (on) {
+          lock(g, fx);
+          return;
+        }
+        if (!g.latched) return;
+        const p = g.p;
+        if (prime(g)) {
+          g.streak++;
+          g.maxStreak = max(g.maxStreak, g.streak);
+          g.perfect++;
+          g.score += 60 + min(8, g.streak) * 15;
+          p.vx = clamp(p.vx + 80, 230, 370);
+          p.vy = clamp(p.vy - 118, -257, -146);
+          g.burst = 0.38;
+          fx('perfect', p);
+          if (g.streak % 4 === 0) {
+            g.aurora = 1.88;
+            g.rush++;
+            fx('aurora', p);
+          }
+        } else {
+          g.streak = 0;
+          p.vy = clamp(p.vy - 37, -227, 405);
+          fx('release', p);
+        }
+        g.latched = null;
+      }
+      function advance(g, dt, fx) {
+        if (g.end) return;
+        g.time += dt;
+        g.aurora = max(0, g.aurora - dt);
+        g.burst = max(0, g.burst - dt);
+        g.hitTimer = max(0, g.hitTimer - dt);
+        g.comboAge = max(0, g.comboAge - dt);
+        let p = g.p,
+          path = g.path;
+        for (let h of path.hooks) h.y = h.base + sin(g.time * 2.37 + h.i) * h.move;
+        if (g.down && !g.latched) lock(g, fx);
+        const h = g.latched;
+        let ax = (174 - p.vx) * 0.8,
+          ay = 603;
+        if (h) {
+          g.held += dt;
+          const dx = h.x - p.x,
+            dy = h.y - p.y,
+            d = hypot(dx, dy) || 1,
+            v = (p.vx * dx + p.vy * dy) / d;
+          // 张力只拉不推，绳端收短和径向阻尼可避免低帧率下爆振。
+          g.rope = lerp(g.rope, 166, 1 - Math.exp(-dt * 2.5));
+          const force = clamp((d - g.rope) * 32 - v * 5, 0, 1880);
+          ax += (force * dx) / d + 106;
+          ay += (force * dy) / d;
+          if (p.x - h.x > 103 || g.held > 1.28) {
+            g.latched = null;
+            g.streak = 0;
+            g.down = false;
+            fx('late', p);
+          }
+        }
+        p.vx = clamp(p.vx + ax * dt, 117, g.burst ? 378 : 298);
+        p.vy = clamp(p.vy + ay * dt, -385, 510);
+        let yOld = p.y;
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        if (p.y < 72) {
+          p.y = 72;
+          p.vy = max(0, p.vy);
+        }
+        for (const token of path.tokens) {
+          if (!token.got && hypot(p.x - token.x, p.y - token.y) < (g.aurora ? 82 : 38)) {
+            token.got = true;
+            g.coins++;
+            g.score += 20;
+            fx('stamp', token);
+          }
+        }
+        for (let a of path.rings) {
+          if (!a.got && abs(p.x - a.x) < 21 && abs(p.y - a.y) < 53) {
+            a.got = true;
+            g.burst = 0.69;
+            p.vx = 368;
+            g.score += 100;
+            fx('ring', a);
+          }
+        }
+        for (let a of path.clouds) {
+          if (!a.hit && hypot(p.x - a.x, p.y - a.y) < 42) {
+            a.hit = true;
+            g.score = max(0, g.score - 65);
+            g.streak = 0;
+            g.burst = 0;
+            p.vx = 120;
+            p.vy = min(p.vy, -72);
+            g.aurora = 0;
+            g.hitTimer = 0.55;
+            fx('zap', a);
+          }
+        }
+        for (const r of path.roofs) {
+          if (p.x <= r.x || p.x >= r.x + r.width) continue;
+          if (p.y >= r.y - 18 && p.vy > 0 && yOld < r.y + 12) {
+            p.y = r.y - 18;
+            p.vy = -293;
+            p.vx = max(p.vx, 183);
+            g.streak = 0;
+            g.bounces++;
+            fx('bounce', p);
+          }
+        }
+        // 站点下方设气垫，投递窗口的中段才可获得精准奖励。
+        for (const a of path.gates) {
+          if (!a.ok && p.x >= a.x && p.y <= a.y + 120 && p.x < a.x + 45) {
+            a.ok = true;
+            g.mail++;
+            let exact = abs(p.y - a.y) < 48;
+            if (exact) g.bull++;
+            g.score += exact ? 365 : 220;
+            fx(exact ? 'bull' : 'mail', a);
+          }
+        }
+        if (p.y > 546 || path.gates.some((a) => !a.ok && p.x >= a.x + 45)) {
+          g.fallen++;
+          g.aurora = 0;
+          g.streak = 0;
+          g.burst = 0;
+          g.hitTimer = 0.65;
+          g.latched = null;
+          g.down = false;
+          fx('rescue', p);
+          const x = g.mail ? path.gates[g.mail - 1].x + 12 : 0;
+          p.x = x;
+          p.y = 270;
+          p.vx = 178;
+          p.vy = -88;
+          g.used = path.hooks.filter((h) => h.x < x - 25).length - 1;
+          if (g.fallen > 2) g.end = 'drop';
+        }
+        if (p.x > path.finish + 4 && g.mail === path.gates.length) {
+          g.end = 'ok';
+          g.score += round(max(0, path.limit - g.time) * 24);
+        } else if (g.time >= path.limit) g.end = 'time';
+        if (g.end) fx('end', p);
+      }
+      function awards(g) {
+        let goal = max(2, Math.ceil(g.path.hooks.length * 0.32));
+        return (
+          (g.end === 'ok' ? 1 : 0) +
+          (g.perfect >= goal ? 1 : 0) +
+          (g.coins >= Math.ceil(g.path.tokens.length * 0.38) && !g.fallen ? 1 : 0)
+        );
+      }
+
+      const ink = '#25223c',
+        milk = '#fff4d4',
+        gold = '#ffce45',
+        cyan = '#51efdf',
+        red = '#ff5342';
+      const horizons = [
+        [
+          '#9859ad',
+          '#f88483',
+          '#ffbd73',
+          '#ffe39a',
+          '#fa9e68',
+          '#d87874',
+          '#875380',
+          '#48375c',
+          '#373654',
+          '#ffc9a6',
+        ],
+        [
+          '#228cd7',
+          '#51ceea',
+          '#94ece5',
+          '#ffefa8',
+          '#73d2ce',
+          '#42afc3',
+          '#3b85ab',
+          '#345e8a',
+          '#293e69',
+          '#fffde0',
+        ],
+        [
+          '#1f1f60',
+          '#483691',
+          '#b461ac',
+          '#ff927a',
+          '#a25b96',
+          '#684988',
+          '#403675',
+          '#322459',
+          '#201c44',
+          '#ffdda0',
+        ],
+      ];
+      let c,
+        can,
+        W,
+        H,
+        density,
+        viewScale,
+        viewX,
+        viewY,
+        sky,
+        panes = [],
+        clock = 0,
+        styleIndex = 0;
+      const shapes = new Map();
+      function paint(p, col, line, w) {
+        if (col) {
+          c.fillStyle = col;
+          c.fill(p);
+        }
+        if (line) {
+          c.strokeStyle = line;
+          c.lineWidth = w || 1;
+          c.stroke(p);
+        }
+      }
+      function P(str, col, line, w) {
+        let p = shapes.get(str);
+        if (!p) {
+          p = new Path2D(str);
+          shapes.set(str, p);
+        }
+        paint(p, col, line, w);
+      }
+      function rect(x, y, w, h, f) {
+        c.fillStyle = f;
+        c.fillRect(x, y, w, h);
+      }
+      function box(x, y, w, h, r, f, s, t = 1) {
+        const p = new Path2D();
+        p.roundRect(x, y, w, h, r);
+        paint(p, f, s, t);
+      }
+      function oval(x, y, w, h, f, s, t = 1, a = 0) {
+        c.beginPath();
+        c.ellipse(x, y, w, h, a, 0, TAU);
+        if (f) {
+          c.fillStyle = f;
+          c.fill();
+        }
+        if (s) {
+          c.lineWidth = t;
+          c.strokeStyle = s;
+          c.stroke();
+        }
+      }
+      function dot(x, y, r, f, s, t) {
+        oval(x, y, r, r, f, s, t);
+      }
+      function path(verts, col, s, t = 1) {
+        c.beginPath();
+        for (let i = 0; i < verts.length; i += 2) c.lineTo(verts[i], verts[i + 1]);
+        if (col) {
+          c.closePath();
+          c.fillStyle = col;
+          c.fill();
+        }
+        if (s) {
+          c.lineWidth = t;
+          c.strokeStyle = s;
+          c.stroke();
+        }
+      }
+      function line(x, y, u, v, f, t = 1) {
+        c.beginPath();
+        c.moveTo(x, y);
+        c.lineTo(u, v);
+        c.strokeStyle = f;
+        c.lineWidth = t;
+        c.stroke();
+      }
+      function grad(y, h, stops) {
+        let g = c.createLinearGradient(0, y, 0, y + h);
+        stops.forEach((f, i) => g.addColorStop(i / (stops.length - 1), f));
+        return g;
+      }
+      function glow(x, y, r, f) {
+        const g = c.createRadialGradient(x, y, 0, x, y, r);
+        g.addColorStop(0, f + 'd0');
+        g.addColorStop(1, f + '00');
+        rect(x - r, y - r, r * 2, r * 2, g);
+      }
+      function spark(x, y, r, f = milk) {
+        path(
+          [
+            x,
+            y - r,
+            x + r * 0.21,
+            y - r * 0.21,
+            x + r * 0.7,
+            y,
+            x + r * 0.21,
+            y + r * 0.21,
+            x,
+            y + r,
+            x - r * 0.21,
+            y + r * 0.21,
+            x - r * 0.7,
+            y,
+            x - r * 0.21,
+            y - r * 0.21,
+          ],
+          f,
+        );
+      }
+      function label(str, x, y, size, col = milk, stroke = null, width = 3, align = 'center') {
+        c.font = '900 ' + size + 'px Arial,"PingFang SC","Microsoft YaHei",sans-serif';
+        c.textAlign = align;
+        c.textBaseline = 'middle';
+        if (stroke) {
+          c.strokeStyle = stroke;
+          c.lineWidth = width;
+          c.strokeText(str, x, y);
+        }
+        c.fillStyle = col;
+        c.fillText(str, x, y);
+      }
+      function local(x, y, s = 1, a = 0) {
+        c.save();
+        c.translate(x, y);
+        c.rotate(a);
+        c.scale(s, s);
+      }
+      function envelope(x, y, s, a = 0) {
+        local(x, y, s, a);
+        box(-14, -10, 28, 20, 3, milk, ink, 2);
+        path([-12, 8, 0, -2, 12, 8], null, '#fab172', 1.4);
+        path([-13, -7, 0, 2, 13, -7], null, ink, 1.6);
+        dot(0, 2, 3.3, red, ink, 1.1);
+        c.restore();
+      }
+      function badge(x, y, s, col = gold) {
+        local(x, y, s);
+        dot(0, 1.5, 12, '#ca6618', ink, 2);
+        dot(0, -1, 12, col, ink, 1.7);
+        dot(0, -1, 9, '#ff9f2f', '#fffbce', 1.3);
+        P('M0 -8 L2 -4 L7 -3 L4 0 L4 5 L0 3 L-4 5 L-4 0 L-7 -3 L-2 -4Z', '#fff8b9');
+        c.restore();
+      }
+      // 飞鼠身上围巾、帆布包、护目镜和扑动的尾巴分层绘制。
+      function courier(x, y, s, a, hanging, fast, uniform) {
+        const [, trim, light] = uniforms[uniform],
+          t = clock,
+          tilt = sin(7 * t);
+        local(x, y, s, a);
+        c.lineJoin = 'round';
+        c.lineCap = 'round';
+        if (fast) {
+          glow(-25, 0, 96, '#ffed67');
+        }
+        c.save();
+        c.translate(-29, 32);
+        c.rotate(0.16 * tilt + (fast ? 0.27 : 0));
+        P(
+          'M4 10 C-27 31 -80 12 -89 -19 C-94 -46 -60 -59 -44 -38 C-34 -26 -43 -15 -48 -12 Q-21 -15 -7 -2Z',
+          '#dc733a',
+          ink,
+          4.6,
+        );
+        P('M-87 -22 C-93 -42 -61 -58 -46 -37 C-39 -27 -45 -16 -49 -14 L-55 -21 L-59 -11 L-67 -19 L-77 -11Z', milk);
+        P('M-87 -26 Q-79 -51 -55 -39', null, '#fff8e5', 3);
+        P('M-78 -2 Q-48 24 -9 4 Q-47 33 -78 -2', '#a94735');
+        c.restore();
+        // 速度改变围巾飘带长度，丝带用两条不同相位的三次曲线勾勒。
+        c.save();
+        c.translate(-26, 7);
+        c.scale(fast ? 1.37 : 1, 1);
+        c.beginPath();
+        c.moveTo(5, -1);
+        c.bezierCurveTo(-20, -22, -41, 18 + tilt * 11, -76, tilt * 15 - 9);
+        c.lineTo(-64, tilt * 15 + 8);
+        c.lineTo(-81, tilt * 15 + 17);
+        c.bezierCurveTo(-49, 26 + tilt * 11, -15, 2, 4, 15);
+        c.closePath();
+        c.fillStyle = trim;
+        c.fill();
+        c.strokeStyle = ink;
+        c.lineWidth = 4;
+        c.stroke();
+        line(-55, 5 + tilt * 14, -52, 16 + tilt * 14, light, 3.2);
+        c.restore();
+        local(-31, 35, 1, 0.28 * sin(t * 6));
+        oval(-10, 6, 15, 8, '#8b472d', ink, 4, -0.37);
+        c.restore();
+        local(12, 38, 1, 0.18 * cos(t * 6));
+        oval(-3, 9, 11, 15, '#ea8645', ink, 4, 0.37);
+        oval(0, 14, 6, 7, milk);
+        c.restore();
+        P('M-19 11 Q-40 51 -6 51 C14 53 32 27 30 9Z', '#ff9b44', ink, 4);
+        oval(9, 31, 13, 17, milk, null, 0, 0.39);
+        local(-37, 10, 1, -0.23);
+        box(-24, -20, 45, 51, 7, '#c97932', ink, 4.5);
+        box(-18, -21, 42, 46, 6, '#ffb946', ink, 3.6);
+        rect(-2, -19, 9, 42, '#f88936');
+        rect(-16, -5, 38, 8, '#fff1ac');
+        box(-9, -6, 23, 18, 3, '#ffe597', ink, 2);
+        envelope(2, 3, 0.58);
+        c.restore();
+        P('M22 6 Q40 5 50 -14 C63 -21 70 -5 60 9 Q48 29 25 30Z', '#fbb059', ink, 4);
+        oval(56, -5, 9, 10, milk, ink, 3.6, 0.3);
+        line(55, -12, 56, -8, ink, 2);
+        // 两层松鼠耳朵。
+        for (let e of [-1, 1]) {
+          local(2 + e * 31, -45, 1, e * 0.42);
+          oval(0, -3, 14, 19, '#e6843d', ink, 4.6);
+          oval(0, -3, 8, 13, '#f7b291');
+          c.restore();
+        }
+        P('M-37 -10 Q-43 -46 -13 -55 Q30 -71 45 -31 Q46 -14 53 -9 Q63 20 12 20 Q-20 25 -37 1Z', '#f69840', ink, 4.5);
+        P(
+          'M-29 0 Q-28 -29 -12 -32 Q2 -36 13 -20 Q29 -45 42 -23 Q43 -11 51 -7 Q59 17 11 18 Q-20 22 -29 0Z',
+          '#ffedbd',
+        );
+        oval(-13, 0, 8, 5, '#ff9d7d');
+        oval(44, -3, 6, 4, '#ff9d7d');
+        if (sin(t * 1.8) < -0.985 || fast) {
+          P('M-10 -9 Q-4 -19 3 -10 M30 -12 Q36 -21 40 -13', null, ink, 3.8);
+        } else {
+          oval(-3, -11, 4.3, 6.7, ink);
+          oval(35, -14, 4.1, 6.1, ink);
+          dot(-1, -13, 1.5, milk);
+          dot(37, -16, 1.5, milk);
+        }
+        oval(18, -7, 4, 2.7, ink);
+        P('M9 -1 Q18 4 28 -2 C25 12 14 13 9 -1Z', '#893746', ink, 2.5);
+        P('M14 5 Q17 1 24 5 Q20 10 14 5', '#ff9680');
+        // 复古飞行帽。
+        P('M-41 -17 Q-48 -50 -16 -61 Q18 -76 41 -50 L21 -39 Q-4 -47 -22 -26 L-27 -14Z', trim, ink, 4.4);
+        P('M-36 -38 Q-32 -53 -10 -58', null, light, 5);
+        P('M-10 -61 Q-1 -48 -3 -38', null, ink, 2.8);
+        P('M3 -44 Q31 -66 55 -51 Q59 -42 42 -39 L23 -40Z', light, ink, 4);
+        P('M-43 -30 L-21 -40 L-11 -29 L-37 -18Z', '#643d41', ink, 3);
+        local(-25, -27, 1, 0.4);
+        oval(0, 0, 15, 16, '#faad45', ink, 4);
+        oval(0, 0, 11, 11, '#585071', ink, 2);
+        oval(1, -2, 8, 8, '#4ae4ea');
+        line(-3, -4, 2, -7, milk, 2.8);
+        c.restore();
+        P('M-22 11 Q2 20 27 13 Q37 21 26 27 Q4 34 -23 25 Q-32 18 -22 11Z', trim, ink, 3.7);
+        line(-16, 18, 5, 22, light, 2.9);
+        oval(-20, 28, 10, 10, '#ffa554', ink, 3, 0.3);
+        if (!hanging) line(60, -7, 64, -11, '#8e4b39', 1.2);
+        c.restore();
+      }
+      function makeCanvas(w, h, d = 1) {
+        const a = document.createElement('canvas');
+        a.width = round(w * d);
+        a.height = round(h * d);
+        let b = a.getContext('2d');
+        b.scale(d, d);
+        b.lineCap = b.lineJoin = 'round';
+        return b;
+      }
+      function cloud(x, y, s, base, edge) {
+        local(x, y, s);
+        P('M-100 13 C-97 2 -84 -4 -64 -3 Q-57 -31 -27 -21 C-11 -63 40 -57 53 -12 Q76 -18 84 4 Q108 5 114 14Z', base);
+        P(
+          'M-84 0 Q-79 -3 -64 -3 Q-58 -31 -27 -21 C-11 -63 40 -57 53 -12 Q21 -40 7 -25 C-3 -41 -22 -13 -26 -8 Q-49 -20 -59 -4Z',
+          edge,
+        );
+        box(-115, 20, 168, 5, 3, base);
+        box(48, 27, 38, 4, 2, base);
+        c.restore();
+      }
+      function horizon(id) {
+        styleIndex = id;
+        const save = c,
+          p = horizons[id],
+          rnd = random(2342);
+        sky = c = makeCanvas(W, H, density);
+        rect(0, 0, W, H, grad(0, H * 0.85, [p[0], p[1], p[2], p[3]]));
+        const sz = min(W, H) * 0.198,
+          x = W * 0.286,
+          y = H * 0.426;
+        glow(x, y, sz * 2.12, id === 2 ? '#f2c1de' : '#fff593');
+        dot(x, y, sz, '#fff6b9');
+        dot(x, y, sz * 1.08, null, '#fffbd749', 1.8);
+        if (id === 2) for (let i = 0; i < 110; i++) spark(W * rnd(), H * rnd() * 0.59, 1 + rnd() * 2, '#fff9deab');
+        for (let i = 0; i < 64; i++) {
+          let u = rnd() * W,
+            v = H * rnd() * 0.69;
+          box(u, v, (0.03 + rnd() * 0.14) * W, 0.6 + rnd() * 1.3, 1, '#ffeecc40');
+        }
+        c.globalAlpha = 0.7;
+        for (let j = 0; j < 10; j++) {
+          cloud(
+            (rnd() + (j % 2 ? -0.15 : 0.13)) * W,
+            (0.26 + rnd() * 0.41) * H,
+            ((0.18 + rnd() * 0.68) * min(W, H)) / 430,
+            id === 2 ? '#efacd2' : '#fff1cf',
+            '#fffddd',
+          );
+        }
+        c.globalAlpha = 1;
+        panes = [];
+        for (let layer = 0; layer < 4; layer++) {
+          let scale = max(0.5, min(1.55, H / 570)),
+            dp = min(2, density * scale);
+          let b = (c = makeCanvas(1460, 730, dp));
+          let i = 0;
+          for (let u = 0; u < 1460;) {
+            let w = round((24 + rnd() * 59) * (0.8 + layer * 0.16));
+            w = min(1460 - u, w);
+            let y = round(243 + layer * 61 + rnd() * 107 + 24 * sin(u * 0.012 + layer)),
+              col = p[4 + layer],
+              tint = p[5 + layer];
+            if (i % 8 === 3) y -= layer < 2 ? 98 : 68;
+            rect(u, y, w, 750, col);
+            rect(u + w * 0.71, y, w * 0.29, 750, tint);
+            rect(u, y, w, layer ? 2 : 1, p[9] + '96');
+            if (w > 24) {
+              rect(u + w * 0.21, y - 10, w * 0.5, 10, col);
+              rect(u + w * 0.52, y - 13, w * 0.17, 13, tint);
+              if (i % 3 === 0) {
+                line(u + w * 0.44, y, u + w * 0.44, y - 40, col, 2.3);
+                dot(u + w * 0.44, y - 40, 2.1, red);
+              }
+              if (!layer && i % 7 === 2) {
+                path([u, y, u + w / 2, y - 63, u + w, y], col);
+                line(u + w / 2, y - 42, u + w / 2, y - 91, col, 2);
+              }
+              let h = layer > 1 ? 9 : 5,
+                first = u + 4;
+              for (let a = first; a < u + w * 0.7 - h * 0.62; a += h + 3) {
+                for (let v = y + 9; v < min(690, y + 225); v += h + 4) {
+                  let light = rnd() < 0.38;
+                  rect(a, v, h * 0.72, h * 0.71, light ? p[9] + (layer > 1 ? 'c3' : '72') : tint + '95');
+                }
+              }
+              if (i % 6 === 2 && layer >= 2) {
+                let v = y + 20;
+                box(u + w * 0.6, v, 16, 68, 4, tint);
+                box(u + w * 0.6 + 2, v + 2, 12, 64, 3, i % 4 === 2 ? red : '#1bd4c6');
+                for (let j = 0; j < 5; j++) dot(u + w * 0.6 + 8, v + 9 + j * 12, 2.6, milk);
+              }
+            }
+            u += w;
+            i++;
+          }
+          panes.push(b.canvas);
+        }
+        c = save;
+      }
+      function skyline(cam, dt) {
+        c.drawImage(sky.canvas, 0, 0, W, H);
+        let p = horizons[styleIndex],
+          sc = H / 570;
+        for (let j = 0; j < 7; j++) {
+          let m = min(W, H) / 600;
+          let u = ((((j * 355 + clock * 3.7 - cam * 0.011) % (W + 240)) + W + 240) % (W + 240)) - 120;
+          c.globalAlpha = 0.65;
+          cloud(
+            u,
+            H * (0.2 + (j % 5) * 0.097),
+            (0.3 + 0.08 * (j % 3)) * m,
+            styleIndex === 2 ? '#be8fbb' : '#ffddbd',
+            '#fff8c9',
+          );
+        }
+        c.globalAlpha = 1;
+        let step = sc * 1460;
+        for (let i = 0; i < 4; i++) {
+          let offset = (cam * [0.07, 0.16, 0.25, 0.47][i] * sc) % step;
+          if (offset < 0) offset += step;
+          for (let j = -offset; j < W; j += step) c.drawImage(panes[i], j, 0, step + 0.5, 730 * sc);
+          if (i === 0)
+            radioTower(
+              ((((W * 0.78 - cam * 0.135 * sc) % (W + 150)) + W + 150) % (W + 150)) - 53,
+              H * 0.56,
+              sc * 0.79,
+              p,
+            );
+        }
+        for (let j = 0; j < 5; j++) {
+          let x = W + 100 - ((clock * 19 + j * 38) % (W + 100)),
+            y = H * 0.38 + 29 * sin(j * 16) + 9 * sin(clock + j * 3);
+          local(x, y, min(W, H) / 550);
+          let k = -7 * sin(6 * clock + j * 3);
+          path([-9, k, 0, 1, 8, k], null, p[6], 1.8);
+          c.restore();
+        }
+      }
+      function radioTower(x, y, s, p) {
+        local(x, y, s);
+        let col = p[6];
+        for (let i = -1; i <= 1; i += 2) {
+          line(i * 9, -75, i * 41, 122, col, 6);
+          line(i * 8, -91, i * 11, 122, col, 4);
+          for (let k = 0; k < 7; k++) {
+            let h = k * 27 - 65;
+            path([i * (10 + k * 4), h, i * 9, h + 14, i * (14 + k * 4), h + 27], null, col, 2);
+          }
+        }
+        box(-27, -84, 54, 16, 4, col);
+        box(-23, -80, 46, 4, 0, p[9]);
+        box(-17, -98, 34, 14, 3, col);
+        line(0, -152, 0, -82, col, 5);
+        line(0, -177, 0, -123, col, 2);
+        dot(0, -177, 4, red);
+        for (let i = 0; i < 3; i++) rect(-3, -147 + i * 15, 6, 7, p[9]);
+        box(-31, 0, 62, 10, 3, col);
+        c.restore();
+      }
+      function balloon(x, y, s) {
+        local(x, y, s, 0.09 * sin(clock * 2));
+        line(-9, 19, -5, 30, ink, 1);
+        line(9, 19, 5, 30, ink, 1);
+        box(-6, 28, 12, 10, 2, '#ae6634', ink, 1.4);
+        P('M-8 22 C-39 -8 -17 -27 0 -27 C24 -27 33 -2 8 22Z', milk, ink, 2);
+        P('M-8 21 C-21 3 -16 -24 0 -26 C19 -25 19 6 8 21Z', red);
+        P('M-5 22 Q-14 -9 0 -26 Q12 -6 5 22Z', '#ffce60');
+        box(-9, 18, 18, 5, 2, '#603350', ink, 1.4);
+        c.restore();
+      }
+      function roof(r) {
+        let { x, width: w, y, i, station } = r;
+        local(x, y);
+        const col = horizons[styleIndex];
+        box(4, 1, w - 8, 310, 2, col[8], ink, 3);
+        rect(6, 16, w - 12, 300, col[7]);
+        rect(w * 0.71, 15, w * 0.28, 300, col[8]);
+        for (let xx = 16; xx < w - 24; xx += 26)
+          for (let j = 0; j < 6; j++) {
+            let yy = 43 + j * 36;
+            box(xx, yy, 17, 24, 2, floor(xx * 9 + j * 4.21 + i) % 3 === 1 ? col[9] : col[8], ink, 1.3);
+            line(xx, yy + 10, xx + 18, yy + 10, ink, 2);
+          }
+        // 屋顶两端斜纹标出可反弹区域。
+        for (let u = 13; u < w - 14; u += 27) {
+          line(u, -11, u, 0, ink, 1.85);
+        }
+        line(12, -11, w - 15, -11, ink, 2);
+        box(-4, 0, w + 8, 14, 4, station ? cyan : '#f9a25a', ink, 3.2);
+        for (let xx = 6; xx < w - 16; xx += 20)
+          path([xx, 2, xx + 9, 2, xx + 4, 12, xx - 5, 12], station ? '#0da9a0' : '#f67539');
+        box(-2, 1, w + 4, 3, 1, milk);
+        if (station) {
+          box(9, 23, w - 18, 9, 3, cyan, ink, 2);
+        } else {
+          for (let u of [w * 0.39, w * 0.51, w * 0.63]) {
+            path([u - 7, -5, u, -12, u + 7, -5], null, milk, 2.7);
+          }
+        }
+        c.restore();
+      }
+      function kite(x, y, r, lit, done) {
+        local(x, y, r, 0.055 * sin(clock * 3 + x));
+        if (lit) glow(0, 0, 51, gold);
+        c.globalAlpha = done ? 0.44 : 1;
+        for (let i of [-1, 1]) {
+          local(17 * i, -9, 1);
+          line(0, -3, 0, 11, ink, 3);
+          oval(0, -5, 5 + abs(cos(clock * 21)) * 10, 2.8, milk, ink, 1.45);
+          box(-5, -2, 10, 9, 2, '#f78333', ink, 2);
+          c.restore();
+        }
+        box(-15, -11, 30, 21, 7, lit ? gold : '#fff6cf', ink, 2.5);
+        box(-11, -6, 22, 10, 5, ink);
+        for (let i of [-1, 1]) dot(i * 4, -1, 2.2, lit ? milk : cyan);
+        dot(0, 13, 6, ink);
+        dot(0, 13, 3, done ? '#a7b2d4' : gold);
+        if (lit) {
+          c.setLineDash([3, 6]);
+          dot(0, 0, 31 + 2 * sin(clock * 8), null, '#fffde5', 1.9);
+          c.setLineDash([]);
+        }
+        c.restore();
+      }
+      function cord(x, y, u, v, col, active = false) {
+        line(x, y, u, v, ink, 5.3);
+        line(x, y, u, v, col, 3);
+        c.setLineDash([3, 12]);
+        c.lineDashOffset = -clock * 28;
+        line(x, y, u, v, milk, 2);
+        c.setLineDash([]);
+        c.lineDashOffset = 0;
+        if (active)
+          for (let i = 1; i < 5; i++) {
+            let q = (i * 0.2 + clock * 1.75) % 1;
+            spark(lerp(x, u, q), lerp(y, v, q), 5);
+          }
+      }
+      function dropStation(g) {
+        local(g.x, 411);
+        let open = !g.ok;
+        box(-5, -84, 10, 84, 3, milk, ink, 2.7);
+        box(-26, -87, 52, 45, 8, open ? red : cyan, ink, 3);
+        box(-17, -78, 34, 7, 3, ink);
+        if (open) envelope(0, -56, 0.52);
+        else path([-9, -59, -3, -54, 11, -66], null, ink, 4);
+        if (open) {
+          const f = grad(-206, 131, ['#fffab000', cyan + '71', '#fffabe00']);
+          rect(-27, -206, 54, 131, f);
+          c.setLineDash([6, 7]);
+          line(0, -258, 0, -97, milk, 2.2);
+          c.setLineDash([]);
+          let y = -136 + 4 * sin(clock * 5);
+          dot(0, y, 31, null, '#ffe75a', 4);
+          dot(0, y, 29, '#1b2f59', milk, 2);
+          envelope(0, y, 1.35, 0.08);
+          let w = -256;
+          box(-27, w - 12, 54, 26, 10, ink, milk, 1.8);
+          label('第 ' + g.id + ' 站', 0, w + 1, 13);
+        }
+        c.restore();
+      }
+      function ring(a) {
+        if (a.got) return;
+        local(a.x, a.y, 1, 0.19);
+        glow(0, 0, 62, cyan);
+        oval(0, 0, 20, 46, '#ffffff44', ink, 9);
+        oval(0, 0, 20, 46, null, cyan, 5);
+        oval(0, 0, 22, 49, null, milk, 1.3);
+        for (let j = 0; j < 2; j++) path([-10 + 13 * j, -10, 13 * j, 0, -10 + 13 * j, 10], null, ink, 4);
+        c.restore();
+      }
+      function storm(a) {
+        if (a.hit) return;
+        local(a.x, a.y, 1);
+        glow(0, 0, 43, '#ec51bf');
+        P('M-30 15 Q-42 1 -26 -9 Q-23 -26 -9 -22 Q8 -39 21 -16 Q41 -8 31 12Z', '#4c3662', ink, 3);
+        path([-5, 8, 7, 8, 2, 18, 11, 18, -7, 35, -2, 24, -12, 24], gold, ink, 2);
+        for (let i of [-1, 1]) line(i * 13, -9, i * 5, -4, milk, 3);
+        c.restore();
+      }
+      function hero(cover = false) {
+        let base = min(W, H),
+          x = W * (cover ? 0.51 : isNarrow ? 0.54 : 0.655),
+          y = H * (cover ? 0.48 : isNarrow ? 0.463 : 0.47);
+        y += base * 0.016 * sin(clock * 2.45);
+        let r = base * (cover ? 0.0033 : isNarrow ? 0.00233 : 0.00282);
+        let dx = x + r * (cover ? 118 : isNarrow ? 133 : 104),
+          dy = y - r * (cover ? 89 : isNarrow ? 99 : 83);
+        if (isNarrow && !cover) dy = max(dy, H * 0.298);
+        c.save();
+        let scale = ((cover ? 1.26 : 0.93) * base) / 450;
+        balloon(
+          W * (cover ? 0.123 : isNarrow ? 0.15 : 0.092),
+          H * (cover ? 0.425 : isNarrow ? 0.409 : 0.518) + 9 * cos(clock),
+          scale,
+        );
+        for (let i = 0; i < 5; i++) {
+          let k = -0.45 + i * 0.45;
+          let u = x + r * (i * 38 - 78),
+            v = y + r * (106 - 16 * abs(k - 0.45)) + sin(clock * 3 + i) * 5;
+          if (i === 2) envelope(u, v, r * 1.08, 0.15 * sin(clock));
+          else badge(u, v, r * 0.72);
+        }
+        for (let i = 0; i < 20; i++) {
+          let u = (((i * 147 + W - clock * (13 + i)) % W) + W) % W,
+            v = (0.18 + ((i * 7) % 15) * 0.038) * H;
+          spark(u, v, (2 + 2 * sin(clock * 3 + i)) * r, '#fff9df');
+        }
+        let a = -0.18 + 0.11 * sin(clock * 2.4);
+        for (let i = 0; i < 4; i++) {
+          let u = x - r * (123 + i * 6),
+            v = y + r * (i * 13 - 18);
+          line(u - r * (12 + 9 * i), v + 3, u, v, '#fff9d7', r * 1.9);
+        }
+        cord(x + r * (55 * cos(a) + 6 * sin(a)), y + r * (55 * sin(a) - 6 * cos(a)), dx, dy + 10 * r, gold, true);
+        kite(dx, dy, r * 1.27, true, false);
+        courier(x, y, r, a, true, false, profile.skin);
+        c.restore();
+      }
+
+      const $ = (s) => document.querySelector(s),
+        storeKey = 'cloudpost-v1',
+        baseShare = 'https://zhuixunzhe.github.io/ai-playground/cloud/';
+      let profile = { stars: Array(8).fill(0), best: Array(8).fill(0), skin: 0, mute: false, stage: 0 },
+        noStore = false;
+      try {
+        let value = JSON.parse(localStorage.getItem(storeKey));
+        if (
+          value &&
+          value.best?.length === 8 &&
+          value.stars?.length === 8 &&
+          uniforms[value.skin] &&
+          routes[value.stage]
+        )
+          Object.assign(profile, value);
+      } catch {
+        noStore = true;
+      }
+      const search = new URLSearchParams(location.search),
+        challenge = readChallenge(search);
+      function readChallenge(q) {
+        if (!/^[1-8]$/.test(q.get('route')) || !/^\d{1,9}$/.test(q.get('seed'))) return null;
+        return {
+          stage: +q.get('route') - 1,
+          seed: +q.get('seed'),
+          score: /^\d{1,6}$/.test(q.get('score')) ? +q.get('score') : 0,
+        };
+      }
+      const day = new Date(),
+        daily = day.getFullYear() * 10000 + (day.getMonth() + 1) * 100 + day.getDate();
+      let stage = challenge?.stage ?? profile.stage,
+        seed = challenge?.seed ?? daily,
+        mode = 'menu',
+        run = null,
+        hold = null,
+        dialog = '',
+        isNarrow = false,
+        cam = 0,
+        toastTimer,
+        feedbackTime = 0,
+        fxPool = [],
+        shake = 0,
+        autopause = false,
+        scheduled = 0,
+        acc = 0,
+        helped = false;
+      let ac,
+        nextBeat = 0,
+        beat = 0;
+      // 用短句和稀疏低音留出音效空间，完美连击带来的和声随时可静音。
+      function music() {
+        if (profile.mute || !ac || run.time < nextBeat) return;
+        const riff = [0, 4, 7, 11, 9, 7, 4, 2, 0, 2, 4, 7, 11, 14, 9, 7],
+          chords = [0, -5, -3, -7],
+          freq = [294, 330, 262][styleIndex];
+        const i = beat % 16;
+        let f = freq * 2 ** (riff[i] / 12),
+          root = freq * 2 ** (chords[floor(beat / 8) % 4] / 12);
+        if (i % 2 === 0 || run.streak >= 2) chirp(f, f * 0.998, 0.24, 0.018, 0, 'triangle');
+        if (i % 4 === 0) chirp(root / 2, root / 2, 0.39, 0.039);
+        if (run.aurora > 0) chirp(f * 1.5, f * 1.5, 0.18, 0.015, 0.07);
+        nextBeat += 0.24;
+        beat++;
+      }
+      function soundOn() {
+        if (profile.mute) return;
+        try {
+          if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)();
+          if (ac.state === 'suspended') ac.resume();
+        } catch {
+          profile.mute = true;
+          toast('当前浏览器将静音运行');
+        }
+      }
+      function chirp(hz, end, d = 0.115, volume = 0.055, t = 0, wave = 'sine') {
+        if (profile.mute || !ac || document.hidden) return;
+        let o = ac.createOscillator(),
+          a = ac.createGain(),
+          at = ac.currentTime + t;
+        o.type = wave;
+        o.frequency.setValueAtTime(hz, at);
+        o.frequency.exponentialRampToValueAtTime(end, at + d);
+        a.gain.setValueAtTime(0.0001, at);
+        a.gain.linearRampToValueAtTime(volume, at + 0.013);
+        a.gain.exponentialRampToValueAtTime(0.0001, at + d);
+        o.connect(a);
+        a.connect(ac.destination);
+        o.start(at);
+        o.stop(at + d + 0.01);
+      }
+      function save() {
+        try {
+          localStorage.setItem(storeKey, JSON.stringify(profile));
+        } catch {
+          if (!noStore) toast('暂时无法存档，成绩仅本次有效');
+          noStore = true;
+        }
+      }
+      function points() {
+        return profile.stars.reduce((a, b) => a + b, 0);
+      }
+      function toast(msg) {
+        clearTimeout(toastTimer);
+        $('#toast').textContent = msg;
+        $('#toast').style.opacity = 1;
+        toastTimer = setTimeout(() => ($('#toast').style.opacity = 0), 2100);
+      }
+      function msg(str, d = 0.83) {
+        $('#message').textContent = str;
+        feedbackTime = d;
+      }
+      function stars(n) {
+        return '★'.repeat(n) + '☆'.repeat(3 - n);
+      }
+      const isMatch = () => challenge && challenge.stage === stage && challenge.seed === seed;
+      function menu() {
+        mode = 'menu';
+        hold = null;
+        dialog = '';
+        $('#shade').hidden = true;
+        $('#flight').hidden = true;
+        $('header').hidden = false;
+        $('#menu').hidden = false;
+        $('#name').textContent = '0' + (stage + 1) + '　' + routes[stage][0];
+        $('#stars').textContent = stars(profile.stars[stage]);
+        $('#record').textContent =
+          isMatch() && challenge.score
+            ? '好友目标　' + challenge.score + ' 分'
+            : profile.best[stage]
+              ? '最佳 ' + profile.best[stage] + ' 分　·　邮路星章 ' + points() + '/24'
+              : '长按挂钩，松手飞出　·　' + routes[stage][4] + ' 站';
+        if (styleIndex !== routes[stage][2]) horizon(routes[stage][2]);
+        soundUI();
+      }
+      function soundUI() {
+        $('[data-do=sound]').innerHTML =
+          '<svg viewBox="0 0 24 24"><path d="M3 9H7L12 5V19L7 15H3Z ' +
+          (profile.mute ? 'M16 9L22 15M16 15L22 9' : 'M16 9Q19 12 16 15M19 6Q25 12 19 18') +
+          '"/></svg>';
+      }
+      function pick(n) {
+        stage = (n + 8) % 8;
+        profile.stage = stage;
+        save();
+        menu();
+        chirp(420 + stage * 27, 680, 0.15);
+      }
+      function start() {
+        run = newRun(stage, seed);
+        cam = 0;
+        fxPool = [];
+        nextBeat = beat = 0;
+        feedbackTime = 0;
+        shake = 0;
+        acc = 0;
+        hold = null;
+        mode = 'ready';
+        dialog = '';
+        $('#menu').hidden = $('header').hidden = $('#shade').hidden = true;
+        $('#flight').hidden = false;
+        $('#bar').innerHTML =
+          '<div></div>' +
+          run.path.gates.map((g) => '<i style="left:' + (100 * g.x) / run.path.finish + '%"></i>').join('');
+        soundOn();
+        chirp(680, 910, 0.21);
+        refreshHud();
+      }
+      function starsHint(l) {
+        let p = makeRoute(l, seed);
+        return (
+          '送完 ' +
+          p.gates.length +
+          ' 站　·　完美松绳 ' +
+          Math.ceil(p.hooks.length * 0.32) +
+          ' 次<br>全程不掉落并收齐 ' +
+          Math.ceil(p.tokens.length * 0.38) +
+          ' 枚金章'
+        );
+      }
+      const button = (k, name, cl = '') => '<button data-do="' + k + '" class="' + cl + '">' + name + '</button>';
+      function sheet(kind, title, html, sub = 'SKY EXPRESS') {
+        dialog = kind;
+        $('#sheet').innerHTML = '<div class="tag">' + sub + '</div><h2 id="title">' + title + '</h2>' + html;
+        $('#shade').hidden = false;
+        $('article').scrollTop = 0;
+      }
+      function close() {
+        if (mode === 'paused') {
+          mode = autopause ? 'ready' : 'flying';
+          scheduled = performance.now();
+          acc = 0;
+        } else if (mode === 'result') {
+          if (dialog === 'share') return results();
+          return menu();
+        }
+        dialog = '';
+        $('#shade').hidden = true;
+      }
+      function pause() {
+        if (mode !== 'flying' && mode !== 'ready') return;
+        // 转屏或切后台时解除长按，不额外触发完美奖励。
+        if (hold !== null) {
+          run.down = false;
+          run.latched = null;
+        }
+        hold = null;
+        autopause = mode === 'ready';
+        mode = 'paused';
+        sheet(
+          'paused',
+          '航线暂停',
+          '<p>' +
+            routes[stage][0] +
+            '　·　已送达 ' +
+            run.mail +
+            ' / ' +
+            run.path.gates.length +
+            ' 站</p>' +
+            button('close', '继续飞行', 'go') +
+            '<div>' +
+            button('start', '重新派送') +
+            button('menu', '返回邮局') +
+            '</div>',
+        );
+      }
+      function tips() {
+        sheet(
+          'tips',
+          '飞行手册',
+          '<ol><li>点击「开始派送」，按住画面或空格键，绳索会自动抓住前方亮起的邮机。</li><li>飞到邮机正下方时，看到黄色「松手」就放开。接着再次按住，抓下一架邮机。错过挂点时要先松开再按。</li><li>飞过信箱上空会自动投递，贴近圆形信封可得精准加分。连续完美松绳四次触发彩虹磁场，吸入周围金章。</li><li>楼顶可以反弹。掉进楼缝会返回上一站，第三次掉落或超时则挑战结束。绿色环提速，紫色电云减速扣分。</li></ol><p>本邮路的三枚星章<br>' +
+            starsHint(stage) +
+            '</p>' +
+            button('start', '试试手感', 'go'),
+        );
+      }
+      function trips() {
+        sheet(
+          'trips',
+          '城市邮路',
+          '<p>邮路每日更新。每条路线最多获得三枚星章，集齐星章可换装。</p><div class="grid">' +
+            routes
+              .map(([n, d, t, span, m, limit], i) =>
+                button(
+                  'stage' + i,
+                  '<span>0' +
+                    (i + 1) +
+                    ' ' +
+                    n +
+                    '</span><small>' +
+                    m +
+                    ' 站 · ' +
+                    limit +
+                    ' 秒</small><small>' +
+                    stars(profile.stars[i]) +
+                    '</small>',
+                  stage === i ? 'active' : '',
+                ),
+              )
+              .join('') +
+            '</div>' +
+            button('start', '开始派送', 'go'),
+          'ROUTES　·　' + points() + ' / 24',
+        );
+      }
+      function wardrobe() {
+        sheet(
+          'wardrobe',
+          '飞行衣橱',
+          '<p>已获得 ' +
+            points() +
+            ' 枚星章。换装会同时改变飞行帽和围巾的配色。</p>' +
+            uniforms
+              .map(([name, t, light, n], i) =>
+                button(
+                  'skin' + i,
+                  '<i style="background:' +
+                    t +
+                    '"></i>' +
+                    name +
+                    '<span>' +
+                    (i === profile.skin ? '已装备' : points() >= n ? '穿上' : '收集 ' + n + ' ★') +
+                    '</span>',
+                  'track ' + (i === profile.skin ? 'active' : ''),
+                ),
+              )
+              .join(''),
+        );
+      }
+      function results() {
+        mode = 'result';
+        hold = null;
+        const g = run,
+          success = g.end === 'ok',
+          n = success ? awards(g) : 0;
+        if (success) {
+          profile.stars[stage] = max(profile.stars[stage], n);
+          profile.best[stage] = max(profile.best[stage], g.score);
+          save();
+        }
+        const target = isMatch() && challenge.score;
+        let txt = success
+          ? target
+            ? g.score > target
+              ? '领先好友 ' + (g.score - target) + ' 分'
+              : g.score === target
+                ? '追平好友！'
+                : '还差 ' + (target - g.score) + ' 分'
+            : '最佳 ' + profile.best[stage] + ' 分　·　共 ' + points() + ' 枚星章'
+          : g.end === 'time'
+            ? '试着连续完美松绳，保持高速。'
+            : '按住挂钩，看到「松手」就放开。';
+        sheet(
+          'result',
+          success ? '全站送达' : g.end === 'time' ? '派送超时' : '掉落三次',
+          '<div class="big">' +
+            g.score +
+            '</div><div class="sheetStars">' +
+            stars(n) +
+            '</div><p>' +
+            txt +
+            '</p><div class="stats"><div>' +
+            g.mail +
+            '/' +
+            g.path.gates.length +
+            '<small>送达</small></div><div>' +
+            g.bull +
+            '<small>精准</small></div><div>' +
+            g.perfect +
+            '<small>完美</small></div><div>' +
+            g.coins +
+            '<small>金章</small></div></div><p>' +
+            starsHint(stage) +
+            '</p>' +
+            button(
+              success ? 'forward' : 'start',
+              success ? (stage === 7 ? '重返第一站' : '下一条邮路') : '再来一次',
+              'go',
+            ) +
+            '<div>' +
+            button('menu', '邮局') +
+            (success ? button('start', '重跑') : '') +
+            button('share', '好友挑战') +
+            '</div>',
+          '0' + (stage + 1) + '　' + routes[stage][0] + '　·　' + g.time.toFixed(2) + ' s',
+        );
+      }
+      function share() {
+        let base = location.protocol === 'file:' ? baseShare : location.href.split(/[?#]/)[0];
+        let score = mode === 'result' && run.end === 'ok' ? run.score : 0;
+        // 未跑本日路线时不可把其他种子纪录误当作本局成绩。
+
+        let url = base + '?route=' + (stage + 1) + '&seed=' + seed + (score ? '&score=' + score : '');
+        sheet(
+          'share',
+          '好友挑战',
+          '<p>' +
+            routes[stage][0] +
+            ' · ' +
+            (score ? '挑战我的 ' + score + ' 分' : '约朋友跑一条相同的邮路') +
+            '<br>链接会保留本局路线和挂点布局。</p><input aria-label="分享网址" id="url" readonly><p id="copyInfo"></p>' +
+            button('copy', '复制链接', 'go') +
+            (navigator.share ? button('native', '系统分享') : '') +
+            '<div>' +
+            button('close', '返回') +
+            '</div>',
+        );
+        $('#url').value = url;
+        $('#url').onclick = () => $('#url').select();
+      }
+      async function send(k) {
+        let field = $('#url'),
+          url = field.value;
+        try {
+          if (k === 'native') await navigator.share({ title: '飞鼠邮局 · 云端急递', url });
+          else {
+            await navigator.clipboard.writeText(url);
+            if ($('#copyInfo')) $('#copyInfo').textContent = '已复制，粘贴到微信即可。';
+          }
+        } catch (err) {
+          if (err.name !== 'AbortError' && $('#copyInfo')) {
+            field.focus();
+            field.select();
+            field.setSelectionRange(0, url.length);
+            $('#copyInfo').textContent = '请长按复制选中的链接。';
+          }
+        }
+      }
+      function act(k) {
+        if (k === 'sound') {
+          profile.mute = !profile.mute;
+          save();
+          soundUI();
+          soundOn();
+          chirp(510, 700);
+          toast(profile.mute ? '已静音' : '声音已开启');
+          return;
+        }
+        soundOn();
+        let map = {
+          pause,
+          menu,
+          tips,
+          trips,
+          wardrobe,
+          close,
+          share,
+          start,
+          prev: () => pick(stage - 1),
+          next: () => pick(stage + 1),
+          forward: () => {
+            pick(stage + 1);
+            start();
+          },
+          route: trips,
+          copy: () => send(k),
+          native: () => send(k),
+        };
+        if (map[k]) map[k]();
+        if (k.startsWith('stage')) pick(+k.slice(-1));
+        if (k.startsWith('skin')) {
+          let i = +k.slice(-1);
+          if (uniforms[i][3] > points()) toast('再收集 ' + (uniforms[i][3] - points()) + ' 枚星章即可解锁');
+          else {
+            profile.skin = i;
+            save();
+            close();
+            chirp(430, 780);
+          }
+        }
+      }
+      function refreshHud() {
+        const g = run,
+          p = g.path,
+          secs = Math.ceil(p.limit - g.time),
+          ready = mode === 'ready';
+        set('#score', '★ ' + String(g.score).padStart(5, '0'));
+        set('#mail', '✉ ' + g.mail + '/' + p.gates.length);
+        set('#secs', secs + ' s');
+        $('#secs').classList.toggle('low', secs <= 5);
+        $('#bar div').style.width = clamp(g.p.x / p.finish, 0, 1) * 100 + '%';
+        [...$('#bar').querySelectorAll('i')].forEach((a, i) => a.classList.toggle('on', i < g.mail));
+        let perfect = prime(g);
+        let text = ready
+          ? '按住屏幕，抓住邮机'
+          : perfect
+            ? '松手！向前飞'
+            : g.latched
+              ? '按住，等黄灯'
+              : g.down
+                ? '即将挂钩'
+                : '按住再抓一次';
+        set('#instruction', text);
+        $('#instruction').classList.toggle('now', !!perfect);
+        let details = ready
+          ? p.desc
+          : g.time < 4.5
+            ? '按住挂钩　·　松手飞出'
+            : g.streak > 1
+              ? '连续完美 × ' + g.streak + '　·　金章 ' + g.coins
+              : '救援余量 ' + max(0, 2 - g.fallen) + '　·　金章 ' + g.coins;
+        if (g.aurora > 0) details = '彩虹磁场  ' + g.aurora.toFixed(1) + ' s　·　金章 ' + g.coins;
+        set('#hint', details);
+        $('#message').style.opacity = clamp(feedbackTime * 6, 0, 1);
+      }
+      function set(key, s) {
+        const el = $(key);
+        if (el.textContent !== s) el.textContent = s;
+      }
+      function spray(p, col, n, rate = 1) {
+        for (let i = 0; i < n; i++) {
+          let a = Math.random() * TAU,
+            v = rate * (32 + Math.random() * 110);
+          fxPool.push({
+            x: p.x,
+            y: p.y,
+            u: v * cos(a),
+            v: v * sin(a),
+            time: 0.64,
+            r: Math.random() * 5 + 2,
+            col,
+          });
+        }
+      }
+      function eventFx(k, a) {
+        if (k === 'hook') {
+          spray(a, gold, 5);
+          chirp(220, 660, 0.102, 0.036);
+        }
+        if (k === 'release') chirp(460, 230, 0.1, 0.023);
+        if (k === 'late') {
+          msg('再次按住挂钩');
+          chirp(290, 135);
+        }
+        if (k === 'perfect') {
+          spray(a, gold, 21);
+          msg(run.streak >= 2 ? '完美松绳 × ' + run.streak : '完美松绳！');
+          chirp(480, 660, 0.105);
+          chirp(790, 990, 0.14, 0.05, 0.097);
+        }
+        if (k === 'aurora') {
+          msg('四连！彩虹磁场');
+          [524, 660, 784].forEach((f, i) => chirp(f, f, 0.24, 0.048, i * 0.082));
+        }
+        if (k === 'stamp') {
+          spray(a, gold, 6);
+          chirp(840 + 70 * (run.coins % 3), 1330, 0.095, 0.025);
+        }
+        if (k === 'bounce') {
+          spray(a, milk, 9);
+          chirp(150, 360, 0.14, 0.031);
+        }
+        if (k === 'ring') {
+          spray(a, cyan, 14);
+          chirp(330, 1040, 0.26, 0.08);
+          msg('穿环加速  +100');
+        }
+        if (k === 'zap') {
+          spray(a, '#d5acff', 18);
+          shake = 0.32;
+          chirp(197, 50, 0.24, 0.045, 0, 'triangle');
+          msg('电云减速  −65');
+        }
+        if (k === 'rescue') {
+          shake = 0.27;
+          msg('飞鼠救援　剩 ' + max(0, 2 - run.fallen) + ' 次', 1.35);
+          chirp(510, 97, 0.22);
+        }
+        if (k === 'mail' || k === 'bull') {
+          spray(a, cyan, 24);
+          msg(k === 'bull' ? '精准投递  +365' : '顺利送达  +220');
+          [523, 659, 784].forEach((n, i) => chirp(n, n, 0.21, 0.054, i * 0.075));
+        }
+        if (k === 'end') {
+          if (run.end === 'ok') [523, 659, 784, 1047].forEach((n, i) => chirp(n, n, 0.4, 0.066, i * 0.1));
+          else chirp(410, 110, 0.57);
+          results();
+        }
+      }
+      function resize() {
+        const old = isNarrow;
+        W = innerWidth;
+        H = innerHeight;
+        isNarrow = matchMedia('(max-aspect-ratio:11/10)').matches;
+        if (old !== isNarrow && mode === 'flying') pause();
+        density = min(2, devicePixelRatio || 1, 1890 / max(W, H));
+        c = can.getContext('2d', { alpha: false });
+        can.width = round(W * density);
+        can.height = round(H * density);
+        c.setTransform(density, 0, 0, density, 0, 0);
+        c.lineCap = c.lineJoin = 'round';
+        // 超窄手机留出前方挂点的预判距离，横屏给状态栏和屋顶留出空间。
+        const top = H < 550 ? 51 : 73;
+        viewScale = min((H - top) / 542, W / 402);
+        viewY = top + (H - top - 542 * viewScale) * 0.48;
+        viewX = min(W * 0.264, 328 * viewScale);
+        horizon(routes[stage][2]);
+        if (mode === 'paused' || mode === 'result') drawRun(0);
+        if (mode === 'menu' && dialog) {
+          skyline(clock * 25, 0);
+          hero();
+        }
+      }
+      function drawRun(dt) {
+        let g = run,
+          p = g.p,
+          route = g.path,
+          ready = mode === 'ready';
+        cam = p.x;
+        skyline(cam, dt);
+        if (viewY > 0) {
+          const edge = viewY + viewScale * 546;
+          rect(0, edge, W, H - edge, grad(edge, H - edge, ['#221d4200', '#141434a0']));
+        }
+        let sx = 0,
+          sy = 0;
+        if (shake > 0) {
+          sx = sin(clock * 123) * shake * 11;
+          sy = cos(clock * 108) * shake * 9;
+        }
+        c.save();
+        c.translate(viewX - cam * viewScale + sx, viewY + sy);
+        c.scale(viewScale, viewScale);
+        const visible = (a, slack = 95) =>
+          a.x >= p.x - viewX / viewScale - slack && a.x <= p.x + (W - viewX) / viewScale + slack;
+        for (let r of route.roofs) if (visible(r, 275)) roof(r);
+        for (let a of route.gates) if (visible(a)) dropStation(a);
+        for (let a of route.rings) if (visible(a)) ring(a);
+        for (let a of route.clouds) if (visible(a)) storm(a);
+        for (let b of route.tokens)
+          if (!b.got && visible(b)) {
+            badge(b.x, b.y, 1 + 0.04 * sin(6 * clock + b.x));
+            if (sin(6 * clock + b.y) > 0.8) spark(b.x + 9, b.y - 10, 5);
+          }
+        let h = g.latched || aim(g),
+          active = prime(g),
+          a = clamp(p.vy * 0.0014, -0.42, 0.34),
+          y = p.y + (ready ? 3 * sin(3 * clock) : 0);
+        if (h) {
+          if (g.latched) {
+            let q = clamp((p.x - h.x + 167) / 153, 0, 1);
+            c.beginPath();
+            c.arc(h.x, h.y, 34, -PI / 2, -PI / 2 + TAU * q);
+            c.strokeStyle = active ? gold : cyan;
+            c.lineWidth = 4.5;
+            c.stroke();
+            cord(p.x + 19 * cos(a), y + 19 * sin(a) - 2, h.x, h.y + 13, active ? gold : cyan, active);
+            if (active) {
+              let radius = 42 + sin(clock * 8) * 3;
+              dot(p.x, y, radius, '#ffe45f49', gold, 3);
+            }
+          } else {
+            c.setLineDash([4, 9]);
+            c.lineDashOffset = -clock * 34;
+            line(p.x + 19, y - 4, h.x, h.y + 13, milk, 2.75);
+            c.setLineDash([]);
+          }
+        }
+        for (let k of route.hooks) if (visible(k)) kite(k.x, k.y, 1, k === h, k.i <= g.used && k !== h);
+        if (g.aurora > 0) {
+          c.save();
+          c.globalAlpha = clamp(g.aurora * 3, 0, 0.8);
+          for (let j = 0; j < 5; j++) {
+            c.beginPath();
+            c.moveTo(p.x - 18, y + 14 - j * 6);
+            c.bezierCurveTo(
+              p.x - 46,
+              y + 20 - j * 6,
+              p.x - 89,
+              y - 12 - j * 6,
+              p.x - 142,
+              y + 18 - j * 6 + sin(clock * 12) * 8,
+            );
+            c.lineWidth = 6.5;
+            c.strokeStyle = [red, gold, milk, cyan, '#b28afa'][j];
+            c.stroke();
+          }
+          dot(p.x, y, 41, null, milk, 1.7);
+          c.restore();
+        }
+        if (g.burst > 0) {
+          for (let j = 0; j < 6; j++) {
+            let x = p.x - 34 - ((clock * 344 + j * 12) % 91),
+              u = y + sin(j * 16) * 20;
+            line(x, u, x - 42, u + 9, creamColor(j), 3);
+          }
+        }
+        for (let f of fxPool) {
+          f.time -= dt;
+          f.x += f.u * dt;
+          f.y += f.v * dt;
+          f.v += 150 * dt;
+          if (f.time > 0) spark(f.x, f.y, f.r * min(1, f.time * 3), f.col);
+        }
+        fxPool = fxPool.filter((f) => f.time > 0);
+        let zoom = mode === 'ready' ? 1.2 : 1.065;
+        courier(p.x, y, 0.406 * zoom, a, !!g.latched, g.burst > 0, profile.skin);
+        c.restore();
+        refreshHud();
+      }
+      function creamColor(j) {
+        return j % 2 ? milk : gold;
+      }
+      function frame(now) {
+        let dt = scheduled ? clamp((now - scheduled) * 0.001, 0, 0.09) : 0;
+        scheduled = now;
+        if (mode === 'menu' && !dialog) {
+          clock += dt;
+          skyline(clock * 25, dt);
+          hero();
+        } else if (mode === 'flying' || mode === 'ready') {
+          clock += dt;
+          feedbackTime = max(0, feedbackTime - dt);
+          shake = max(0, shake - dt);
+          if (mode === 'flying') {
+            music();
+            acc += dt;
+            while (acc >= 1 / 120 && mode === 'flying') {
+              acc -= 1 / 120;
+              advance(run, 1 / 120, eventFx);
+            }
+          }
+          drawRun(dt);
+        }
+        requestAnimationFrame(frame);
+      }
+      function down(id) {
+        if (hold !== null || dialog || !['ready', 'flying'].includes(mode)) return;
+        soundOn();
+        mode = 'flying';
+        hold = id;
+        input(run, true, eventFx);
+      }
+      function up(id) {
+        if (hold !== id) return;
+        hold = null;
+        if (mode === 'flying') input(run, false, eventFx);
+      }
+      can = $('#sky');
+      resize();
+      menu();
+      skyline(0, 0);
+      hero();
+      requestAnimationFrame(frame);
+      if (location.protocol === 'file:') $('#lobby').hidden = true;
+      document.addEventListener('click', (e) => {
+        let v = e.target.closest('[data-do]');
+        if (v) act(v.dataset.do);
+      });
+      can.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        if (e.button !== 0) return;
+        can.setPointerCapture(e.pointerId);
+        down(e.pointerId);
+      });
+      for (let k of ['pointercancel', 'lostpointercapture', 'pointerup'])
+        can.addEventListener(k, (e) => up(e.pointerId));
+      can.oncontextmenu = (e) => e.preventDefault();
+      window.addEventListener('keydown', (e) => {
+        if (e.repeat || e.altKey || e.ctrlKey || e.metaKey || e.target.tagName === 'INPUT') return;
+        if (e.code === 'Escape') {
+          dialog ? close() : pause();
+          return;
+        }
+        if (e.code === 'KeyR' && !['menu', 'paused'].includes(mode) && dialog !== 'share') {
+          start();
+          return;
+        }
+        if (dialog) return;
+        if (e.code === 'Space' || e.code === 'ArrowUp') {
+          e.preventDefault();
+          if (mode === 'menu') start();
+          down('key');
+        } else if (mode === 'menu' && e.code === 'ArrowRight') pick(stage + 1);
+        else if (mode === 'menu' && e.code === 'ArrowLeft') pick(stage - 1);
+      });
+      window.addEventListener('keyup', (e) => {
+        if (e.code === 'Space' || e.code === 'ArrowUp') up('key');
+      });
+      window.addEventListener('resize', resize);
+      window.addEventListener('blur', pause);
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) pause();
+      });
+    </script>
+  </body>
+</html>

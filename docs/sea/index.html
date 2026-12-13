@@ -1,0 +1,3698 @@
+<!doctype html>
+<html data-arcade lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>晚安星海 2 · 星海奇旅</title>
+<meta name="description" content="画一段洋流，陪小水母游过 5 片星海。送一段旋律给想念的人，等一首回信。">
+<style>* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+}
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  color: #f8ffff;
+  background: #071632;
+  font:
+    15px/1.5 -apple-system,
+    BlinkMacSystemFont,
+    "PingFang SC",
+    "Microsoft YaHei",
+    sans-serif;
+  overscroll-behavior: none;
+}
+#safe,
+#water,
+#shade {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+#water {
+  touch-action: none;
+  -webkit-touch-callout: none;
+}
+#safe {
+  pointer-events: none;
+  top: env(safe-area-inset-top, 0px);
+  bottom: env(safe-area-inset-bottom, 0px);
+  left: env(safe-area-inset-left, 0px);
+  right: env(safe-area-inset-right, 0px);
+  width: auto;
+  height: auto;
+}
+header {
+  position: absolute;
+  top: clamp(9px, 2.5vh, 26px);
+  left: max(4%, 16px);
+  right: max(4%, 16px);
+  display: flex;
+  justify-content: space-between;
+  z-index: 3;
+}
+button,
+a,
+input,
+textarea,
+#shade {
+  pointer-events: auto;
+  touch-action: manipulation;
+}
+button,
+a {
+  font: inherit;
+  font-weight: 500;
+  color: inherit;
+  cursor: pointer;
+  border: 1px solid #dcfff751;
+  background: linear-gradient(130deg, #19355cbb, #061a3ec9);
+  box-shadow:
+    inset 0 1px 1px #fff1,
+    0 5px 20px #02103021;
+  border-radius: 32px;
+  min-height: 44px;
+  padding: 9px 17px;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  white-space: nowrap;
+  transition:
+    transform 0.2s,
+    border-color 0.2s;
+}
+button:disabled {
+  opacity: 0.46;
+  cursor: default;
+}
+button:not(:disabled):active {
+  transform: scale(0.95);
+}
+button.active {
+  background: #72e4da32;
+  border-color: #a6fbed;
+  color: #cffff4;
+}
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+textarea:focus-visible {
+  outline: 3px solid #ffdd96;
+  outline-offset: 3px;
+}
+@media (hover: hover) {
+  button:not(:disabled):hover,
+  a:hover {
+    border-color: #fff;
+    transform: translateY(-2px);
+    filter: brightness(1.12);
+  }
+}
+button svg,
+a svg {
+  width: 21px;
+  height: 21px;
+  flex-shrink: 0;
+}
+header button {
+  font-size: 13px;
+  padding: 9px 14px;
+  background: #081e403f;
+  backdrop-filter: blur(14px);
+  text-shadow: 0 1px 5px #004;
+}
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+#screen {
+  position: absolute;
+  inset: 0;
+  text-align: center;
+  isolation: isolate;
+}
+#screen:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(180deg, #06163555, transparent 37%, transparent 60%, #06132de3);
+}
+.hero,
+.dock,
+.hud,
+.foot,
+.subhead,
+.artboard,
+#toast,
+.musictools,
+.welcome,
+.word {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+}
+.hero {
+  top: 14%;
+  text-shadow:
+    0 0 38px #85efff96,
+    0 3px 20px #04235387;
+}
+.tag {
+  font:
+    600 11px/1.5 Avenir,
+    "Trebuchet MS",
+    sans-serif;
+  letter-spacing: 0.34em;
+  color: #c1fffa;
+}
+.hero .tag {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  color: #fff2cc;
+  letter-spacing: 0.38em;
+}
+.hero .tag:after,
+.hero .tag:before {
+  content: "";
+  height: 1px;
+  width: 40px;
+  background: linear-gradient(90deg, #ffecc000, #ffefc3);
+}
+.hero .tag:after {
+  transform: scaleX(-1);
+}
+h1,
+h2,
+.serif,
+.word,
+h3 {
+  font-family: "Songti SC", "STSong", "Noto Serif CJK SC", serif;
+  letter-spacing: 0.09em;
+  font-weight: 500;
+}
+h1 {
+  font-size: clamp(38px, min(13.5vw, 7.8vh), 88px);
+  line-height: 1.45;
+  letter-spacing: 0.16em;
+  padding-left: 0.16em;
+}
+.hero p {
+  font-weight: 400;
+  letter-spacing: 0.46em;
+  font-size: clamp(13px, 1.9vh, 20px);
+  padding-left: 0.46em;
+}
+.dock {
+  bottom: clamp(13px, 3.8%, 40px);
+  max-width: 480px;
+}
+.primary {
+  background: linear-gradient(128deg, #ecfff3, #acf6ed 55%, #85e6f2);
+  color: #123854;
+  font-weight: 700;
+  border: 1px solid #fffd;
+  box-shadow:
+    0 6px 38px #61ffe241,
+    inset 0 2px 3px #fffb;
+}
+.start {
+  font-size: 18px;
+  min-height: 56px;
+  padding: 13px 30px;
+  min-width: min(67vw, 275px);
+  letter-spacing: 1.5px;
+  gap: 14px;
+}
+.start small {
+  font-size: 13px;
+  color: #24606e;
+  font-weight: 550;
+  letter-spacing: 1px;
+  border-left: 1px solid #20718355;
+  padding-left: 13px;
+}
+.shortcuts {
+  margin: clamp(13px, 3vh, 27px) auto 0;
+  display: flex;
+  justify-content: space-around;
+  width: 95%;
+}
+.shortcuts button {
+  flex-direction: column;
+  gap: 5px;
+  font-size: 13px;
+  letter-spacing: 1.6px;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  padding: 4px 7px;
+  min-width: 62px;
+  text-shadow: 0 1px 5px #0005;
+}
+.shortcuts svg {
+  width: 26px;
+  height: 26px;
+  color: #ccfff5;
+  filter: drop-shadow(0 0 6px #5af6da64);
+}
+.welcome {
+  bottom: calc(100% + 17px);
+  font-size: 13px;
+  letter-spacing: 1.7px;
+  color: #e4fffc;
+  text-shadow: 0 1px 4px #032144;
+}
+.foot {
+  bottom: clamp(12px, 3.2vh, 30px);
+  width: min(96%, 570px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.foot button {
+  font-size: 14px;
+  min-height: 45px;
+  padding: 9px 14px;
+  gap: 6px;
+}
+.hud {
+  top: clamp(14px, 3vh, 37px);
+  max-width: 210px;
+  text-shadow: 0 2px 7px #001939;
+}
+.hud .tag {
+  color: #d5fffa;
+  letter-spacing: 2px;
+}
+.hud h2 {
+  font-size: 23px;
+  line-height: 1.6;
+}
+.meter {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  font-size: 13px;
+  white-space: nowrap;
+  margin: 4px 0;
+  color: #ddfffc;
+}
+.meter b {
+  color: #ffe4a6;
+  font-weight: 500;
+}
+.bar {
+  height: 4px;
+  width: 82%;
+  max-width: 170px;
+  border-radius: 12px;
+  background: #07112266;
+  margin: 6px auto;
+  overflow: hidden;
+}
+#fill {
+  height: 100%;
+  background: linear-gradient(90deg, #9ceae6, #ffecaf);
+  border-radius: 5px;
+}
+.artboard {
+  top: 119px;
+  bottom: 148px;
+  width: 97%;
+  max-width: 780px;
+}
+.word {
+  bottom: clamp(76px, 11.6%, 120px);
+  padding: 0 12px;
+  font-size: 16px;
+  letter-spacing: 0.04em;
+  text-shadow: 0 1px 6px #001c3d;
+}
+.word span {
+  display: block;
+  font-family: system-ui, sans-serif;
+  font-size: 12px;
+  letter-spacing: 0.05em;
+  color: #c2e7ff;
+  margin-top: 6px;
+}
+#toast {
+  top: 32%;
+  padding: 10px 16px;
+  max-width: 91vw;
+  width: max-content;
+  background: #061732dd;
+  font-size: 14px;
+  line-height: 1.65;
+  border-radius: 19px;
+  opacity: 0;
+  transition: 0.22s;
+  z-index: 6;
+  box-shadow: 0 5px 30px #03062035;
+  pointer-events: none;
+}
+#toast.on {
+  opacity: 1;
+}
+#shade {
+  z-index: 9;
+  padding: max(15px, env(safe-area-inset-top)) 14px max(15px, env(safe-area-inset-bottom));
+  display: grid;
+  place-items: center;
+  background: #020c27a6;
+  backdrop-filter: blur(9px);
+  overflow: hidden;
+}
+[hidden] {
+  display: none !important;
+}
+section {
+  position: relative;
+  max-height: 100%;
+  max-width: 100%;
+  width: 440px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 31px 23px 25px;
+  border: 1px solid #c7fff752;
+  border-radius: 27px;
+  text-align: center;
+  background: radial-gradient(ellipse at top, #245179, #122447 60%, #0a1936);
+  box-shadow: 0 13px 40px #0005;
+  scrollbar-width: thin;
+}
+#close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  min-height: 41px;
+  width: 41px;
+  border: 0;
+  box-shadow: none;
+  padding: 0;
+  font: 26px/1 Arial;
+  background: none;
+}
+section h2 {
+  font-size: 28px;
+  margin: 5px 0 13px;
+  color: #fffff1;
+}
+section h3 {
+  font-size: 21px;
+  margin: 14px 0 8px;
+}
+section p {
+  font-size: 14px;
+  line-height: 1.8;
+  color: #cfedff;
+  margin: 9px 0 15px;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+section button,
+section a {
+  font-size: 14px;
+  padding: 9px 14px;
+  margin: 4px 1px;
+}
+button .small {
+  font-size: 11px;
+  opacity: 0.86;
+}
+section .primary {
+  min-width: 143px;
+}
+section label {
+  font-size: 13px;
+  display: block;
+  margin: 12px 0 6px;
+  text-align: left;
+  color: #beedff;
+}
+section input,
+section textarea {
+  width: 100%;
+  border-radius: 15px;
+  outline: none;
+  padding: 11px 13px;
+  background: #04143085;
+  border: 1px solid #a6cdff57;
+  user-select: text;
+  -webkit-user-select: text;
+  color: white;
+  font-family: inherit;
+  font-size: 16px;
+  line-height: 1.5;
+}
+small.note {
+  font: 12px/1.7 system-ui;
+  color: #b4cde9;
+  display: block;
+  margin: 10px 0;
+}
+.rewards {
+  font: 33px/1.6 serif;
+  color: #ffe4a5;
+  letter-spacing: 12px;
+  padding-left: 12px;
+  text-shadow: 0 0 19px #ffd36277;
+}
+.chapters {
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+}
+.chapters button {
+  width: 18%;
+  padding: 9px 0;
+  font-size: 15px;
+  border-radius: 13px;
+}
+#levels {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 9px;
+  margin: 16px 0;
+}
+#levels button {
+  border-radius: 16px;
+  margin: 0;
+  flex-flow: column;
+  gap: 1px;
+  line-height: 1.8;
+  padding: 9px 2px;
+  font-size: 14px;
+}
+#levels b {
+  letter-spacing: 4px;
+  font-weight: 400;
+  font-size: 13px;
+  color: #ffda8c;
+}
+.chip {
+  width: 44px;
+  height: 44px;
+  margin: 3px;
+  padding: 6px;
+}
+.chip i {
+  display: block;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  box-shadow: 0 0 15px var(--d);
+  background: var(--d);
+}
+.chip.locked {
+  opacity: 0.55;
+}
+.subhead {
+  top: 12%;
+  max-width: 90%;
+  text-shadow: 0 2px 5px #051839;
+}
+.subhead h2 {
+  font-size: 30px;
+}
+.subhead p {
+  font-size: 13px;
+  margin-top: 8px;
+  color: #defffd;
+}
+.musictools {
+  bottom: max(83px, 12%);
+  display: flex;
+  gap: 6px;
+  justify-content: center;
+}
+.musictools button {
+  font-size: 14px;
+  padding: 9px 14px;
+}
+.music .artboard {
+  top: 27%;
+  bottom: 26%;
+  width: 94%;
+  max-width: 770px;
+}
+.music .foot {
+  gap: 5px;
+}
+.music .foot button {
+  font-size: 14px;
+  padding: 8px 11px;
+}
+.flex {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+article {
+  border: 1px solid #9dc3e64a;
+  padding: 13px;
+  border-radius: 18px;
+  background: #02071a35;
+  margin: 12px auto;
+}
+article p {
+  margin: 5px 0;
+}
+#shade section:focus {
+  outline: none;
+}
+@media (max-height: 690px) and (orientation: portrait) {
+  .hero {
+    top: 12%;
+  }
+  .hero p {
+    font-size: 12px;
+  }
+  .welcome {
+    bottom: calc(100% + 6px);
+    font-size: 12px;
+  }
+  .start {
+    min-height: 48px;
+    font-size: 15px;
+  }
+  .shortcuts {
+    margin-top: 10px;
+  }
+  .shortcuts button {
+    font-size: 12px;
+  }
+  .artboard {
+    top: 96px;
+    bottom: 113px;
+  }
+  .hud {
+    top: 10px;
+  }
+  .hud h2 {
+    font-size: 20px;
+  }
+  .foot {
+    bottom: 10px;
+  }
+  .word {
+    bottom: 63px;
+    font-size: 14px;
+  }
+  .word span {
+    margin-top: 3px;
+    font-size: 11px;
+  }
+  .subhead h2 {
+    font-size: 24px;
+  }
+  .subhead p {
+    margin: 0;
+  }
+  .musictools {
+    bottom: 63px;
+  }
+}
+@media (max-width: 365px) {
+  .foot button {
+    font-size: 13px;
+    padding: 9px 11px;
+  }
+  .foot svg {
+    width: 16px;
+  }
+  .foot {
+    gap: 5px;
+  }
+  .music .foot button {
+    font-size: 12px;
+    padding: 7px 10px;
+  }
+  header button {
+    padding: 8px 10px;
+  }
+  section {
+    padding: 27px 14px 18px;
+  }
+}
+@media (orientation: landscape) and (max-height: 620px) {
+  header {
+    top: 8px;
+    left: 10px;
+    right: 10px;
+  }
+  header button {
+    padding: 7px 11px;
+    min-height: 39px;
+  }
+  .hero,
+  .dock {
+    width: 52%;
+    left: 72%;
+  }
+  .hero {
+    top: 15%;
+  }
+  h1 {
+    font-size: min(5.9vw, 11vh);
+  }
+  .hero p {
+    font-size: 13px;
+  }
+  .dock {
+    bottom: 5%;
+  }
+  .start {
+    min-height: 43px;
+    padding: 9px 23px;
+    font-size: 16px;
+  }
+  .shortcuts {
+    margin-top: 12px;
+  }
+  .shortcuts button {
+    font-size: 12px;
+    gap: 2px;
+  }
+  .welcome {
+    display: none;
+  }
+  .artboard {
+    left: 34%;
+    top: 3%;
+    bottom: 3%;
+    width: 58%;
+  }
+  .hud,
+  .word,
+  .foot {
+    width: 34%;
+    left: 81%;
+  }
+  .hud {
+    top: 16%;
+  }
+  .hud h2 {
+    font-size: 20px;
+  }
+  .word {
+    bottom: 36%;
+    font-size: 14px;
+    padding: 0 5px;
+  }
+  .word span {
+    font-size: 11px;
+  }
+  .foot {
+    bottom: 4%;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .foot button {
+    font-size: 13px;
+    min-height: 39px;
+    padding: 7px 10px;
+  }
+  .play .foot button {
+    width: 42%;
+  }
+  .music .artboard {
+    top: 9%;
+    bottom: 10%;
+    width: 56%;
+    left: 36%;
+  }
+  .subhead,
+  .musictools,
+  .music .foot {
+    width: 33%;
+    left: 82%;
+  }
+  .subhead {
+    top: 15%;
+  }
+  .subhead .tag {
+    font-size: 9px;
+  }
+  .subhead h2 {
+    font-size: 20px;
+  }
+  .subhead p {
+    font-size: 12px;
+    margin-top: 4px;
+  }
+  .musictools {
+    bottom: 40%;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .musictools button,
+  .music .foot button {
+    min-height: 37px;
+    font-size: 12px;
+    padding: 5px 9px;
+  }
+  .music .foot {
+    bottom: 6%;
+  }
+  .ocean .word {
+    width: 85%;
+    left: 50%;
+    bottom: 24%;
+  }
+  .ocean .foot {
+    width: 94%;
+    left: 50%;
+  }
+}
+@media (max-height: 350px) and (orientation: landscape) {
+  .hero {
+    top: 12%;
+  }
+  .hero .tag,
+  .music .subhead .tag {
+    display: none;
+  }
+  .hud {
+    top: 13%;
+  }
+  .hud h2 {
+    line-height: 1.3;
+  }
+  .word {
+    bottom: 35%;
+  }
+  .shortcuts {
+    margin-top: 4px;
+  }
+  .shortcuts svg {
+    width: 22px;
+    height: 22px;
+  }
+  .musictools button {
+    font-size: 11px;
+    padding: 4px 6px;
+  }
+  .musictools {
+    bottom: 37%;
+  }
+}
+#shade {
+  grid-template-rows: minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
+}
+section {
+  min-width: 0;
+  min-height: 0;
+  overflow-x: hidden;
+}
+#preview {
+  min-width: 0;
+}
+section .flex button {
+  margin: 2px;
+}
+@media (max-width: 425px) {
+  .chip {
+    width: 40px;
+    min-height: 42px;
+    height: 42px;
+    font-size: 12px;
+  }
+  section {
+    padding: 29px 13px 21px;
+  }
+  section button {
+    font-size: 13px;
+    padding: 8px 10px;
+  }
+  #levels button {
+    font-size: 13px;
+  }
+}
+@media (max-width: 365px) {
+  .chip {
+    width: 36px;
+    padding: 2px;
+  }
+  .play .foot button {
+    padding: 8px;
+  }
+  .play .foot svg {
+    width: 15px;
+  }
+}
+@media (max-width: 620px) and (orientation: landscape) {
+  .play .foot button {
+    padding: 6px;
+  }
+  .play .foot svg {
+    width: 16px;
+  }
+}
+</style>
+</head>
+<body>
+<canvas id="water" aria-label="触摸海洋，画出水流"></canvas>
+<div id="safe">
+<header><button id="back"></button><button id="audio"></button></header>
+<main id="screen"></main><div id="toast" role="status"></div>
+</div>
+<div id="shade" hidden><section role="dialog" aria-modal="true" aria-labelledby="panelTitle" tabindex="-1"><button id="close" aria-label="关闭">×</button><div id="panel"></div></section></div>
+<script>const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]),
+  lerp = (a, b, t) => a + (b - a) * t,
+  limit = (x, a = 0, b = 1) => Math.max(a, Math.min(x, b)),
+  opposite = (p) => [360 - p[0], p[1]];
+function lengthOf(q) {
+  let s = 0;
+  for (let i = 1; i < q.length; i++) s += dist(q[i - 1], q[i]);
+  return s;
+}
+function gap(p, seg) {
+  const [x, y, u, v] = seg,
+    dx = u - x,
+    dy = v - y;
+  const f = limit(((p[0] - x) * dx + (p[1] - y) * dy) / (dx * dx + dy * dy || 1));
+  return Math.hypot(p[0] - x - f * dx, p[1] - y - f * dy);
+}
+function ready(stage) {
+  return {
+    i: 0,
+    p: stage.way[0].slice(),
+    lit: [],
+    bonus: false,
+    cost: [0, 0],
+    history: [],
+    trails: [],
+    won: false,
+    song: [],
+    echoPath: [],
+    echoPos: 0,
+    met: false,
+  };
+}
+// 固定空间步长重采样，快划和低帧率都不能直接穿过暗礁。速度向量受到局部流向牵引和水阻。
+function current(line) {
+  let [x, y] = line[0],
+    vx = 0,
+    vy = 0,
+    pts = [[x, y]],
+    j = 1;
+  const n = lengthOf(line);
+  if (n < 5) return [];
+  let marched = 0;
+  for (let step = 0; step < Math.ceil(n / 1.65) + 24; step++) {
+    marched = Math.min(marched + 1.65, n);
+    while (j < line.length - 1 && dist(line[j - 1], line[j]) < marched) {
+      marched -= dist(line[j - 1], line[j]);
+      j++;
+    }
+    const a = line[j - 1],
+      b = line[j],
+      l = dist(a, b),
+      u = limit(marched / (l || 1));
+    vx = 0.54 * vx + 0.28 * (lerp(a[0], b[0], u) - x);
+    vy = 0.54 * vy + 0.28 * (lerp(a[1], b[1], u) - y);
+    x += vx;
+    y += vy;
+    pts.push([x, y]);
+    if (j === line.length - 1 && u === 1 && Math.hypot(vx, vy) < 0.13) break;
+  }
+  pts.push(line[line.length - 1]);
+  return pts;
+}
+function opened(s, g) {
+  return !s.gate || g.lit.length >= s.gate[4];
+}
+function blocked(s, g, p) {
+  if (s.rocks.some((a) => dist(a, p) < a[2] + 9)) return '碰到暗礁了，给水母留点空间';
+  if (!opened(s, g) && gap(p, s.gate) < 8)
+    return s.portal ? '水幕挡住了路，试试紫色星门' : '先让花朵绽放，光门就会打开';
+  return '';
+}
+function launch(s, g, route) {
+  if (g.won || g.motion || route.length < 2 || dist(route[0], g.p) > 0.01) return false;
+  let pts = current(route);
+  if (!pts.length) return false;
+  let budget = s.quota[g.i] - g.cost[g.i];
+  if (budget < 4) return false;
+  // 只在一次新的有效出发时保留快照，让撤销也能还原门、收藏和回声。
+  const { history, motion, ...state } = g;
+  g.history.push(JSON.stringify(state));
+  if (g.history.length > 24) g.history.shift();
+  g.trails.push([g.p]);
+  g.motion = { pts, index: 1, budget };
+  return true;
+}
+function undo(g) {
+  if (!g.history.length) return false;
+  Object.assign(g, JSON.parse(g.history.pop()), { motion: null });
+  return true;
+}
+function swim(s, g, emit) {
+  let m = g.motion;
+  if (!m) return;
+  let p = m.pts[m.index++],
+    d = dist(p, g.p),
+    tr = g.trails[g.trails.length - 1];
+  if (d > m.budget + 0.01) {
+    g.motion = null;
+    emit('blocked', '潮力用完了，撤销上一笔或重来');
+    return;
+  }
+  let why = blocked(s, g, p) || (s.mirror && blocked(s, g, opposite(p)));
+  if (why) {
+    g.motion = null;
+    emit('blocked', why);
+    return;
+  }
+  g.cost[g.i] += d;
+  m.budget -= d;
+  g.p = p;
+  tr.push(p);
+  if (s.echo) {
+    if (!g.i) g.echoPath.push(p);
+    else g.echoPos = Math.min(g.echoPath.length - 1, g.echoPos + 1);
+  }
+  if (!g.bonus && dist(p, s.bonus) < 19) {
+    g.bonus = true;
+    emit('pearl', p);
+  }
+  const left = s.targets.filter((a, i) => a.side === g.i && !g.lit.includes(i));
+  for (const t of left) {
+    const a = t.pink ? opposite(p) : p;
+    if (dist(t.p, a) < 20) {
+      let i = s.targets.indexOf(t);
+      g.lit.push(i);
+      g.song.push([Math.round(t.p[0]), Math.round(t.p[1])]);
+      emit('note', t);
+    }
+    if (s.ordered) break;
+  }
+  if (s.portal && !g.i && dist(s.portal[0], p) < 15) {
+    if (s.targets.some((t, i) => !t.side && !g.lit.includes(i))) {
+      g.motion = null;
+      emit('blocked', '先收齐这一侧的星光');
+      return;
+    }
+    g.i = 1;
+    g.p = s.portal[1].slice();
+    g.motion = null;
+    emit('portal', g.p);
+    return;
+  }
+  if (
+    s.echo &&
+    !g.i &&
+    dist(p, s.anchor) < 18 &&
+    g.lit.length === s.targets.filter((t) => !t.side).length
+  ) {
+    g.i = 1;
+    g.p = s.way[0].slice();
+    g.motion = null;
+    emit('echo', g.p);
+    return;
+  }
+  if (g.lit.length === s.targets.length && dist(g.p, s.goal) < 21 && (!s.echo || g.i)) {
+    g.motion = null;
+    g.met = true;
+    if (!s.echo || g.echoPos >= g.echoPath.length - 1) {
+      g.won = true;
+      emit('win', g.p);
+    }
+    return;
+  }
+  if (m.index >= m.pts.length) {
+    g.motion = null;
+    emit('rest', g.p);
+  }
+}
+function advance(s, g, emit) {
+  if (g.met && !g.won) {
+    if (++g.echoPos >= g.echoPath.length - 1) {
+      g.won = true;
+      emit('win', g.p);
+    }
+    return;
+  }
+  if (g.motion) swim(s, g, emit);
+}
+
+// 设计坐标独立于屏幕比例，旋转和改变分辨率不会改变碰撞或能量开销。
+// way 是关卡的引导线。路线只在提示时绘制，过关仍由实际的运动和碰撞决定。
+const areas = [
+  [
+    '月光浅湾',
+    '借一缕洋流，去捡月亮的碎片。',
+    '#74f9ef',
+    '#2175aa',
+    '#08306a',
+    '#070f30',
+    '#24cdbf',
+    '#9e82ff',
+  ],
+  [
+    '珊瑚花园',
+    '依次唤醒沉睡的花，打开珊瑚门。',
+    '#ffb6bf',
+    '#a25391',
+    '#542968',
+    '#170f38',
+    '#ff749a',
+    '#ffbc70',
+  ],
+  [
+    '镜像之海',
+    '两只水母共用一道洋流，倒影也会撞上暗礁。',
+    '#b3b6ff',
+    '#4855c3',
+    '#242581',
+    '#0b0e38',
+    '#8eabff',
+    '#f588ff',
+  ],
+  [
+    '失落回廊',
+    '穿过相连的星门，在彼岸重新起笔。',
+    '#ffdb91',
+    '#167f84',
+    '#075462',
+    '#061933',
+    '#61ebac',
+    '#ffbb58',
+  ],
+  [
+    '时间潮汐',
+    '留下自己的回声，再与它一起抵达。',
+    '#96ffe3',
+    '#165780',
+    '#142054',
+    '#0b0a35',
+    '#5bfde0',
+    '#bd90ff',
+  ],
+];
+const stages = [];
+function add(name, path, bonus, rocks = [], opts = {}) {
+  const way = path.match(/\d+/g).reduce((a, n, i) => {
+    if (i % 2) a[a.length - 1].push(+n);
+    else a.push([+n]);
+    return a;
+  }, []);
+  const world = Math.floor(stages.length / 6),
+    mirror = world === 2;
+  const { portal, part, flowers, helper = [], twins = [], gate, echo } = opts;
+  const targets = [];
+  for (let i = 1; i < way.length - 1; i++) {
+    if (i === part || i === part + 1 || helper.includes(i) || i === echo || i === echo + 1) continue;
+    const pink = twins.includes(i);
+    targets.push({
+      p: pink ? [360 - way[i][0], way[i][1]] : way[i],
+      pink,
+      side: (echo && i > echo) || (part && i > part) ? 1 : 0,
+    });
+  }
+  let paths = part
+    ? [way.slice(0, part + 1), way.slice(part + 1)]
+    : echo
+      ? [way.slice(0, echo + 1), way.slice(echo + 1)]
+      : [way];
+  const lengths = paths.map(lengthOf);
+  stages.push({
+    name,
+    world,
+    way,
+    paths,
+    mirror,
+    targets,
+    bonus,
+    rocks,
+    gate,
+    ordered: world === 1 || !!flowers,
+    portal: part ? [way[part], way[part + 1]] : portal,
+    echo,
+    goal: way[way.length - 1],
+    anchor: echo ? way[echo] : null,
+    par: lengths.reduce((s, n) => s + n, 0),
+    quota: lengths.map((v) => v * (world ? 1.21 : 1.37) + 40),
+  });
+}
+// 珍珠贝位于主航线一侧，兼顾它和短航程需要切弯。
+add('初遇', '78 320 129 242 224 172 273 78', [173, 192]);
+add('海风来信', '64 320 84 163 173 83 280 171 298 313', [171, 134], [[183, 225, 42]]);
+add(
+  '弯月礁',
+  '58 334 157 296 276 239 267 99 132 65',
+  [304, 157],
+  [
+    [153, 186, 49],
+    [62, 90, 20],
+  ],
+);
+add(
+  '绕过孤岛',
+  '176 336 70 266 68 106 193 85 294 167 255 316',
+  [45, 185],
+  [
+    [171, 202, 53],
+    [293, 60, 19],
+  ],
+);
+add(
+  '潮汐折线',
+  '68 312 115 193 246 290 306 152 179 75 55 91',
+  [173, 273],
+  [
+    [169, 170, 27],
+    [218, 349, 18],
+    [63, 240, 18],
+  ],
+);
+add(
+  '鲸的航迹',
+  '299 330 184 274 79 315 63 200 203 182 286 99 156 51',
+  [118, 153],
+  [
+    [131, 243, 26],
+    [268, 217, 35],
+    [104, 91, 23],
+  ],
+);
+add('第一朵花', '76 330 81 189 154 78 264 119 272 289', [272, 204], [[183, 257, 30]]);
+add(
+  '缠绕的枝',
+  '283 324 200 249 86 289 63 137 175 75 288 153',
+  [42, 210],
+  [
+    [165, 170, 35],
+    [304, 240, 16],
+  ],
+);
+add(
+  '沉睡的门',
+  '78 325 289 289 281 101 161 63 65 139',
+  [145, 332],
+  [
+    [175, 241, 22],
+    [208, 126, 20],
+  ],
+  { gate: [12, 200, 348, 200, 1] },
+);
+add(
+  '花间折返',
+  '48 326 183 313 307 328 264 195 107 207 65 75 245 60',
+  [178, 175],
+  [
+    [180, 260, 21],
+    [165, 122, 24],
+    [308, 109, 19],
+  ],
+  { gate: [16, 141, 112, 141, 4] },
+);
+add(
+  '暮色拱廊',
+  '56 85 82 271 139 338 253 272 274 81 207 137 210 206',
+  [125, 281],
+  [
+    [132, 180, 24],
+    [306, 205, 20],
+  ],
+  { gate: [176, 23, 176, 380, 2] },
+);
+add(
+  '群花盛放',
+  '184 334 65 279 54 131 140 67 278 105 290 269 183 199',
+  [245, 282],
+  [
+    [132, 241, 19],
+    [138, 151, 21],
+    [312, 54, 14],
+  ],
+  { gate: [181, 10, 181, 265, 3] },
+);
+add('另一个我', '82 323 95 237 64 140 144 71', [119, 181], [], { twins: [2] });
+add('隔海相望', '62 333 134 241 58 166 128 73 251 99', [90, 254], [[196, 167, 29]], { twins: [1, 3] });
+add(
+  '倒影的礁石',
+  '280 333 210 276 73 315 91 199 215 129 286 60',
+  [177, 188],
+  [
+    [202, 225, 18],
+    [63, 112, 26],
+  ],
+  { twins: [2, 4] },
+);
+add(
+  '交错光束',
+  '53 325 154 296 251 202 180 103 78 56',
+  [293, 250],
+  [
+    [62, 128, 24],
+    [186, 202, 23],
+  ],
+  { twins: [1, 2], flowers: 1 },
+);
+add(
+  '两座灯塔',
+  '288 321 238 274 104 279 63 191 154 104 276 74',
+  [124, 222],
+  [
+    [191, 194, 25],
+    [63, 65, 18],
+    [187, 335, 15],
+  ],
+  { twins: [1, 3, 4], gate: [14, 234, 346, 234, 2], flowers: 1 },
+);
+add(
+  '潮汐双生',
+  '102 332 275 291 291 183 180 132 66 190 46 73 166 52',
+  [294, 236],
+  [
+    [172, 228, 30],
+    [247, 109, 12],
+  ],
+  { twins: [2, 3, 5], flowers: 1 },
+);
+add('星门初开', '62 327 81 213 97 88 273 314 289 202 246 80', [116, 265], [[181, 183, 33]], {
+  part: 2,
+  gate: [180, 0, 180, 400, 99],
+});
+add(
+  '错位的月亮',
+  '291 333 165 281 80 337 302 90 171 59 67 140',
+  [256, 119],
+  [
+    [122, 210, 27],
+    [286, 203, 22],
+  ],
+  { part: 2, gate: [0, 205, 360, 205, 99] },
+);
+add(
+  '古老的回声',
+  '55 72 71 183 133 291 55 339 261 76 218 167 304 239 233 338',
+  [263, 303],
+  [
+    [66, 260, 20],
+    [297, 148, 18],
+  ],
+  { part: 3, gate: [180, 0, 180, 400, 99] },
+);
+add(
+  '珊瑚时钟',
+  '281 317 172 265 55 322 80 227 264 167 291 66 153 123 61 59',
+  [165, 312],
+  [
+    [206, 342, 15],
+    [77, 143, 21],
+  ],
+  { part: 3, gate: [0, 197, 360, 197, 99], flowers: 1 },
+);
+add(
+  '水下长廊',
+  '78 337 124 238 48 157 102 53 286 326 227 253 303 139 218 60',
+  [91, 101],
+  [
+    [68, 255, 17],
+    [223, 155, 22],
+    [303, 249, 16],
+  ],
+  { part: 3, gate: [176, 0, 176, 400, 99], flowers: 1 },
+);
+add(
+  '逆流灯塔',
+  '62 342 175 279 267 333 313 245 59 134 126 57 205 138 304 68',
+  [178, 333],
+  [
+    [109, 229, 18],
+    [253, 228, 16],
+    [225, 53, 15],
+  ],
+  { part: 3, gate: [0, 192, 360, 192, 99], flowers: 1 },
+);
+add('与昨天相遇', '182 336 72 223 94 86 182 336 282 226 272 86', [247, 309], [[181, 178, 32]], { echo: 2 });
+add(
+  '并行的梦',
+  '174 333 58 251 105 128 58 57 174 333 279 291 253 159 306 77',
+  [218, 284],
+  [
+    [160, 197, 27],
+    [305, 224, 16],
+  ],
+  { echo: 3 },
+);
+add(
+  '蓝色沙漏',
+  '77 332 64 177 186 104 290 58 77 332 215 308 301 235 184 185',
+  [237, 265],
+  [
+    [155, 251, 22],
+    [267, 135, 20],
+  ],
+  { echo: 3 },
+);
+add(
+  '平行星轨',
+  '180 346 76 277 53 154 174 62 180 346 269 254 306 127 226 80',
+  [244, 182],
+  [
+    [166, 223, 42],
+    [130, 130, 12],
+  ],
+  { echo: 3, flowers: 1 },
+);
+add(
+  '流动的约定',
+  '56 330 85 177 58 70 171 116 285 51 56 330 192 296 301 328 280 178 167 207',
+  [185, 251],
+  [
+    [121, 252, 19],
+    [219, 153, 19],
+    [330, 245, 14],
+  ],
+  { echo: 4, flowers: 1 },
+);
+add(
+  '星海尽头',
+  '180 353 59 302 92 193 59 81 169 43 180 353 282 301 309 174 228 110 171 165',
+  [259, 211],
+  [
+    [165, 246, 32],
+    [155, 113, 17],
+    [300, 66, 22],
+  ],
+  { echo: 4, flowers: 1 },
+);
+
+const $ = (s) => document.querySelector(s),
+  cv = $('#water'),
+  ctx = cv.getContext('2d', { alpha: false });
+const { PI, sin, cos, min, max, sqrt, abs, floor, round, atan2 } = Math,
+  T = PI * 2;
+let W = 0,
+  H = 0,
+  R = 1,
+  D = 1,
+  far,
+  near,
+  bio = [],
+  fish = [],
+  bubbles = [],
+  rings = [],
+  particles = [],
+  tide = 0,
+  scene = 0,
+  low = false,
+  shine = 0;
+const teal = '#89fff0',
+  cream = '#fff4cf',
+  gold = '#ffdb86',
+  rose = '#ff9ebb',
+  purple = '#b6a8ff';
+function rand(seed) {
+  return () => {
+    seed = (Math.imul(1664525, seed) + 1013904223) >>> 0;
+    return seed / 4294967296;
+  };
+}
+function surface() {
+  let b = document.createElement('canvas');
+  b.width = round(W * D);
+  b.height = round(H * D);
+  let c = b.getContext('2d');
+  c.scale(D, D);
+  return c;
+}
+function fade(c, x, y, u, v, colors) {
+  let f = c.createLinearGradient(x, y, u, v);
+  colors.forEach((z, i) => f.addColorStop(i / (colors.length - 1), z));
+  return f;
+}
+function blob(c, x, y, r, color, alpha = 1) {
+  if (r <= 0) return;
+  let g = c.createRadialGradient(x, y, 0, x, y, r);
+  g.addColorStop(0, color);
+  g.addColorStop(0.28, color + '70');
+  g.addColorStop(1, color + '00');
+  let a = c.globalAlpha;
+  c.globalAlpha *= alpha;
+  c.fillStyle = g;
+  c.fillRect(x - r, y - r, 2 * r, 2 * r);
+  c.globalAlpha = a;
+}
+function disk(c, x, y, r, f, line, w = 1) {
+  c.beginPath();
+  c.arc(x, y, r, 0, T);
+  if (f) {
+    c.fillStyle = f;
+    c.fill();
+  }
+  if (line) {
+    c.strokeStyle = line;
+    c.lineWidth = w;
+    c.stroke();
+  }
+}
+function oval(c, x, y, w, h, a, f) {
+  c.fillStyle = f;
+  c.beginPath();
+  c.ellipse(x, y, w, h, a, 0, T);
+  c.fill();
+}
+function stroke(c, f, w = 1) {
+  c.lineWidth = w;
+  c.strokeStyle = f;
+  c.stroke();
+}
+function glyph(c, x, y, r, color, n = 4) {
+  c.beginPath();
+  for (let i = 0; i <= n; i++) {
+    let a = -PI / 2 + (i * T) / n;
+    if (!i) c.moveTo(x, y - r);
+    else
+      c.quadraticCurveTo(
+        x + cos(a - PI / n) * r * 0.28,
+        y + sin(a - PI / n) * r * 0.28,
+        x + r * cos(a),
+        y + r * sin(a),
+      );
+  }
+  c.fillStyle = color;
+  c.fill();
+}
+function ribbon(c, pts, color, width) {
+  if (pts.length < 2) return;
+  c.beginPath();
+  c.moveTo(...pts[0]);
+  for (let i = 1; i < pts.length; i++) c.lineTo(...pts[i]);
+  stroke(c, color, width);
+}
+function reef(c, x, y, size, a, z, seed) {
+  const roll = rand(seed);
+  c.save();
+  c.translate(x, y);
+  c.scale(size, size);
+  c.lineCap = 'round';
+  function sprig(x, y, l, a, d) {
+    let u = x + l * sin(a),
+      v = y - l * cos(a);
+    c.beginPath();
+    c.moveTo(x, y);
+    c.quadraticCurveTo(x + sin(a - 0.26) * l * 0.52, y - cos(a) * l * 0.55, u, v);
+    stroke(c, d > 2 ? z : aColor, l * 0.23 + 1);
+    if (d > 0) {
+      sprig(u, v, l * (0.55 + roll() * 0.31), a - 0.19 - roll() * 0.68, d - 1);
+      sprig(u, v, l * (0.59 + roll() * 0.26), a + 0.19 + roll() * 0.62, d - 1);
+    } else {
+      disk(c, u, v, 1.35, '#fff6d2');
+      if (roll() > 0.7) blob(c, u, v, 7, aColor, 0.64);
+    }
+  }
+  let aColor = a;
+  for (let i = 0; i < 4; i++) sprig(0, 0, 25 + roll() * 19, (i - 1.5) * 0.52, 4);
+  c.restore();
+}
+function kelp(c, x, y, h, col, rr) {
+  for (let i = 0; i < 10; i++) {
+    let a = (rr() - 0.5) * 1.6,
+      f = h * (0.33 + 0.67 * rr()),
+      k = h * (0.04 + rr() * 0.09);
+    c.save();
+    c.translate(x, y);
+    c.rotate(a);
+    c.beginPath();
+    c.moveTo(0, 0);
+    c.bezierCurveTo(k * 1.8, -f * 0.46, -k * 1.7, -f * 0.63, 0, -f);
+    c.bezierCurveTo(k * 0.18, -f * 0.58, k * 2.45, -f * 0.42, 0, 0);
+    c.fillStyle = fade(c, 0, 0, 0, -f, ['#021633', col]);
+    c.fill();
+    c.restore();
+  }
+}
+function scenery(id) {
+  scene = id;
+  let [, , accent, top, mid, deep, leaf, petal] = areas[id],
+    rr = rand(380 + id),
+    c = (far = surface());
+  near = surface();
+  let s = R;
+  c.fillStyle = fade(c, 0, 0, 0, H, [top, mid, deep, '#030d25']);
+  c.fillRect(0, 0, W, H);
+  c.globalCompositeOperation = 'screen';
+  blob(c, W * 0.46, -H * 0.11, H * 0.84, accent, 0.82);
+  blob(c, W * 0.51, H * 0.49, H * 0.52, leaf, 0.24);
+  for (let i = 0; i < 34; i++) {
+    let x = W * (0.1 + 0.82 * rr()),
+      l = (0.03 + rr() * 0.14) * W;
+    c.beginPath();
+    c.moveTo(x, 0);
+    c.lineTo(x + l, 0);
+    c.lineTo(x * 1.78 - W * 0.54 + l * 2, H * 0.85);
+    c.lineTo(x * 1.78 - W * 0.54, H * 0.85);
+    c.fillStyle = fade(c, 0, 0, 0, H * 0.85, [accent + '19', accent + '07', accent + '00']);
+    c.fill();
+  }
+  // 水面以细长不规则反光铺底，近处水纹逐帧按波传播作横向折射。
+  for (let i = 0; i < 1350; i++) {
+    let x = rr() * W,
+      v = rr() ** 2,
+      y = H * 0.15 * v + sin(x * 0.038 + v * 11) * s * 4;
+    oval(
+      c,
+      x,
+      y,
+      s * (3 + rr() * 26),
+      s * (0.4 + rr() * 1.8),
+      0.08 * sin(x * 0.03 + y * 0.07),
+      rr() < 0.62 ? '#e0fffc27' : leaf + '22',
+    );
+  }
+  for (let i = 0; i < (W * H) / 165; i++) {
+    let x = rr() * W,
+      y = rr() * H;
+    disk(c, x, y, (0.12 + rr() * 0.65) * s, rr() > 0.3 ? '#caffff55' : cream + '6b');
+  }
+  c.globalCompositeOperation = 'source-over';
+  // 岩壁轮廓分三层，世界中的遗迹、晶体和珊瑚直接参与构图。
+  for (let k = 0; k < 3; k++) {
+    c.fillStyle = [mid + '57', deep + '96', '#051332d0'][k];
+    c.beginPath();
+    c.moveTo(0, H);
+    for (let j = 0; j <= 300; j++) {
+      let x = j / 300,
+        edge = abs(2 * x - 1);
+      let h =
+        H *
+        (0.77 +
+          0.088 * k -
+          0.41 * edge ** 3 +
+          sin(x * 12 + k * 3) * 0.053 +
+          sin(x * 41 + k) * 0.023 +
+          sin(x * 115 + 3 * k) * 0.009 +
+          rr() * 0.009);
+      c.lineTo(x * W, h);
+    }
+    c.lineTo(W, H);
+    c.fill();
+  }
+  for (let side of [-1, 1]) {
+    c.save();
+    if (side === 1) {
+      c.translate(W, 0);
+      c.scale(-1, 1);
+    }
+    if (id === 3) {
+      for (let j = 0; j < 4; j++) {
+        let x = W * (0.02 + j * 0.065),
+          w = (31 * s) / (j * 0.38 + 1),
+          y = H * (0.24 + j * 0.15 + 0.07 * rr());
+        c.fillStyle = fade(c, x, 0, x + w, 0, ['#0b2846', '#276565', '#153a4a']);
+        c.fillRect(x, y, w, H - y);
+        c.fillRect(x - w * 0.3, y - w * 0.35, w * 1.6, w * 0.42);
+        c.fillRect(x - w * 0.12, y + w * 0.18, w * 1.24, w * 0.14);
+        for (let i = 0; i < 3; i++) {
+          c.fillStyle = '#dbf5af42';
+          c.fillRect(x + w * (0.21 + 0.25 * i), y + w * 0.7, w * 0.054, w * 4);
+        }
+        glyph(c, x + w * 0.5, y + w * 0.53, w * 0.16, gold);
+        blob(c, x + w * 0.5, y + w * 0.52, 28 * s, gold, 0.38);
+      }
+    }
+    if (id === 2 || id === 4) {
+      for (let j = 0; j < 15; j++) {
+        let x = rr() * 0.23 * W,
+          y = H * (0.7 + rr() * 0.33),
+          a = (0.04 + rr() * 0.31) * H,
+          b = a * 0.17;
+        c.save();
+        c.translate(x, y);
+        c.rotate(rr() * 0.72 - 0.14);
+        c.fillStyle = fade(c, 0, -a, 0, 0, [accent + '99', leaf + '34', deep]);
+        c.beginPath();
+        c.moveTo(0, 0);
+        c.lineTo(-b, -a * 0.72);
+        c.lineTo(0, -a);
+        c.lineTo(b, -a * 0.75);
+        c.lineTo(b, 0);
+        c.fill();
+        c.beginPath();
+        c.moveTo(0, -a);
+        c.lineTo(1, 0);
+        c.lineTo(b, -a * 0.75);
+        c.fillStyle = accent + '33';
+        c.fill();
+        c.restore();
+      }
+    }
+    for (let j = 0; j < 8; j++) {
+      let x = W * rr() * 0.24,
+        y = H * (0.63 + rr() * 0.38);
+      c.globalAlpha = 0.28 + 0.23 * rr();
+      reef(c, x, y, (0.22 + rr() * 0.51) * s, petal, leaf, rr() * 1e5);
+    }
+    c.restore();
+  }
+  c = near;
+  for (let side of [-1, 1]) {
+    c.save();
+    if (side === 1) {
+      c.translate(W, 0);
+      c.scale(-1, 1);
+    }
+    for (let i = 0; i < 24; i++) {
+      let f = i / 24,
+        x = W * f * 0.56,
+        y = H * (0.72 + 0.31 * Math.sqrt(f) + 0.05 * rr()),
+        l = (0.2 + 0.64 * rr()) * s;
+      if (i % 4 === 0) kelp(c, x, y, 75 * l, leaf, rr);
+      if (i < 13 && i % 3 === 1) reef(c, x, y, l, i % 2 ? petal : leaf, mid, rr() * 9e4);
+      oval(
+        c,
+        x,
+        y + 10 * s,
+        l * 68,
+        l * 36,
+        0.17,
+        fade(c, 0, y - l * 23, 0, y + 32 * s, [mid, deep, '#020c24']),
+      );
+      for (let j = 0; j < 15; j++) {
+        let u = x + sin(j * 44) * l * 41,
+          v = y - l * (rr() * 18 + 5);
+        if (j % 5 === 0) {
+          blob(c, u, v, l * 24, petal, 0.6);
+          disk(c, u, v, l * 3, cream);
+        } else
+          oval(
+            c,
+            u,
+            v,
+            l * (4 + rr() * 6),
+            l * (1 + rr() * 3),
+            -0.6 + rr(),
+            j % 2 ? leaf + '9b' : accent + '85',
+          );
+      }
+    }
+    kelp(c, 0, H, 199 * s, '#108599', rr);
+    reef(c, -13 * s, H * 0.86, s * (id === 1 ? 1.79 : 1.23), petal, leaf, 717 + side);
+    reef(c, W * 0.095, H * 0.97, s * 0.91, leaf, mid, 930 + side);
+    c.restore();
+  }
+  bio = Array.from({ length: 136 }, () => [rr() * W, rr() * H, rr() * T, rr() * 2 + 0.4]);
+  fish = Array.from({ length: 30 }, (_, i) => ({
+    x: rr() * W,
+    y: rr() * H,
+    u: 0,
+    v: 0,
+    k: i % 3,
+    r: (3 + rr() * 6) * s,
+    phase: rr() * T,
+  }));
+  bubbles = Array.from({ length: 43 }, () => [rr() * W, rr() * H, (1 + rr() * 6) * s, rr() * T]);
+}
+function ripple(x, y, col = teal, k = 1) {
+  rings.push({ x, y, col, k, time: 0 });
+  if (rings.length > 22) rings.shift();
+}
+function scatter(x, y, col, n = 15, v = 1) {
+  for (let i = 0; i < n; i++) {
+    let a = Math.random() * T,
+      u = (0.22 + Math.random()) * v * R;
+    particles.push({
+      x,
+      y,
+      u: cos(a) * 90 * u,
+      v: sin(a) * 90 * u,
+      r: 1 + Math.random() * 4,
+      l: 1,
+      col,
+      i,
+    });
+  }
+  if (particles.length > 240) particles.splice(0, particles.length - 240);
+}
+function fauna(c, dt, center) {
+  const cols = areas[scene],
+    num = low ? 16 : fish.length;
+  for (let i = 0; i < num; i++) {
+    let f = fish[i],
+      k = f.k,
+      p = f.phase;
+    let x = W * (0.51 + 0.41 * sin(0.194 * tide + k * 2.15)) + R * 86 * cos(p + tide * 0.34),
+      y = H * (0.28 + k * 0.19 + sin(tide * 0.45 + p * 0.37 + k) * 0.087) + R * 45 * sin(p);
+    let dx = (x - f.x) * 1.28,
+      dy = (y - f.y) * 1.45;
+    // 群体趋同，同时避开水母和指尖，双指靠近时靠拢指间。
+    for (let j = k; j < num; j += 3) {
+      let g = fish[j],
+        a = f.x - g.x,
+        b = f.y - g.y,
+        d = a * a + b * b;
+      if (d < 34 * 34 * R * R && j !== i) {
+        dx += (a * 220 * R * R) / (d + 1);
+        dy += (b * 220 * R * R) / (d + 1);
+      }
+    }
+    for (let p of [center, ...touches.values()]) {
+      if (!p) continue;
+      let a = f.x - p.x,
+        b = f.y - p.y,
+        d = Math.hypot(a, b) || 1;
+      if (d < 100 * R) {
+        let k = (3 * (100 * R - d)) / d;
+        dx += a * k;
+        dy += b * k;
+      }
+    }
+    if (vortex) {
+      let a = f.x - vortex.x,
+        b = f.y - vortex.y,
+        l = limit(vortex.life);
+      dx = lerp(dx, -a * 2 - b * vortex.spin, l);
+      dy = lerp(dy, -b * 2 + a * vortex.spin, l);
+    }
+    f.u = lerp(f.u, dx, dt * 2.9);
+    f.v = lerp(f.v, dy, dt * 2.9);
+    f.x += f.u * dt;
+    f.y += f.v * dt;
+    c.save();
+    c.translate(f.x, f.y);
+    c.rotate(atan2(f.v, f.u));
+    let r = f.r;
+    c.globalAlpha = mode === 'play' ? 0.31 : 0.67;
+    c.fillStyle = k === 0 ? cols[2] : k === 1 ? cols[6] : cols[7];
+    let color = c.fillStyle;
+    oval(c, 0, 0, r, r * 0.39, 0, color);
+    c.beginPath();
+    c.moveTo(-r * 0.67, 0);
+    let d = sin(tide * 11 + p) * r * 0.24;
+    c.lineTo(-r * 1.48, -r * 0.54 + d);
+    c.lineTo(-r * 1.45, r * 0.54 + d);
+    c.fill();
+    disk(c, r * 0.43, -r * 0.06, r * 0.113, '#163157');
+    c.restore();
+  }
+}
+function aurora(c, t, a) {
+  c.save();
+  c.globalCompositeOperation = 'screen';
+  for (let j = 0; j < 2; j++)
+    for (let i = 0; i < 132; i++) {
+      let u = i / 132,
+        h = H * (0.16 + 0.071 * sin(u * 6 + t * 0.53 + j) + 0.071 * cos(u * 9 - t * 0.65) + j * 0.09);
+      c.globalAlpha = a * (0.5 + 0.26 * cos(i * 0.7 + t)) * (0.72 + 0.28 * sin(i * 3.9));
+      c.fillStyle = fade(c, 0, h - H * 0.26, 0, h, [teal + '00', j ? purple : teal, '#bcffe100']);
+      c.fillRect(u * W, h - H * 0.26, W / 120, H * 0.26);
+    }
+  c.restore();
+}
+function ocean(c, dt, center) {
+  c.drawImage(far.canvas, 0, 0, W, H);
+  let t = tide;
+  // 珊瑚花园有上浮的小花，镜海有左右交错的晶光。
+  if (scene === 1) {
+    for (let i = 0; i < (low ? 12 : 26); i++) {
+      let x = (i * 73 + 26 * sin(t * 0.82 + i)) % W,
+        y = H - ((t * (8 + (i % 4)) + i * 191) % H);
+      c.save();
+      c.translate(x, y);
+      c.rotate(t * 0.5 + i);
+      for (let k = 0; k < 5; k++) {
+        c.rotate(T / 5);
+        oval(c, 0, 3 * R, 2 * R, 3.8 * R, 0, '#ffa7b256');
+      }
+      disk(c, 0, 0, 1.5 * R, cream);
+      c.restore();
+    }
+  }
+  if (scene === 2) {
+    for (let i = 0; i < 23; i++) {
+      let x = W * 0.5 + sin(t * 0.21 + i * 5.42) * W * 0.47,
+        y = (t * 11 + i * 177) % H;
+      glyph(c, x, y, 4 * R, '#e0e5ff99');
+      glyph(c, W - x, y, 4 * R, '#ffadf1b5');
+    }
+  }
+  if (!low)
+    for (let j = 0; j < 33; j++) {
+      let y = (H * 0.134 * j) / 33,
+        dx = R * (6 * sin(j * 0.44 + t * 1.6) + 4 * cos(j * 0.71 - t));
+      c.drawImage(far.canvas, 0, y * D, W * D, H * 0.0043 * D, dx - 10 * R, y, W + 20 * R, H * 0.0043);
+    }
+  if (scene === 4 || shine > 0) aurora(c, t, shine > 0 ? limit(shine) : 0.56);
+  c.save();
+  c.globalCompositeOperation = 'screen';
+  for (let [u, v, p, r] of bio) {
+    let x = u + sin(p + t * 0.6) * 12 * R,
+      y = (v + H - ((t * (3 + r) * R) % H)) % H;
+    c.globalAlpha = 0.42 + 0.38 * sin(t * 1.6 + p);
+    if (r > 1.98) glyph(c, x, y, 2 * r * R, cream);
+    else disk(c, x, y, r * 0.65 * R, teal);
+  }
+  for (let [u, v, r, p] of bubbles) {
+    let x = u + cos(t + p) * 11 * R,
+      y = (v + H - ((t * (10 + p * 3) * R) % H)) % H;
+    c.globalAlpha = 0.28;
+    disk(c, x, y, r, '#96eaff20', '#c5ffff', 0.78);
+    disk(c, x - r * 0.34, y - r * 0.43, r * 0.22, cream);
+  }
+  c.restore();
+  fauna(c, dt, center);
+  c.drawImage(near.canvas, -6 * R + sin(t * 0.39) * 4 * R, cos(t * 0.62) * 3 * R, W + 12 * R, H + 5 * R);
+  if (mode === 'play') {
+    c.fillStyle = '#00062465';
+    c.fillRect(0, 0, W, H);
+  }
+}
+function after(c, dt) {
+  c.save();
+  c.globalCompositeOperation = 'screen';
+  for (let f of rings) {
+    f.time += dt * 1.16;
+    let r = R * (7 + 110 * f.time * f.k);
+    c.globalAlpha = limit(1 - f.time) * 0.84;
+    disk(c, f.x, f.y, r, null, f.col, 1.3 * R);
+    disk(c, f.x, f.y, r * 0.83, null, f.col + 'aa', 0.65 * R);
+  }
+  rings = rings.filter((f) => f.time < 1);
+  if (vortex) {
+    let { x, y, spin, life } = vortex;
+    for (let i = 0; i < 84; i++) {
+      let a = i * 2.4 + spin * tide * 1.7,
+        r = (i % 21) * R * 5;
+      c.globalAlpha = limit(life) * 0.72;
+      disk(c, x + cos(a) * r, y + sin(a) * r, 1.6 * R, i % 3 ? teal : cream);
+    }
+    vortex.life -= dt;
+    if (vortex.life < 0) vortex = null;
+  }
+  for (let f of particles) {
+    f.l -= dt * 0.74;
+    f.x += f.u * dt;
+    f.y += f.v * dt;
+    f.v -= dt * 11;
+    f.u *= expDecay(1.45, dt);
+    f.v *= expDecay(1.45, dt);
+    c.globalAlpha = limit(f.l);
+    glyph(c, f.x, f.y, f.r * R * (1 + limit(f.l)), f.col, f.i % 3 ? 4 : 5);
+  }
+  particles = particles.filter((f) => f.l > 0);
+  c.restore();
+  shine = max(0, shine - dt);
+}
+const expDecay = (k, dt) => Math.exp(-k * dt);
+
+const dyes = [teal, '#ff9fc4', '#a6b5ff', '#ffcc83', '#c7ffab', '#ff9d76'];
+let tendrils = [],
+  tailTime = -1,
+  happy = 0;
+function bell(c, x, y, r, color, wear = 0, main = false, tilt = 0) {
+  const t = tide,
+    b = sin(t * 2.78),
+    pulse = main && happy > 0;
+  c.save();
+  c.translate(x, y);
+  c.rotate(0.055 * sin(t * 1.9) + tilt);
+  c.scale(r / 60, r / 60);
+  c.lineCap = 'round';
+  c.globalCompositeOperation = 'screen';
+  blob(c, 0, -4, 134, color, 0.31);
+  // 触须以分段约束跟随伞缘。保留上一帧的世界坐标，转弯时触须会滞后。
+  let n = main && !low ? 15 : 7,
+    now = Math.min(0.04, Math.max(0.001, t - tailTime)),
+    reset = t - tailTime > 0.14;
+  for (let i = 0; i < n; i++) {
+    let q = (i / (n - 1) - 0.5) * 2,
+      l = 72 + (1 - abs(q)) * 76 + 19 * cos(i * 4),
+      pts = [],
+      N = main ? 18 : 10;
+    let strand = tendrils[i] || (tendrils[i] = []),
+      prev;
+    for (let j = 0; j <= N; j++) {
+      let k = j / N,
+        u =
+          q * 47 +
+          k * (sin(t * 2 - k * 6 + i) * 13 + cos(k * 11 - t * 2.3 + i * 5) * 8 + 18 * sin(t - k * 3)),
+        v = 4 + k * l;
+      if (main) {
+        let p = strand[j],
+          aim = [x + (u * r) / 60, y + (v * r) / 60];
+        if (!j || reset || !p || dist(aim, p) > r * 3) p = aim;
+        else {
+          let follow = 1 - expDecay(11 - 7 * k, now);
+          p = [lerp(p[0], aim[0], follow), lerp(p[1], aim[1], follow)];
+          let stretch = (r * l) / 60 / N / max(0.01, dist(prev, p));
+          if (stretch < 1) p = [lerp(prev[0], p[0], stretch), lerp(prev[1], p[1], stretch)];
+        }
+        strand[j] = p;
+        prev = p;
+        u = ((p[0] - x) * 60) / r;
+        v = ((p[1] - y) * 60) / r;
+      }
+      pts.push([u, v]);
+    }
+    let f = fade(c, 0, 0, 0, l, [color + 'fa', i % 3 ? color + 'a9' : cream + 'ee', color + '00']);
+    ribbon(c, pts, f, i % 3 === 0 ? 4.8 : 1.25);
+    if (i % 3 === 0)
+      for (let j = 4; j < N; j += 4) {
+        let [u, v] = pts[j];
+        disk(c, u, v, 1.46, cream);
+        blob(c, u, v, 6, color, 0.73);
+      }
+  }
+  if (main) tailTime = t;
+  c.scale(1 + 0.067 * b, 1 - 0.062 * b);
+  c.globalCompositeOperation = 'source-over';
+  let g = fade(c, 0, -60, 0, 25, [color, '#55bbdc', color + 'eb', '#7d62cb']);
+  c.fillStyle = g;
+  c.beginPath();
+  c.moveTo(-60, 8);
+  c.bezierCurveTo(-61, -81, 59, -81, 60, 8);
+  for (let i = 0; i < 6; i++) c.quadraticCurveTo(50 - 20 * i, 26, 40 - i * 20, 8);
+  c.closePath();
+  c.fill();
+  stroke(c, '#fffeedfa', 1.4);
+  c.save();
+  c.clip();
+  blob(c, -9, -25, 77, color, 0.96);
+  blob(c, 4, 17, 56, '#fafcff', 0.38);
+  for (let i = -2; i <= 2; i++) {
+    c.beginPath();
+    c.moveTo(0, -59);
+    c.quadraticCurveTo(i * 22, -52, i * 20, 10);
+    stroke(c, '#ffffff54', 0.93);
+  }
+  for (let j = 0; j < 41; j++)
+    disk(c, sin(78 * j) * 58, -27 + 26 * cos(j * 7), 0.58 + (j % 4) * 0.21, '#ffffff89');
+  c.beginPath();
+  c.moveTo(-42, -26);
+  c.quadraticCurveTo(-35, -43, -21, -46);
+  stroke(c, '#ffffffc9', 5.5);
+  disk(c, -13, -49, 2.65, '#fff');
+  glyph(c, 31, -28, 5, cream);
+  c.restore();
+  for (let a of [-1, 1]) {
+    oval(c, 23 * a, 0.2, 6, 3, 0.08 * a, '#ff94aaa8');
+    if (pulse) {
+      c.beginPath();
+      c.arc(15 * a, -5, 4, PI + 0.3, 2 * PI - 0.3);
+      stroke(c, '#222345', 2.35);
+    } else {
+      let shut = sin(t * 1.42) > 0.991;
+      oval(c, a * 15, -8, 3.1, shut ? 0.7 : 4.8, 0, '#242249');
+      if (!shut) disk(c, a * 15 - 0.55, -10, 1.06, 'white');
+    }
+  }
+  c.beginPath();
+  c.arc(0, -6, pulse ? 6.3 : 4.35, 0.26, PI - 0.26);
+  stroke(c, '#29254c', 1.88);
+  if (wear === 1) {
+    c.translate(27, -48);
+    c.rotate(0.42);
+    for (let i = 0; i < 6; i++) {
+      c.rotate(PI / 3);
+      oval(c, 0, -8, 5, 8, 0, '#ffb6d4');
+    }
+    disk(c, 0, 0, 5, '#fff095');
+  } else if (wear === 2) {
+    c.beginPath();
+    c.moveTo(-19, -53);
+    c.lineTo(-25, -78);
+    c.lineTo(-11, -69);
+    c.lineTo(0, -87);
+    c.lineTo(11, -69);
+    c.lineTo(25, -78);
+    c.lineTo(19, -53);
+    c.closePath();
+    c.fillStyle = fade(c, 0, -85, 0, -52, [cream, '#ffaa49']);
+    c.fill();
+    stroke(c, cream, 1.7);
+    glyph(c, 0, -66, 7, rose);
+  } else if (wear === 3) {
+    c.beginPath();
+    c.ellipse(0, -73, 37, 7, -0.09, 0, T);
+    stroke(c, cream, 2.5);
+    glyph(c, -35, -68, 9, cream);
+    blob(c, 0, -71, 51, gold, 0.45);
+  }
+  c.restore();
+}
+function visitor(c, x, y, r, kind, t = tide) {
+  c.save();
+  c.translate(x, y);
+  c.rotate(sin(t * 1.87) * 0.098);
+  c.scale(r / 130, r / 130);
+  if (kind === 1) {
+    // 海龟的前后鳍相位相反，背甲纹路跟随身体倾斜。
+    for (let s of [-1, 1]) {
+      oval(c, -20, s * 50, 18, 44, s * (-0.8 + 0.52 * sin(t * 3)), teal);
+      oval(c, 42, s * 38, 12, 22, s * (-0.94 + 0.35 * cos(t * 3)), teal);
+    }
+    oval(c, -58, 0, 29, 21, 0, '#9ff3d8');
+    disk(c, -70, -5, 4, '#182546');
+    oval(c, 0, 0, 62, 46, 0, cream);
+    oval(c, 0, 0, 57, 42, 0, '#178985');
+    for (let i = 0; i < 7; i++) {
+      let a = (i * T) / 6;
+      oval(
+        c,
+        i ? cos(a) * 36 : 0,
+        i ? sin(a) * 26 : 0,
+        i ? 15 : 18,
+        i ? 10 : 14,
+        a + PI * 0.5,
+        i % 2 ? '#5ad7ae' : '#90f3b3',
+      );
+    }
+  } else if (kind === 2) {
+    c.beginPath();
+    c.moveTo(-52, 0);
+    c.quadraticCurveTo(90, -15, 163, 25 * sin(t * 3));
+    stroke(c, purple, 3);
+    let h = 67 + 25 * sin(t * 3);
+    c.beginPath();
+    c.moveTo(-64, 0);
+    c.quadraticCurveTo(-51, -38, 46, -h);
+    c.quadraticCurveTo(-8, -15, 75, 0);
+    c.quadraticCurveTo(-8, 15, 46, h);
+    c.quadraticCurveTo(-51, 38, -64, 0);
+    c.fillStyle = fade(c, -60, 0, 80, 0, [teal, '#847bdc']);
+    c.fill();
+    stroke(c, '#e6edff', 2);
+    for (let a of [-1, 1]) disk(c, -43, 12 * a, 3, '#212747');
+  } else {
+    let k = 29 * sin(t * 2);
+    c.beginPath();
+    c.moveTo(-154, 4);
+    c.bezierCurveTo(-165, -63, -88, -75, 2, -42);
+    c.bezierCurveTo(72, -17, 80, 18, 132, k);
+    c.quadraticCurveTo(144, k - 43, 192, k - 37);
+    c.quadraticCurveTo(159, k - 23, 154, k);
+    c.quadraticCurveTo(176, k + 5, 187, k + 39);
+    c.quadraticCurveTo(151, k + 41, 132, k + 12);
+    c.bezierCurveTo(60, 58, -133, 91, -154, 4);
+    c.fillStyle = fade(c, 0, -61, 0, 62, ['#72faff', '#4b70cb', '#9d9aff', '#fff1dc']);
+    c.fill();
+    stroke(c, '#e8ffff', 1.5);
+    c.save();
+    c.clip();
+    for (let i = 0; i < 143; i++)
+      glyph(c, 145 * sin(i * 378), 62 * cos(i * 57), (i % 5) * 0.73, '#ffffdeaa');
+    for (let i = 0; i < 6; i++) {
+      c.beginPath();
+      c.moveTo(-156, 6 + i * 5);
+      c.quadraticCurveTo(-100, 44 + i * 6, 46, 26 + i * 7);
+      stroke(c, '#f4ffff88', 1.32);
+    }
+    c.restore();
+    c.beginPath();
+    c.moveTo(-51, 18);
+    c.quadraticCurveTo(-23, 84, 45, 83 + 12 * sin(t * 2));
+    c.quadraticCurveTo(20, 35, -14, 13);
+    c.fill();
+    stroke(c, '#ddf6ff', 1.4);
+    disk(c, -102, 1, 5, '#222658');
+    disk(c, -103, 0, 1.8, 'white');
+  }
+  c.restore();
+}
+
+const icons = {
+  home: 'M3 11 12 3 21 11V21H15V14H9V21H3Z',
+  audio: 'M4 10H8L13 5V19L8 14H4ZM16 9Q19 12 16 15M19 6Q25 12 19 18',
+  mute: 'M3 10H7L12 5V19L7 14H3ZM16 9L22 15M16 15L22 9',
+  map: 'M2 5 9 2 15 5 22 2V19L15 22 9 19 2 22ZM9 2V19M15 5V22',
+  ocean: 'M2 10Q5 6 9 10T16 10T22 10M2 16Q5 12 9 16T16 16T22 16M12 2V6M10 4H14',
+  music: 'M9 18V6L20 3V15M9 10L20 7M9 18A3.3 2.7 0 1 1 8.99 17.98M20 15A3.3 2.7 0 1 1 19.99 14.98',
+  pet: 'M3 12C3 0 21 0 21 12Q18 16 15 12Q12 16 9 12Q6 16 3 12ZM7 15Q4 17 7 20M12 15Q10 19 12 22M17 15Q14 18 17 20M9 9V10M15 9V10',
+  mail: 'M2 5H22V20H2ZM2 6 12 14 22 6',
+  undo: 'M8 5 3 10 8 15M4 10H14A6 6 0 0 1 14 22H11',
+  retry: 'M5 7A9 9 0 1 1 3 15M5 2V8H11',
+  help: 'M10 19H14M9 16Q9 14 6 11A7 7 0 1 1 18 11Q15 14 15 16ZM11 22H13',
+  back: 'M15 5 8 12 15 19',
+  next: 'M9 5 16 12 9 19',
+  go: 'M6 3 21 12 6 21Z',
+  pause: 'M8 5V19M16 5V19',
+};
+function icon(k) {
+  return (
+    '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65"><path d="' +
+    icons[k] +
+    '"/></svg>'
+  );
+}
+function btn(action, label, ico = '', css = '') {
+  return (
+    '<button data-act="' + action + '" class="' + css + '">' + (ico ? icon(ico) : '') + label + '</button>'
+  );
+}
+const screenEl = $('#screen'),
+  shade = $('#shade'),
+  panel = $('#panel'),
+  online = document.documentElement.hasAttribute('data-arcade') && location.protocol !== 'file:';
+const stateKey = 'starTide2.1';
+let saved = {
+    scores: Array(30).fill(0),
+    pearls: [],
+    name: '小澜',
+    wear: 0,
+    dye: 0,
+    buddy: 0,
+    find: [],
+    mute: false,
+    draft: [],
+    day: '',
+    daily: 0,
+  },
+  transient = false;
+try {
+  let raw = localStorage.getItem(stateKey);
+  if (raw) Object.assign(saved, JSON.parse(raw));
+} catch {
+  transient = true;
+}
+let mode = 'home',
+  index = 0,
+  st,
+  g,
+  bounds,
+  strokes = null,
+  help = false,
+  dayMode = false,
+  stageStart = 0,
+  petPos = null,
+  lastPanel = '',
+  popTimer,
+  chapter = 0,
+  winAt = 0,
+  visit = -1,
+  visitAt = -10,
+  held = null,
+  vortex = null,
+  epoch = 0;
+const touches = new Map(),
+  homeColor = () => dyes[saved.dye],
+  isWide = () => matchMedia('(orientation:landscape) and (max-height:620px)').matches;
+const amount = () => saved.scores.filter(Boolean).length,
+  earned = () => saved.pearls.length,
+  stars = () => saved.scores.reduce((a, b) => a + b, 0);
+const dayKey = () => {
+  const d = new Date();
+  return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
+};
+function save() {
+  try {
+    localStorage.setItem(stateKey, JSON.stringify(saved));
+  } catch {
+    if (!transient) notify('浏览器无法保存进度，本次仍可继续');
+    transient = true;
+  }
+}
+function notify(s, ms = 1750) {
+  const el = $('#toast');
+  clearTimeout(popTimer);
+  el.textContent = s;
+  el.className = 'on';
+  popTimer = setTimeout(() => (el.className = ''), ms);
+}
+function openBox(tag, title, html) {
+  lastPanel = tag;
+  shade.hidden = false;
+  panel.innerHTML = '<div class="tag">' + tag + '</div><h2 id="panelTitle">' + title + '</h2>' + html;
+  $('section').scrollTop = 0;
+  $('section').focus({ preventScroll: true });
+  cancelStroke();
+}
+function closeBox() {
+  shade.hidden = true;
+  panel.replaceChildren();
+  lastPanel = '';
+}
+function display(which, html) {
+  closeBox();
+  mode = which;
+  epoch++;
+  cancelStroke();
+  touches.clear();
+  held = null;
+  tailTime = -1;
+  $('#toast').className = '';
+  screenEl.className = which;
+  screenEl.innerHTML = html;
+  $('#back').innerHTML =
+    icon(which === 'home' ? 'back' : 'home') + (which === 'home' ? (online ? '游乐场' : '关于') : '首页');
+  $('#back').setAttribute('aria-label', which === 'home' ? '返回或查看关于' : '返回首页');
+  soundLabel();
+  layout();
+}
+function soundLabel() {
+  $('#audio').innerHTML = icon(saved.mute ? 'mute' : 'audio') + (saved.mute ? '静音' : '声音');
+}
+function layout() {
+  let b = $('.artboard')?.getBoundingClientRect();
+  if (!b) return;
+  if (mode === 'play') {
+    const z = min(b.width / 360, b.height / 400);
+    bounds = { x: b.left + (b.width - z * 360) / 2, y: b.top + (b.height - z * 400) / 2, z };
+  } else bounds = { x: b.left + 8, y: b.top + 12, w: b.width - 16, h: b.height - 24 };
+}
+function fit() {
+  let box = cv.getBoundingClientRect();
+  W = box.width;
+  H = box.height;
+  if (!W || !H) return;
+  D = min(devicePixelRatio || 1, 2, 1900 / max(W, H), sqrt((low ? 680000 : 1800000) / (W * H)));
+  R = limit(min(W / 410, H / 730), 0.67, 1.64);
+  cv.width = round(W * D);
+  cv.height = round(H * D);
+  ctx.setTransform(D, 0, 0, D, 0, 0);
+  cancelStroke();
+  touches.clear();
+  held = null;
+  tailTime = -1;
+  scenery(scene);
+  layout();
+}
+function nextLevel() {
+  const n = saved.scores.findIndex((n) => !n);
+  return n < 0 ? 0 : n;
+}
+function home() {
+  let k = nextLevel();
+  dayMode = false;
+  musicOn = false;
+  visit = -1;
+  shine = 0;
+  if (scene !== floor(k / 6)) scenery(floor(k / 6));
+  display(
+    'home',
+    '<div class="hero"><div class="tag">STAR TIDE Ⅱ</div><h1>晚安星海</h1><p>星海奇旅</p></div><div class="dock"><div class="welcome"></div>' +
+      btn(
+        'start',
+        (amount() ? '继续旅程' : '启程') + '<small>' + areas[scene][0] + '　›</small>',
+        '',
+        'primary start',
+      ) +
+      '<div class="shortcuts">' +
+      btn('atlas', '星图', 'map') +
+      btn('ocean', '自由海', 'ocean') +
+      btn('music', '音乐盒', 'music') +
+      btn('house', '家园', 'pet') +
+      btn('letters', '来信', 'mail') +
+      '</div></div>',
+  );
+  $('.welcome').textContent = transient
+    ? '进度仅在本次打开期间保留'
+    : amount()
+      ? saved.name + ' 和你，点亮了 ' + amount() + ' / 30 片星海'
+      : '画一道洋流，陪小水母去追星';
+}
+function atlas(k) {
+  chapter = k;
+  const data = areas[k];
+  let nav = areas
+    .map((a, i) => btn('tab' + i, ['浅湾', '花园', '镜海', '遗迹', '潮汐'][i], '', i === k ? 'active' : ''))
+    .join('');
+  let html = '<div class="chapters">' + nav + '</div><p>' + data[1] + '</p><div id="levels">';
+  for (let j = 0; j < 6; j++) {
+    let n = k * 6 + j,
+      v = saved.scores[n];
+    html += btn(
+      'level' + n,
+      '<span>' +
+        String(n + 1).padStart(2, '0') +
+        '　' +
+        stages[n].name +
+        '</span><b>' +
+        '✦'.repeat(v) +
+        '·'.repeat(3 - v) +
+        (saved.pearls.includes(n) ? ' ◈' : '') +
+        '</b>',
+      '',
+      n === nextLevel() ? 'active' : '',
+    );
+  }
+  openBox(
+    'ATLAS　·　' + stars() + ' / 90',
+    data[0],
+    html +
+      '</div>' +
+      btn('daily', '每日漂流' + (saved.day === dayKey() ? ' ✓' : ''), 'ocean') +
+      btn('guide', '玩法说明', 'help') +
+      '<small class="note">每关有三颗星，分别奖励抵达、拾贝和省下潮力。</small>',
+  );
+}
+function guide() {
+  openBox(
+    'FIELD NOTES',
+    '洋流手册',
+    '<p>从水母头顶起笔，按住画出航线。松手后，它会顺着洋流前进。可以分段画，每一笔都会消耗潮力。</p><p>收齐星光后游进弯月。绕开暗礁和光门，试着顺路捡起金色扇贝。潮力耗尽可以撤销或重来，不限次数。</p><p>亮起数字的花要按顺序触碰。镜海的粉色星星只能由粉色倒影收集。紫色星门会把水母送到另一侧。最后一章需要先留下一段回声。</p>' +
+      btn('atlas', '查看星图', 'map') +
+      btn('close', '明白了', '', 'primary'),
+  );
+}
+function house() {
+  const n = earned(),
+    v = amount(),
+    needs = [0, 1, 3, 6, 10, 15],
+    hats = [0, 2, 5, 10],
+    companions = [0, 1, 3, 6];
+  let swatches = dyes
+    .map(
+      (d, i) =>
+        '<button aria-label="水母配色 ' +
+        (i + 1) +
+        '" data-act="dye' +
+        i +
+        '" class="chip ' +
+        (i === saved.dye ? 'active' : n < needs[i] ? 'locked' : '') +
+        '">' +
+        (n < needs[i] ? needs[i] + ' 贝' : '<i style="--d:' + d + '"></i>') +
+        '</button>',
+    )
+    .join('');
+  let choose = (type, list, locks, value) =>
+    list
+      .map((s, i) =>
+        btn(type + i, s + (v < locks[i] ? ' · ' + locks[i] + '关' : ''), '', i === value ? 'active' : ''),
+      )
+      .join('');
+  openBox(
+    'MY LAGOON　·　' + n + ' / 30',
+    '星光家园',
+    '<canvas width="600" height="240" id="preview" style="height:114px;width:100%;object-fit:contain"></canvas><div class="flex"><strong id="petName"></strong>' +
+      btn('rename', '改名') +
+      '</div><small class="note">拾贝解锁颜色，完成关卡带回饰品与伙伴。</small><div class="flex">' +
+      swatches +
+      '</div><label>头饰</label><div>' +
+      choose('wear', ['素颜', '花朵', '皇冠', '光环'], hats, saved.wear) +
+      '</div><label>陪伴</label><div>' +
+      choose('buddy', ['独游', '海龟', '蝠鲼', '星鲸'], companions, saved.buddy) +
+      '</div><h3>海底收藏</h3><p>' +
+      areas
+        .map(
+          (a, i) =>
+            ['月光贝', '珊瑚花', '琉璃镜', '星门石', '鲸歌谱'][i] +
+            '　' +
+            saved.pearls.filter((x) => floor(x / 6) === i).length +
+            ' / 6',
+        )
+        .join('\n') +
+      '</p><small class="note">自由海的秘密　' +
+      saved.find.length +
+      ' / 3　' +
+      saved.find.map((i) => ['回声', '漩涡', '聚光'][i]).join(' · ') +
+      '</small>' +
+      btn('close', '回到海里', '', 'primary'),
+  );
+  $('#petName').textContent = saved.name;
+  let c = $('#preview').getContext('2d');
+  bell(c, 300, 97, 73, homeColor(), saved.wear);
+  if (saved.buddy) visitor(c, 116, 143, 75, saved.buddy);
+}
+function change(key, i) {
+  const n = { wear: [0, 2, 5, 10], buddy: [0, 1, 3, 6], dye: [0, 1, 3, 6, 10, 15] }[key][i],
+    color = key === 'dye';
+  if (n > (color ? earned() : amount())) {
+    let text = color ? '收集 ' + n + ' 枚扇贝后解锁' : '完成 ' + n + ' 关后解锁';
+    $('#petName').textContent = text;
+    return;
+  }
+  saved[key] = i;
+  save();
+  house();
+  note(0, 4);
+}
+function openOcean() {
+  musicOn = false;
+  display(
+    'ocean',
+    '<div class="word">在水里，慢慢画一个圈<span>长按唤起回声 · 双指聚光 · 划动引鱼</span></div><div class="foot">' +
+      btn('scene', areas[scene][0], 'ocean') +
+      btn('music', '音乐盒', 'music') +
+      btn('house', '家园', 'pet') +
+      '</div>',
+  );
+  visit = 1;
+  visitAt = tide;
+}
+function secret(i, x, y) {
+  if (!saved.find.includes(i)) {
+    saved.find.push(i);
+    save();
+    notify('发现了「' + ['回声', '漩涡', '聚光'][i] + '」 · 已收入家园');
+  }
+  visit = [3, 2, 1][i];
+  visitAt = tide;
+  shine = 3;
+  scatter(x, y, gold, 35, 2);
+  chord(i);
+}
+function about() {
+  openBox(
+    'STAR TIDE Ⅱ',
+    '晚安星海',
+    '<p>送给每一个想在海里发一会儿呆的人。</p><p>进度和装扮由浏览器保存在这台设备上。音符和留言只会进入你主动生成的分享链接。</p>' +
+      btn('guide', '怎么玩', 'help') +
+      '<a href="https://zhuixunzhe.github.io/ai-playground/sea/classic/">初代星海 ↗</a>',
+  );
+}
+
+let trackLine = null,
+  feedback = '',
+  until = 0,
+  latency = 0;
+function dailyStage(seed) {
+  let src = stages[(seed * 73 + Math.floor(seed / 100) * 17) % 30],
+    s = JSON.parse(JSON.stringify(src));
+  // 每日漂流以同一条航线作镜射变换，机关和碰撞体一起翻转。
+  const flip = (p) => {
+    p[0] = 360 - p[0];
+    if (seed % 2) p[1] = 400 - p[1];
+  };
+  [
+    s.way,
+    s.rocks,
+    ...s.paths,
+    s.portal || [],
+    s.targets.map((t) => t.p),
+    [s.bonus, s.goal],
+    s.anchor ? [s.anchor] : [],
+  ].forEach((q) => q.forEach(flip));
+  if (s.gate) {
+    let [a, b, c, d, n] = s.gate,
+      q = [a, b],
+      v = [c, d];
+    flip(q);
+    flip(v);
+    s.gate = [...q, ...v, n];
+  }
+  return s;
+}
+function start(n, daily = false) {
+  musicOn = false;
+  dayMode = daily;
+  index = n;
+  st = daily ? dailyStage(dayKey()) : stages[n];
+  chapter = st.world;
+  g = ready(st);
+  help = false;
+  until = 0;
+  latency = 0;
+  winAt = 0;
+  shine = 0;
+  visit = -1;
+  stageStart = tide;
+  if (scene !== st.world) scenery(st.world);
+  display(
+    'play',
+    '<div class="hud"><div class="tag">' +
+      (daily ? '每日漂流' : areas[st.world][0] + '　' + String(n + 1).padStart(2, '0')) +
+      '</div><h2>' +
+      st.name +
+      '</h2><div class="meter"><b id="counter"></b><span id="energy"></span><span id="shell"></span></div><div class="bar"><div id="fill"></div></div></div><div class="artboard"></div><div class="word"></div><div class="foot">' +
+      btn('atlas', '星图', 'map') +
+      btn('undo', '撤销', 'undo') +
+      btn('retry', '重来', 'retry') +
+      btn('hint', '提示', 'help') +
+      '</div>',
+  );
+  syncHud();
+}
+function worldPoint(p) {
+  return [bounds.x + p[0] * bounds.z, bounds.y + p[1] * bounds.z];
+}
+function local(x, y) {
+  return [limit((x - bounds.x) / bounds.z, 0, 360), limit((y - bounds.y) / bounds.z, 0, 400)];
+}
+function message(s, ttl = 2.1) {
+  feedback = s;
+  until = tide + ttl;
+  syncHud();
+}
+function advice() {
+  if (g.won) return ['月光已亮，海里有回音', ''];
+  if (g.met) return ['等另一束光抵达', '你的回声正在游向星门'];
+  if (tide < until) return [feedback, '从水母身边再画一道洋流'];
+  if (help) return ['虚线是一条可行的航线', '航线从起点画起，扇贝需要另外绕行'];
+  if (g.motion) return ['顺着水流，听听星星的声音', ''];
+  if (g.lit.length === st.targets.length) return ['星光已集齐，游进弯月', '金色扇贝是额外奖励'];
+  if (!st.targets.some((t, i) => t.side === g.i && !g.lit.includes(i)))
+    return [st.echo ? '游向蓝色沙漏，留下回声' : '游进紫色星门，抵达另一侧', '越过之后重新起笔'];
+  if (st.echo)
+    return [
+      g.i ? '画第二道洋流，与回声合奏' : '收集蓝星，游向蓝色沙漏',
+      g.i ? '收齐粉星后进入弯月' : '回声会在下一次出发时重现',
+    ];
+  if (st.portal)
+    return [
+      g.i ? '收集星光，再游进弯月' : '收齐这侧星光，游入紫色星门',
+      '水幕不能穿过 · ' + (g.i ? '从出口重新起笔' : '到达彼岸后重新起笔'),
+    ];
+  if (st.mirror)
+    return [
+      '从蓝色水母起笔，倒影收集粉星',
+      st.ordered ? '按数字顺序收集 · 两边都要避开暗礁' : '倒影左右相反，两边都要避开暗礁',
+    ];
+  if (st.ordered)
+    return [
+      '按数字顺序点亮花朵，再游进弯月',
+      !opened(st, g) ? '点亮前 ' + st.gate[4] + ' 朵花，光门就会消失' : '松手后水母才会出发',
+    ];
+  return [
+    index === 0 ? '从水母起笔，穿过星星，游向弯月' : '收集星光，再游进弯月',
+    index === 0 ? '按住画线，松手出发 · 也可以分几笔画' : '绕开暗礁 · 顺路捡起金色扇贝',
+  ];
+}
+function syncHud() {
+  let v = limit(1 - (g.cost[g.i] + (trackLine ? lengthOf(trackLine) : 0)) / st.quota[g.i]);
+  $('#energy').textContent = '潮力 ' + Math.ceil(v * 100) + '%';
+  $('#fill').style.width = v * 100 + '%';
+  $('#counter').textContent = '✦ ' + g.lit.length + ' / ' + st.targets.length;
+  $('#shell').textContent = g.bonus ? '贝 ✓' : '贝 ◇';
+  $('#shell').style.color = g.bonus ? gold : '#e4ffff';
+  $('[data-act=undo]').disabled = !g.history.length || g.won;
+  $('[data-act=hint]').classList.toggle('active', help);
+  let [a, b] = advice();
+  $('.word').innerHTML = a + '<span>' + b + '</span>';
+}
+function scoreOf(s, g) {
+  return 1 + Number(g.bonus) + Number(g.cost[0] + g.cost[1] <= s.par * 1.14);
+}
+function playEvent(k, value) {
+  if (k === 'blocked') {
+    message(value, 3);
+    note(1, 1);
+    ripple(...worldPoint(g.p), rose);
+    return;
+  }
+  if (k === 'note') {
+    let [x, y] = worldPoint(value.p);
+    scatter(x, y, cream);
+    ripple(x, y, teal);
+    note(value.pink ? 2 : 0, (g.lit.length + 2) % 9, 0.74, x / W);
+    if (st.gate && st.gate[4] === g.lit.length) {
+      message('光门打开了');
+      chord(2);
+    }
+  } else if (k === 'pearl') {
+    scatter(...worldPoint(value), gold, 18);
+    note(3, 8);
+    message('捡到了一枚扇贝');
+  } else if (k === 'echo' || k === 'portal') {
+    tailTime = -1;
+    chord(3);
+    scatter(...worldPoint(value), purple, 24);
+    message(k === 'echo' ? '回到起点，去收集粉色星光' : '跃过星门，继续前行');
+  } else if (k === 'win') {
+    winAt = tide;
+    shine = 4.8;
+    chord(4);
+    scatter(...worldPoint(g.p), gold, 52, 2.1);
+    let rating = scoreOf(st, g);
+    if (dayMode) {
+      saved.daily = saved.day === dayKey() ? max(saved.daily, rating) : rating;
+      saved.day = dayKey();
+    } else {
+      saved.scores[index] = max(saved.scores[index], rating);
+      if (g.bonus && !saved.pearls.includes(index)) saved.pearls.push(index);
+    }
+    save();
+    visit = index % 6 === 5 || st.echo ? 3 : [1, 2, 1, 3, 2][st.world];
+    visitAt = tide;
+  }
+  syncHud();
+}
+function finish() {
+  winAt = 0;
+  let v = scoreOf(st, g);
+  openBox(
+    'VOYAGE　·　' + (dayMode ? '每日漂流' : String(index + 1).padStart(2, '0') + ' / 30'),
+    st.name,
+    '<div class="rewards">' +
+      '✦'.repeat(v) +
+      '✧'.repeat(3 - v) +
+      '</div><p>' +
+      [
+        '每一小步，都能在海里留下光。',
+        '花开的声音，只有你听见。',
+        '走在不同的方向，也能彼此照亮。',
+        '穿过漫长的水幕，有人在等你。',
+        '昨天的你，也在为今天的你点灯。',
+      ][st.world] +
+      '</p><article>抵达 ✓　 拾贝 ' +
+      (g.bonus ? '✓' : '◇') +
+      '　 省力 ' +
+      (g.cost[0] + g.cost[1] <= st.par * 1.14 ? '✓' : '◇') +
+      '<small class="note">' +
+      g.trails.length +
+      ' 笔　·　航程 ' +
+      round(g.cost[0] + g.cost[1]) +
+      '　·　省力目标 ≤ ' +
+      floor(st.par * 1.14) +
+      '</small></article>' +
+      btn('retry', '再来一次') +
+      btn('song', '寄出旋律', 'mail') +
+      '<div>' +
+      btn(
+        dayMode ? 'atlas' : index === 29 ? 'complete' : 'next',
+        dayMode ? '回到星图' : index === 29 ? '旅途回顾' : '下一关　›',
+        '',
+        'primary',
+      ) +
+      '</div><small class="note">已抵达 ' +
+      amount() +
+      ' / 30　·　收藏 ' +
+      earned() +
+      ' 枚贝壳</small>',
+  );
+}
+function marker(c, x, y, r, color = '#ffdf90', type = 'star', label = '') {
+  c.save();
+  c.translate(x, y);
+  blob(c, 0, 0, 2.15 * r, color, 0.49);
+  disk(c, 0, 0, r, '#0825537a', color + 'c4', 1.12);
+  if (type === 'star') {
+    glyph(c, 0, 0, r * 0.81, color);
+    glyph(c, 0, 0, r * 0.51, '#ffffff');
+  }
+  if (type === 'flower') {
+    for (let j = 0; j < 6; j++) {
+      c.rotate(PI / 3);
+      oval(c, 0, -r * 0.79, r * 0.26, r * 0.38, 0, color + 'ab');
+    }
+    disk(c, 0, 0, r * 0.68, '#172b5b');
+    c.textAlign = 'center';
+    c.textBaseline = 'middle';
+    c.fillStyle = 'white';
+    c.font = 'bold ' + r * 0.88 + 'px Arial';
+    c.fillText(label, 0, 1);
+  }
+  if (type === 'moon') {
+    c.fillStyle = color;
+    c.beginPath();
+    c.moveTo(5, -14);
+    c.bezierCurveTo(-19, -12, -11, 20, 11, 9);
+    c.bezierCurveTo(1, 9, -4, -5, 5, -14);
+    c.fill();
+    glyph(c, 7, -4, 5, color);
+  }
+  if (type === 'echo') {
+    ribbon(
+      c,
+      [
+        [-9, -10],
+        [9, -10],
+        [-9, 10],
+        [9, 10],
+        [-9, -10],
+      ],
+      color,
+      2,
+    );
+  }
+  if (type === 'portal')
+    for (let j = 0; j < 3; j++) {
+      c.rotate(T / 3);
+      c.beginPath();
+      c.arc(0, 0, r * 0.67, tide * 1.4, tide * 1.4 + 1.52);
+      stroke(c, color, 2.6);
+      glyph(c, 0, r, 3, cream);
+    }
+  c.restore();
+}
+function seashell(c, p) {
+  let [x, y] = p;
+  c.save();
+  c.translate(x, y + 1.4 * sin(tide * 2));
+  blob(c, 0, 0, 24, gold, 0.73);
+  for (let i = -2; i <= 2; i++) {
+    c.save();
+    c.rotate(i * 0.48);
+    oval(c, 0, -3, 4.7, 10, 0, '#f9ba67');
+    ribbon(
+      c,
+      [
+        [0, 4],
+        [0, -10],
+      ],
+      cream,
+      0.82,
+    );
+    c.restore();
+  }
+  disk(c, 0, 4, 4, '#fffbe9');
+  c.restore();
+}
+function drawPath(c, pts, col) {
+  if (!pts || pts.length < 2) return;
+  ribbon(c, pts, col + '22', 13);
+  ribbon(c, pts, col + '77', 4.5);
+  ribbon(c, pts, cream, 1.6);
+}
+function paintBoard(c) {
+  const { x, y, z } = bounds,
+    t = tide;
+  c.save();
+  c.translate(x, y);
+  c.scale(z, z);
+  c.lineCap = 'round';
+  c.lineJoin = 'round';
+  if (st.mirror) {
+    c.setLineDash([2, 7]);
+    ribbon(
+      c,
+      [
+        [180, 8],
+        [180, 392],
+      ],
+      '#e3faff58',
+      1.2,
+    );
+    c.setLineDash([]);
+  }
+  for (const [x, y, r] of st.rocks) {
+    c.save();
+    c.translate(x, y);
+    disk(c, 0, 0, r + 9, '#ff888809', '#ffb5b26a', 0.8);
+    for (let j = 0; j < 10; j++) {
+      c.rotate(T / 10);
+      c.beginPath();
+      c.moveTo(-r * 0.23, -r * 0.72);
+      c.lineTo(0, -r * 1.13);
+      c.lineTo(r * 0.27, -r * 0.75);
+      c.fillStyle = '#bb7aa1';
+      c.fill();
+    }
+    disk(c, 0, 0, r, fade(c, 0, -r, 0, r, ['#895678', '#392747', '#130f2f']), '#ff9a9c', 1.2);
+    for (let j = 0; j < 5; j++)
+      oval(c, r * 0.68 * sin(j * 4), r * 0.61 * cos(j * 3), r * 0.18, r * 0.13, j, '#fad1ec28');
+    c.restore();
+  }
+  if (!opened(st, g)) {
+    let [x, y, u, v] = st.gate,
+      p = st.portal ? purple : gold;
+    ribbon(
+      c,
+      [
+        [x, y],
+        [u, v],
+      ],
+      p + '38',
+      13,
+    );
+    ribbon(
+      c,
+      [
+        [x, y],
+        [u, v],
+      ],
+      p,
+      1.3,
+    );
+    for (let j = 0; j < 13; j++) {
+      let q = (j / 13 + t * 0.07) % 1;
+      glyph(c, lerp(x, u, q), lerp(y, v, q), 3, p);
+    }
+  }
+  for (let path of g.trails) ribbon(c, path, '#8bf8ff6c', 2);
+  if (help) {
+    c.setLineDash([4, 6]);
+    ribbon(c, st.paths[g.i], cream, 2.2);
+    if (st.mirror) ribbon(c, st.paths[g.i].map(opposite), rose, 1.8);
+    c.setLineDash([]);
+  }
+  if (st.portal) {
+    for (let q of st.portal) marker(c, ...q, 21, '#e5a6ff', 'portal');
+  }
+  if (st.echo) {
+    marker(c, ...st.anchor, 20, teal, 'echo');
+    if (g.i) {
+      c.globalAlpha = 0.54;
+      bell(c, ...g.echoPath[min(g.echoPos, g.echoPath.length - 1)], 17, teal);
+      c.globalAlpha = 1;
+    }
+  }
+  if (!g.bonus) seashell(c, st.bonus);
+  let isReady = g.lit.length === st.targets.length;
+  marker(c, ...st.goal, isReady ? 27 + 2 * sin(t * 5) : 22, isReady ? '#fff39d' : '#d5deff', 'moon');
+  let next = st.targets.findIndex((a, i) => a.side === g.i && !g.lit.includes(i));
+  st.targets.forEach((a, i) => {
+    let [x, y] = a.p,
+      col =
+        a.pink || (a.side && st.echo) ? rose : st.echo || st.mirror ? teal : st.ordered ? '#ffb1ba' : gold;
+    if (g.lit.includes(i)) {
+      glyph(c, x, y, 6, cream);
+      if (st.world === 1)
+        for (let j = 0; j < 8; j++)
+          oval(c, x + 11 * cos((j * PI) / 4), y + 11 * sin((j * PI) / 4), 7, 4, (j * PI) / 4, '#ff95c1bd');
+      return;
+    }
+    c.globalAlpha = a.side !== g.i ? 0.39 : st.ordered && next !== i ? 0.65 : 1;
+    if (i === next && st.ordered) disk(c, x, y, 23 + sin(t * 4) * 2, null, cream, 1);
+    marker(c, x, y, 16 + 1.4 * sin(t * 2 + i), col, st.ordered ? 'flower' : 'star', i + 1);
+    c.globalAlpha = 1;
+  });
+  if (trackLine) {
+    drawPath(c, trackLine, teal);
+    if (st.mirror) drawPath(c, trackLine.map(opposite), rose);
+    const tip = trackLine[trackLine.length - 1];
+    disk(c, ...tip, 11, '#b0fff755', teal);
+    if (st.mirror) disk(c, ...opposite(tip), 11, '#ffd8ee55', rose);
+  }
+  if (g.motion) drawPath(c, g.motion.pts.slice(g.motion.index - 1), teal);
+  const pos = g.p,
+    mirror = opposite(pos);
+  if (st.mirror) bell(c, ...mirror, 17, rose);
+  if (!g.motion && !g.met) {
+    let v = (t * 0.84) % 1;
+    c.globalAlpha = 1 - v;
+    disk(c, ...pos, 22 + 14 * v, null, teal, 1.35);
+    c.globalAlpha = 1;
+    if (!trackLine && !g.history.length && !index && !dayMode) {
+      let q = limit(((t - stageStart) % 3.3) / 2.3);
+      c.globalAlpha = sin(q * PI);
+      let u = st.way[1];
+      disk(c, lerp(pos[0], u[0], q), lerp(pos[1], u[1], q), 8, '#ffffffe8', teal, 1.5);
+      c.globalAlpha = 1;
+    }
+  }
+  if (saved.buddy) {
+    c.globalAlpha = 0.84;
+    visitor(c, pos[0] - 29, pos[1] + 24, 19, saved.buddy);
+    c.globalAlpha = 1;
+  }
+  bell(c, ...pos, 19, st.mirror ? teal : homeColor(), saved.wear, true);
+  c.restore();
+}
+
+let draftMode = true,
+  ac,
+  bus,
+  reverb,
+  ambient = 0,
+  musicOn = false,
+  stepAt = 0,
+  beat = -1,
+  layer = [],
+  reply = [],
+  locked = false,
+  instrument = 0,
+  tempo = 96,
+  receive = null,
+  giftText = '';
+const voices = ['水母琴', '鲸低音', '鱼群', '风铃', '浪鼓'],
+  scale = [48, 50, 52, 55, 57, 60, 62, 64, 67];
+function audio() {
+  if (saved.mute) return;
+  try {
+    if (!ac) {
+      ac = new (window.AudioContext || window.webkitAudioContext)();
+      bus = ac.createGain();
+      bus.gain.value = 0.55;
+      bus.connect(ac.destination);
+      reverb = ac.createDelay();
+      reverb.delayTime.value = 0.29;
+      let wet = ac.createGain();
+      wet.gain.value = 0.21;
+      reverb.connect(wet);
+      wet.connect(bus);
+      wet.connect(reverb);
+    }
+    if (ac.state === 'suspended') ac.resume();
+  } catch {
+    saved.mute = true;
+    soundLabel();
+    notify('此环境暂不能播放声音');
+  }
+}
+function note(v, k, amp = 0.62, pan = 0.5, delay = 0) {
+  if (!ac || saved.mute || document.hidden) return;
+  let when = ac.currentTime + delay,
+    d = [1.85, 2.42, 0.43, 1.65, 0.32][v],
+    f = 440 * 2 ** ((scale[k] - 69) / 12) * [1, 0.5, 2, 2.005, 0.54][v];
+  for (let j = 0; j < (low ? 1 : 2); j++) {
+    let a = ac.createGain(),
+      o = ac.createOscillator(),
+      pitch = f * (j ? (v === 3 ? 3.01 : 2) : 1);
+    o.type = (v === 1 || v === 2) && !j ? 'triangle' : 'sine';
+    o.frequency.setValueAtTime(pitch, when);
+    if (v === 4) o.frequency.exponentialRampToValueAtTime(37, when + 0.22);
+    a.gain.setValueAtTime(0.0001, when);
+    a.gain.exponentialRampToValueAtTime(amp * (j ? 0.045 : 0.18), when + (v === 1 ? 0.11 : 0.019));
+    a.gain.exponentialRampToValueAtTime(0.0001, when + d);
+    o.connect(a);
+    let out = a;
+    if (ac.createStereoPanner) {
+      out = ac.createStereoPanner();
+      out.pan.value = limit(pan) * 1.5 - 0.75;
+      a.connect(out);
+    }
+    out.connect(bus);
+    out.connect(reverb);
+    o.start(when);
+    o.stop(when + d + 0.05);
+  }
+}
+function chord(i) {
+  [0, 2, 3, 5, 7].forEach((n, k) =>
+    note(k % 2 ? 3 : 0, min(8, n + (i % 2)), 0.54, 0.25 + 0.1 * k, k * 0.135),
+  );
+}
+function songTick() {
+  if (mode !== 'music') {
+    if (tide > ambient) {
+      ambient = tide + 4.3;
+      note(1, [0, 3, 2, 4][floor(tide / 4.3) % 4], 0.19);
+      note(0, 5, 0.11, 0.62, 1.2);
+    }
+    return;
+  }
+  if (musicOn && tide >= stepAt) {
+    beat = (beat + 1) % 16;
+    stepAt = tide + 30 / tempo;
+    for (let [i, k, v] of [...layer, ...reply])
+      if (i === beat) {
+        note(v, k, 0.7, i / 15);
+        let p = spot(i, k);
+        scatter(...p, dyes[v], 4, 0.29);
+      }
+    if (beat === 0 && reply.length && layer.length) shine = 2;
+  }
+}
+function checkGift(raw) {
+  try {
+    let obj = JSON.parse(decodeURIComponent(escape(atob(raw.replace(/-/g, '+').replace(/_/g, '/')))));
+    if (!Array.isArray(obj) || obj.length !== 5) return null;
+    let [speed, s1, s2, word, previous] = obj;
+    if (
+      ![72, 96, 120].includes(speed) ||
+      ![s1, s2].every((s) => typeof s === 'string' && /^([0-9a-f][0-8][0-4]){0,48}$/.test(s)) ||
+      !s1 ||
+      ![word, previous].every((s) => typeof s === 'string' && s.length <= 45)
+    )
+      return null;
+    const read = (s) => (s.match(/.../g) || []).map((trio) => trio.split('').map((n) => parseInt(n, 16)));
+    return { speed, first: read(s1), answer: read(s2), word, previous };
+  } catch {
+    return null;
+  }
+}
+// 链接的片段只保存两轨音符与显式填写的留言，不带昵称或本地收藏。
+function encodeSong(text) {
+  let encode = (a) => a.map((q) => q.map((n) => n.toString(16)).join('')).join('');
+  const data = JSON.stringify([tempo, encode(layer), encode(reply), text, locked ? giftText : '']);
+  let token = btoa(unescape(encodeURIComponent(data)))
+    .replace(/\+/g, '-')
+    .replace(/\//g, '_')
+    .replace(/=+$/, '');
+  let root =
+    location.protocol === 'file:'
+      ? 'https://zhuixunzhe.github.io/ai-playground/sea/'
+      : location.href.split(/[?#]/)[0];
+  return root + '#duo=' + token;
+}
+function music(src = 'draft') {
+  draftMode = src === 'draft';
+  locked = src === 'in';
+  giftText = locked ? receive.word : '';
+  if (locked) {
+    layer = receive.first.map((a) => a.slice());
+    reply = receive.answer.map((a) => a.slice());
+    tempo = receive.speed;
+    instrument = 2;
+  } else {
+    layer =
+      src === 'stage'
+        ? g.song.map(([x, y], i) => [i * 2, round(8 - y * 0.019), i % 2 ? 2 : 0])
+        : saved.draft.map((a) => a.slice());
+    reply = [];
+    instrument = 0;
+    tempo = src === 'stage' ? 96 : saved.tempo || 96;
+  }
+  display(
+    'music',
+    '<div class="subhead"><div class="tag">OCEAN SOUND LAB</div><h2>' +
+      (locked ? '星海合奏' : '海洋音乐盒') +
+      '</h2><p>' +
+      (locked ? '金圈是朋友的音符，点空处加上你的声音' : '点按或滑动谱曲 · 左右是节拍，上下是音高') +
+      '</p></div><div class="artboard"></div><div class="musictools">' +
+      btn('voice', '水母琴') +
+      btn('speed', '96 BPM') +
+      btn('example', '灵感') +
+      '</div><div class="foot">' +
+      btn('toggle', '播放') +
+      btn('del', '撤销') +
+      btn('clear', '清空') +
+      btn('send', '寄出', 'mail', 'primary') +
+      '</div>',
+  );
+  beat = -1;
+  musicOn = locked || src === 'stage';
+  stepAt = tide + 0.3;
+  refreshMusic();
+}
+function refreshMusic() {
+  $('[data-act=voice]').textContent = voices[instrument] + ' ›';
+  $('[data-act=speed]').textContent = tempo + ' BPM';
+  $('[data-act=speed]').disabled = locked;
+  $('[data-act=toggle]').innerHTML = icon(musicOn ? 'pause' : 'go') + (musicOn ? '暂停' : '播放');
+  $('[data-act=del]').disabled = !(locked ? reply : layer).length;
+  if (draftMode) {
+    saved.draft = layer.map((n) => n.slice());
+    saved.tempo = tempo;
+    save();
+  }
+}
+function spot(i, k) {
+  let { x, y, w, h } = bounds;
+  return [x + (w * (i + 0.5)) / 16, y + (h * (8.5 - k)) / 9];
+}
+function addTone(x, y) {
+  let { x: l, y: a, w, h } = bounds,
+    i = floor(((x - l) / w) * 16),
+    k = 8 - floor(((y - a) / h) * 9);
+  if (i < 0 || i >= 16 || k < 0 || k > 8 || strokes.has(i * 9 + k)) return;
+  strokes.add(i * 9 + k);
+  let row = locked ? reply : layer,
+    j = row.findIndex((v) => v[0] === i && v[1] === k);
+  if (j !== -1) row.splice(j, 1);
+  else if (row.length >= 48) {
+    notify('这一轨已满 48 个音符');
+    return;
+  } else {
+    row.push([i, k, instrument]);
+    note(instrument, k, 0.6, i / 15);
+    ripple(...spot(i, k), dyes[instrument], 0.44);
+  }
+  refreshMusic();
+}
+function boardMusic(c) {
+  let { x, y, w, h } = bounds,
+    a = w / 16,
+    b = h / 9,
+    r = min(a * 0.38, b * 0.38, 15);
+  c.save();
+  c.fillStyle = '#0613357c';
+  c.fillRect(x, y, w, h);
+  for (let i = 0; i < 16; i++)
+    for (let k = 0; k < 9; k++) {
+      let [u, v] = spot(i, k);
+      disk(c, u, v, i % 4 === 0 ? 2.35 : 1.45, i % 4 ? '#cef4ff77' : '#ffe2bbae');
+      if (!k && i % 4 === 0)
+        ribbon(
+          c,
+          [
+            [u - a / 2, y],
+            [u - a / 2, y + h],
+          ],
+          '#daffff52',
+          0.85,
+        );
+    }
+  if (beat >= 0) {
+    let u = x + a * (beat + limit(1 - ((stepAt - tide) * tempo) / 30));
+    c.fillStyle = fade(c, u - 2 * a, 0, u, 0, ['#a0ffff00', '#91fff534']);
+    c.fillRect(u - 2 * a, y, 2 * a, h);
+    ribbon(
+      c,
+      [
+        [u, y],
+        [u, y + h],
+      ],
+      cream,
+      1.3,
+    );
+  }
+  for (let row of [layer, reply]) {
+    for (let [i, k, v] of row) {
+      let [u, p] = spot(i, k),
+        col = dyes[v];
+      if (i === beat) blob(c, u, p, r * 4, col, 0.67);
+      if (row === layer && locked) disk(c, u, p, r + 3, null, gold, 1.8);
+      disk(c, u, p, r, col + 'cb', cream, 0.95);
+      glyph(c, u, p, r * 0.7, '#fff');
+    }
+  }
+  c.restore();
+}
+function letters() {
+  if (!receive) {
+    openBox(
+      'SEA MAIL',
+      '星海来信',
+      '<p>先在音乐盒里点出一段旋律，写下想说的话，再把链接发给朋友。对方可以加一轨旋律，回赠一首二重奏。</p>' +
+        btn('music', '写一封音乐信', 'music', 'primary') +
+        '<div>' +
+        btn('about', '关于与初代星海') +
+        '</div>',
+    );
+    return;
+  }
+  openBox(
+    'SEA MAIL',
+    receive.answer.length ? '收到一首合奏' : '有人寄来一片海',
+    '<article><p id="greeting"></p></article>' +
+      btn('listen', '听一听，加入合奏', 'music', 'primary') +
+      '<small class="note">启用声音，点空白格添加自己的音符。</small>',
+  );
+  $('#greeting').textContent =
+    [receive.previous, receive.word].filter(Boolean).join('\n') || '海风从远方捎来一首歌。';
+}
+function sendPanel() {
+  if (!layer.length) return notify('先点几颗星，写一小段旋律');
+  openBox(
+    'SEA MAIL',
+    locked ? '寄回这首合奏' : '寄一片星海',
+    '<p>对方可以打开链接听歌，再加一轨旋律。</p><textarea maxlength="42" id="words" aria-label="留言" rows="2"></textarea><small class="note">链接含音符和留言，请只发给想分享的人。</small><div class="flex">' +
+      btn('copy', '复制链接', '', 'primary') +
+      (navigator.share ? btn('share', '系统分享') : '') +
+      btn('card', '存纪念卡') +
+      '</div><div id="copyResult"></div>',
+  );
+  $('#words').value = locked ? '两个人的旋律，刚刚好。' : '有一片会唱歌的海，想送给你。';
+}
+async function ship(action) {
+  let word = $('#words').value,
+    link = encodeSong(word);
+  if (action === 'card') {
+    let c = document.createElement('canvas');
+    c.width = 900;
+    c.height = 1200;
+    let a = c.getContext('2d');
+    a.drawImage(far.canvas, 0, 0, 900, 1200);
+    a.drawImage(near.canvas, 0, 0, 900, 1200);
+    a.textAlign = 'center';
+    a.fillStyle = cream;
+    a.font = '25px Avenir, sans-serif';
+    a.fillText('S T A R   T I D E   Ⅱ', 450, 126);
+    a.font = '62px "Songti SC",serif';
+    a.fillText(reply.length ? '两个人的星海' : '一封星海来信', 450, 222);
+    bell(a, reply.length ? 310 : 450, 465, 128, teal);
+    if (reply.length) bell(a, 592, 490, 122, rose);
+    for (let [i, k, v] of [...layer, ...reply]) {
+      let x = 95 + 47 * i,
+        y = 900 - 40 * k;
+      blob(a, x, y, 27, dyes[v], 0.99);
+      glyph(a, x, y, 11, cream);
+    }
+    a.fillStyle = 'white';
+    a.font = '32px "Songti SC",serif';
+    let letters = Array.from(word);
+    for (let i = 0; i < letters.length; i += 18)
+      a.fillText(letters.slice(i, i + 18).join(''), 450, 975 + (45 * i) / 18, 755);
+    let aTag = document.createElement('a');
+    aTag.href = c.toDataURL('image/png');
+    aTag.download = '星海来信.png';
+    aTag.click();
+    $('#copyResult').innerHTML = '<small class="note">图片只展示纪念卡，想让好友听歌请另发链接。</small>';
+    return;
+  }
+  try {
+    if (action === 'share') await navigator.share({ title: '晚安星海 · 听听这封音乐信', url: link });
+    else {
+      await navigator.clipboard.writeText(link);
+      if ($('#copyResult')) $('#copyResult').textContent = '已复制，粘贴到微信即可。';
+    }
+  } catch (e) {
+    if (e.name === 'AbortError' || !$('#copyResult')) return;
+    $('#copyResult').innerHTML =
+      '<small class="note">长按网址即可复制</small><input readonly aria-label="音乐信链接">';
+    let box = $('#copyResult input');
+    box.value = link;
+    box.select();
+  }
+}
+
+function back() {
+  if (wonPending()) {
+    home();
+    return;
+  }
+  if (mode === 'home') {
+    if (online) location.href = '../index.html';
+    else about();
+  } else home();
+}
+const wonPending = () => mode === 'play' && g.won;
+function close() {
+  closeBox();
+  if (wonPending()) home();
+}
+function act(key) {
+  audio();
+  if (/^level\d+$/.test(key)) return start(+key.slice(5));
+  if (/^tab\d+$/.test(key)) return atlas(+key.slice(3));
+  for (let name of ['wear', 'dye', 'buddy'])
+    if (key.startsWith(name)) return change(name, +key.slice(name.length));
+  switch (key) {
+    case 'close':
+      close();
+      break;
+    case 'about':
+      about();
+      break;
+    case 'guide':
+      guide();
+      break;
+    case 'start':
+      start(nextLevel());
+      break;
+    case 'daily':
+      start(0, true);
+      break;
+    case 'atlas':
+      atlas(mode === 'play' ? st.world : floor(nextLevel() / 6));
+      break;
+    case 'next':
+      start((index + 1) % 30);
+      break;
+    case 'complete':
+      openBox(
+        'STARDUST',
+        '星海的尽头',
+        '<p>你点亮了 ' +
+          amount() +
+          ' / 30 片星海，带回 ' +
+          earned() +
+          ' 枚扇贝。<br>无论走了多远，都有一盏灯等你回来。</p>' +
+          btn('atlas', '查看旅程') +
+          btn('ocean', '去自由海', '', 'primary'),
+      );
+      break;
+    case 'undo':
+      if (undo(g)) {
+        cancelStroke();
+        tailTime = -1;
+        until = 0;
+        syncHud();
+        note(3, 3);
+      }
+      break;
+    case 'retry':
+      start(index, dayMode);
+      break;
+    case 'hint':
+      help = !help;
+      until = 0;
+      syncHud();
+      break;
+    case 'ocean':
+      openOcean();
+      break;
+    case 'scene':
+      scenery((scene + 1) % 5);
+      openOcean();
+      break;
+    case 'house':
+      house();
+      break;
+    case 'rename':
+      openBox(
+        'NAME',
+        '给水母起名',
+        '<input id="newname" aria-label="名字" maxlength="10"><p>名字只保存在当前浏览器。</p>' +
+          btn('okname', '保存名字', '', 'primary'),
+      );
+      $('#newname').value = saved.name;
+      break;
+    case 'okname':
+      saved.name = $('#newname').value.trim() || '小澜';
+      save();
+      if (mode === 'home') home();
+      house();
+      break;
+    case 'music':
+      music();
+      break;
+    case 'letters':
+      letters();
+      break;
+    case 'listen':
+      music('in');
+      break;
+    case 'song':
+      music('stage');
+      break;
+    case 'voice':
+      instrument = (instrument + 1) % 5;
+      note(instrument, 4);
+      refreshMusic();
+      break;
+    case 'speed':
+      tempo = tempo === 120 ? 72 : tempo + 24;
+      refreshMusic();
+      break;
+    case 'example': {
+      let row = locked ? reply : layer;
+      if (row.length > 39) {
+        notify('先留出 8 个音符的位置');
+        break;
+      }
+      let p = Math.floor(Math.random() * 4);
+      for (let j = 0; j < 8; j++) row.push([j * 2, (p + [0, 3, 5, 4, 2, 4, 1, 0][j]) % 9, instrument]);
+      musicOn = true;
+      beat = -1;
+      stepAt = tide;
+      refreshMusic();
+      break;
+    }
+    case 'clear':
+      (locked ? reply : layer).length = 0;
+      refreshMusic();
+      break;
+    case 'del':
+      (locked ? reply : layer).pop();
+      refreshMusic();
+      break;
+    case 'toggle':
+      musicOn = !musicOn;
+      stepAt = tide;
+      refreshMusic();
+      break;
+    case 'send':
+      sendPanel();
+      break;
+    case 'copy':
+    case 'share':
+    case 'card':
+      ship(key);
+      break;
+  }
+}
+document.addEventListener('click', (e) => {
+  let b = e.target.closest('[data-act]');
+  if (b) act(b.dataset.act);
+});
+$('#back').onclick = back;
+$('#audio').onclick = () => {
+  saved.mute = !saved.mute;
+  if (!saved.mute) {
+    audio();
+    note(0, 5);
+  }
+  if (bus) bus.gain.value = saved.mute ? 0 : 0.55;
+  soundLabel();
+  save();
+};
+$('#close').onclick = close;
+shade.onclick = (e) => {
+  if (e.target === shade) close();
+};
+addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') {
+    if (!shade.hidden) close();
+    else if (mode !== 'home') home();
+    return;
+  }
+  if (e.target.closest('input,textarea,button') || !shade.hidden) return;
+  if (mode === 'play' && (e.code === 'KeyZ' || e.code === 'Backspace')) act('undo');
+  if (mode === 'play' && e.code === 'KeyR') act('retry');
+  if (mode === 'music' && e.code === 'Space') act('toggle');
+  if (mode === 'home' && e.key === 'Enter') act('start');
+});
+function cancelStroke() {
+  trackLine = null;
+  strokes = null;
+  held = null;
+}
+function trace(x, y) {
+  let p = local(x, y),
+    prev = trackLine[trackLine.length - 1];
+  let d = dist(prev, p);
+  if (d < 2.2) return;
+  let left = st.quota[g.i] - g.cost[g.i] - lengthOf(trackLine);
+  if (left <= 0.01) return;
+  if (left < d) p = [lerp(prev[0], p[0], left / d), lerp(prev[1], p[1], left / d)];
+  trackLine.push(p);
+  syncHud();
+}
+cv.onpointerdown = (e) => {
+  if (!shade.hidden) return;
+  audio();
+  if (cv.setPointerCapture) cv.setPointerCapture(e.pointerId);
+  let x = e.clientX,
+    y = e.clientY;
+  touches.set(e.pointerId, { x, y });
+  if (mode === 'ocean' && touches.size === 2) {
+    let [a, b] = [...touches.values()];
+    held = { two: true, span: Math.hypot(a.x - b.x, a.y - b.y) };
+    return;
+  }
+  if (touches.size > 1) return;
+  held = { id: e.pointerId, x, y, start: tide, last: tide, points: [[x, y]], distance: 0 };
+  if (mode === 'play') {
+    if (g.motion || g.won || g.met) return;
+    let p = local(x, y);
+    if (dist(p, g.p) > max(42, 23 / bounds.z)) {
+      held = null;
+      ripple(...worldPoint(g.p));
+      message('要从水母身边开始画线哦');
+      return;
+    }
+    if (st.quota[g.i] - g.cost[g.i] < 5) {
+      held = null;
+      message('潮力用尽，试试撤销或重来');
+      return;
+    }
+    trackLine = [g.p];
+    help = false;
+    until = 0;
+    syncHud();
+    return;
+  }
+  if (mode === 'music') {
+    strokes = new Set();
+    addTone(x, y);
+    return;
+  }
+  ripple(x, y);
+  note(0, limit(floor((1 - y / H) * 9), 0, 8), 0.57, x / W);
+  if (petPos && Math.hypot(x - petPos.x, y - petPos.y) < petPos.r * 1.6) {
+    happy = 1.4;
+    scatter(x, y, rose, 13);
+    note(3, 7);
+    if (mode === 'home') notify(saved.name + ' 喜欢你的轻抚', 1100);
+  }
+};
+cv.onpointermove = (e) => {
+  if (!touches.has(e.pointerId) || !held) return;
+  let x = e.clientX,
+    y = e.clientY,
+    old = touches.get(e.pointerId);
+  touches.set(e.pointerId, { x, y });
+  if (held.two) {
+    if (touches.size !== 2) return;
+    let [a, b] = [...touches.values()];
+    if (!held.trigger && held.span - Math.hypot(a.x - b.x, a.y - b.y) > 32) {
+      let u = (a.x + b.x) / 2,
+        v = (a.y + b.y) / 2;
+      held.trigger = true;
+      vortex = { x: u, y: v, spin: 0, life: 3.2 };
+      secret(2, u, v);
+    }
+    return;
+  }
+  if (e.pointerId !== held.id) return;
+  if (mode === 'play') {
+    if (trackLine) trace(x, y);
+    return;
+  }
+  if (mode === 'music') {
+    if (strokes) addTone(x, y);
+    return;
+  }
+  held.distance += Math.hypot(x - old.x, y - old.y);
+  if (tide - held.last > 0.045) {
+    held.last = tide;
+    ripple(x, y, teal, 0.47);
+    scatter(x, y, teal, 2, 0.31);
+    for (let f of fish)
+      if (Math.hypot(x - f.x, y - f.y) < 100) {
+        f.u += limit((x - old.x) * 3, -65, 65);
+        f.v += limit((y - old.y) * 3, -65, 65);
+      }
+  }
+  if (mode === 'ocean' && !held.trigger) {
+    let a = held.points,
+      last = a[a.length - 1];
+    if (dist(last, [x, y]) < 6) return;
+    a.push([x, y]);
+    if (a.length > 75) a.shift();
+    // 累积绕中心的有向角，来回涂抹不会被误识别成画圈。
+    if (a.length > 10 && held.distance > 145) {
+      let u = a.reduce((s, p) => s + p[0], 0) / a.length,
+        v = a.reduce((s, p) => s + p[1], 0) / a.length,
+        sum = 0;
+      for (let i = 1; i < a.length; i++) {
+        let b = a[i - 1][0] - u,
+          d = a[i - 1][1] - v,
+          c = a[i][0] - u,
+          f = a[i][1] - v;
+        sum += atan2(b * f - d * c, b * c + d * f);
+      }
+      if (abs(sum) > 5.15 && dist([x, y], a[0]) < 95) {
+        vortex = { x: u, y: v, spin: Math.sign(sum) * 3.2, life: 4 };
+        held.trigger = true;
+        secret(1, u, v);
+      }
+    }
+  }
+};
+function up(e) {
+  touches.delete(e.pointerId);
+  if (!held) return;
+  if (held.two) {
+    held = null;
+    return;
+  }
+  if (e.pointerId !== held.id) return;
+  if (mode === 'play' && trackLine) {
+    if (e.type === 'pointerup') {
+      trace(e.clientX, e.clientY);
+      if (!launch(st, g, trackLine)) message('按住水母，向星光画出一条线');
+    }
+    cancelStroke();
+    syncHud();
+  } else cancelStroke();
+}
+cv.onpointerup = cv.onpointercancel = cv.onlostpointercapture = up;
+cv.oncontextmenu = (e) => e.preventDefault();
+let last = 0,
+  measure = 0,
+  slow = 0,
+  resizeId;
+addEventListener('resize', () => {
+  cancelAnimationFrame(resizeId);
+  resizeId = requestAnimationFrame(fit);
+});
+document.addEventListener('visibilitychange', () => {
+  last = 0;
+  touches.clear();
+  cancelStroke();
+  if (document.hidden && ac) ac.suspend().catch(() => {});
+  else if (!document.hidden && ac && !saved.mute) ac.resume().catch(() => {});
+});
+function frame(ms) {
+  let dt = last ? limit((ms - last) / 1000, 0, 0.05) : 0;
+  last = ms;
+  if (!low && dt > 0) {
+    if (dt > 0.037) slow++;
+    if (++measure === 100) {
+      if (slow > 45) {
+        low = true;
+        fit();
+      }
+      slow = measure = 0;
+    }
+  }
+  let paused = !shade.hidden;
+  if (!paused) {
+    tide += dt;
+    happy = max(0, happy - dt);
+    if (mode === 'play') {
+      latency += dt * 131;
+      while (latency >= 1) {
+        advance(st, g, playEvent);
+        latency--;
+      }
+      if (until && tide >= until) {
+        until = 0;
+        syncHud();
+      }
+      if (winAt && tide - winAt > 2.35) finish();
+    }
+    if (
+      mode === 'ocean' &&
+      held &&
+      !held.two &&
+      !held.trigger &&
+      held.distance < 15 &&
+      tide - held.start > 0.65
+    ) {
+      held.trigger = true;
+      ripple(held.x, held.y, gold, 2.2);
+      secret(0, held.x, held.y);
+    }
+    songTick();
+  }
+  if (!paused || ms % 240 < 28) paint(paused ? 0 : dt);
+  requestAnimationFrame(frame);
+}
+function paint(dt) {
+  let t = tide,
+    c = ctx,
+    narrow = isWide(),
+    px = narrow ? 0.277 * W : 0.5 * W,
+    py = narrow ? 0.43 * H : 0.445 * H;
+  petPos = null;
+  if (mode === 'home' || mode === 'ocean') {
+    let r = min(W * 0.165, H * 0.091, 114);
+    let x = px + sin(t * 0.83) * r * 0.22,
+      y = py + r * 0.119 * cos(t * 1.6);
+    if (mode === 'ocean' && touches.size) {
+      let q = [...touches.values()][0];
+      x = lerp(x, q.x, 0.33);
+      y = lerp(y, q.y, 0.37);
+    }
+    petPos = { x, y, r };
+  }
+  ocean(c, dt, petPos);
+  if (mode === 'play') paintBoard(c);
+  if (mode === 'music') boardMusic(c);
+  if (petPos) {
+    let { x, y, r } = petPos;
+    for (let i = 0; i < 5; i++) {
+      let p = i * 1.46 + 0.42 * t;
+      bell(
+        c,
+        x + cos(p) * r * 2.22,
+        y + r * (0.26 + sin(p) * 1.45),
+        r * (0.16 + 0.068 * sin(p)),
+        dyes[i + 1],
+      );
+    }
+    if (saved.buddy) visitor(c, x - r * 1.48, y + r * 0.92, r * 0.92, saved.buddy);
+    bell(c, x, y, r, homeColor(), saved.wear, true);
+  }
+  let f = (t - visitAt) / (mode === 'play' ? 3.3 : 8);
+  if (visit > 0 && f >= 0 && f < 1) {
+    let r = min(W * 0.36, H * 0.33) * (visit === 3 ? 1 : 0.65);
+    visitor(c, lerp(W + 1.6 * r, -1.54 * r, f), H * (0.58 - 0.14 * sin(f * PI)), r, visit);
+  }
+  after(c, dt);
+}
+function init() {
+  if (online && location.hash.startsWith('#sea=')) {
+    location.replace('./classic/' + location.hash);
+    return;
+  }
+  fit();
+  home();
+  paint(0);
+  if (location.hash.startsWith('#duo=')) {
+    receive = checkGift(location.hash.slice(5));
+    if (receive) letters();
+    else notify('音乐信不完整，可以重新创作一首');
+  }
+  requestAnimationFrame(frame);
+}
+init();
+</script>
+</body></html>
