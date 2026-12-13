@@ -120,10 +120,8 @@ function onlineShare(withTime) {
   if (withTime) link.search = new URLSearchParams(challengeInfo()).toString();
   const overlay = document.createElement('div');
   overlay.id = 'sendRace';
-  overlay.style.cssText =
-    'position:fixed;inset:0;background:#030519bb;display:grid;place-items:center;color:#fff;font:16px system-ui;z-index:9;padding:18px;touch-action:pan-y';
   overlay.innerHTML =
-    '<section style="padding:22px;background:#101833;border:1px solid #4e648c;border-radius:20px;max-width:390px;width:100%;max-height:85vh;box-sizing:border-box;overflow:auto;touch-action:pan-y"><strong style="display:block;color:#53ffe9;font-size:20px"></strong><p style="line-height:1.6;margin:12px 0"></p><input readonly aria-label="分享链接" style="width:100%;box-sizing:border-box;border-radius:7px;font-size:16px;user-select:text;-webkit-user-select:text;background:#020b20;border:1px solid #44557e;color:#fff;padding:12px"><div style="display:flex;gap:9px;flex-wrap:wrap;margin-top:15px"></div></section>';
+    '<section><strong style="display:block;color:#53ffe9;font-size:20px"></strong><p></p><input readonly aria-label="分享链接" style="width:100%;box-sizing:border-box;border-radius:7px;font-size:16px;user-select:text;-webkit-user-select:text;background:#020b20;border:1px solid #44557e;color:#fff;padding:12px"><div style="display:flex;gap:9px;flex-wrap:wrap;margin-top:12px"></div></section>';
   let panel = overlay.querySelector('section'),
     msg = panel.querySelector('p'),
     field = panel.querySelector('input');
@@ -180,8 +178,21 @@ function onlineShare(withTime) {
     });
   add('保存离线版', () => exportRace(withTime));
   add('返回游戏', close);
-  document.body.append(overlay);
+  canvas.parentElement.append(overlay);
+  // 触屏会把打开面板那一指的合成 click 发给下方的新按钮。只接受在面板内起手的点击或键盘激活。
+  let engaged = false;
+  overlay.addEventListener(
+    'click',
+    (e) => {
+      if (!engaged && e.detail) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+    },
+    true,
+  );
   overlay.onpointerdown = (e) => {
+    engaged = true;
     if (e.target === overlay) close();
   };
   document.addEventListener('keydown', dismiss);
@@ -208,8 +219,7 @@ function pause() {
   if (screen !== 'count' && screen !== 'race') return;
   pausedFrom = screen;
   screen = 'pause';
-  keys = {};
-  fingers = {};
+  releaseControls();
   motor();
   draw();
 }
@@ -222,8 +232,7 @@ function act(id) {
   if (id === 'resume') screen = pausedFrom;
   if (id === 'garage') {
     screen = 'garage';
-    keys = {};
-    fingers = {};
+    releaseControls();
     toastEnd = 0;
   }
   if (id === 'help') screen = 'help';
@@ -307,9 +316,10 @@ function pointer(id, x, y, phase) {
     delete fingers[id];
     return;
   }
-  let X = (x - insetX) / U,
-    Y = (y - insetY) / U;
-  let b = buttons.find((q) => X >= q.x && X <= q.x + q.a && Y >= q.y && Y <= q.y + q.b);
+  // 与画布绕左上角顺时针旋转的矩阵互逆，按手指编号独立处理，转向不打断漂移。
+  const X = (sideways ? y - insetY : x - insetX) / U,
+    Y = (sideways ? h - (x - insetX) : y - insetY) / U;
+  const b = buttons.find((q) => X >= q.x && X <= q.x + q.a && Y >= q.y && Y <= q.y + q.b);
   if (screen === 'garage') {
     if (phase === 'down' && !b && (portrait ? Y < H - 740 : X < W * 0.61))
       turning = { id, x: X, angle: garageAngle };
@@ -320,6 +330,7 @@ function pointer(id, x, y, phase) {
   }
   if (phase === 'move' && !fingers[id]) return;
   if (b && driveKeys.includes(b.id)) {
+    if (b.id !== fingers[id] && (b.id === 'nitro' || b.id === 'gas')) taps.add(b.id);
     fingers[id] = b.id;
     return;
   }
@@ -355,7 +366,11 @@ if (WX) {
   canvas.addEventListener('pointerdown', (e) => {
     e.preventDefault();
     unlock();
-    if (e.pointerType !== 'mouse') everTouch = true;
+    if (e.pointerType !== 'mouse' && !everTouch) {
+      everTouch = true;
+      resize();
+      draw();
+    }
     canvas.setPointerCapture(e.pointerId);
     pointer(e.pointerId, e.clientX, e.clientY, 'down');
   });

@@ -1,7 +1,7 @@
 {
   "name": "ai-playground",
   "private": true,
-  "version": "2.1.0",
+  "version": "2.2.0",
   "description": "五款原创游戏，手机与电脑浏览器均可打开",
   "scripts": {
     "build": "node scripts/build.cjs",

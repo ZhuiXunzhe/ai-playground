@@ -48,7 +48,7 @@ const library = [
     title: '夜弧疾驰 2',
     en: 'NEON APEX II',
     kind: '街机竞速',
-    short: '选台跑车，漂移冲线',
+    short: '横屏双手漂移，出弯双喷',
     goal: '完成任意一场比赛',
     color: '#b4d9ff',
     ink: '#3d7ac4',
@@ -61,14 +61,14 @@ const library = [
     id: 'sea',
     title: '晚安星海 2',
     en: 'STAR TIDE II',
-    kind: '音乐探索',
-    short: '跟着光弹琴，画洋流闯关',
-    goal: '弹完一曲或完成一次航行',
+    kind: '钢琴跟弹',
+    short: '16 首熟悉旋律，跟着琴键弹',
+    goal: '跟着琴键弹完任意一首曲子',
     color: '#ccc2ff',
     ink: '#8562cc',
-    cover: '发光水母在珊瑚间彼此相遇',
+    cover: '发光水母在珊瑚间弹奏钢琴',
     storage: 'starTide2.1',
-    field: 'scores',
+    field: 'performances',
     badge:
       'M3 13Q3 3 12 3T21 13Q18 17 15 13Q12 17 9 13Q6 17 3 13ZM7 17Q4 19 7 21M12 17V22M17 17Q14 19 17 21M9 10V11M15 10V11',
   },
@@ -130,7 +130,7 @@ function statusFor(game) {
     if (game.id === 'feast') return Number(data.visits) > 0 && Number(field) > 0;
     return (
       Object.values(field || {}).some((n) => n > 0) ||
-      (game.id === 'sea' && (data.daily > 0 || Object.values(data.performances || {}).some((n) => n > 0)))
+      (game.id === 'sea' && (data.daily > 0 || Object.values(data.scores || {}).some((n) => n > 0)))
     );
   } catch {
     return false;

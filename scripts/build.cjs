@@ -58,11 +58,14 @@ async function assemble(id) {
       117,
     );
   if (id === 'sea') {
-    let css = await prettier.format(load('style.css') + '\n' + load('piano.css'), {
-        parser: 'css',
-        printWidth: 100,
-      }),
-      js = await pretty(parts('engine levels art creatures ui play music piano-audio piano main'));
+    let css = await prettier.format(
+        load('style.css') + '\n' + load('library.css') + '\n' + load('piano.css'),
+        {
+          parser: 'css',
+          printWidth: 100,
+        },
+      ),
+      js = await pretty(parts('art creatures ui music piano-audio piano library main'));
     return html
       .replace('<html lang', '<html data-arcade lang')
       .replace('/*STYLE*/', () => css)

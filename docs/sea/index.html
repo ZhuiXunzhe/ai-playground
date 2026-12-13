@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>晚安星海 2 · 星海奇旅</title>
-<meta name="description" content="跟着琴键弹奏熟悉的旋律，或画一道洋流游过 5 片星海。送一段旋律给想念的人，等一首回信。">
+<title>晚安星海 · 钢琴曲库</title>
+<meta name="description" content="挑一首喜欢的旋律，跟着发光的琴键弹奏，听一场有伴奏的海底音乐会。">
 <style>* {
   box-sizing: border-box;
   -webkit-tap-highlight-color: transparent;
@@ -147,26 +147,15 @@ p {
   z-index: -1;
   background: linear-gradient(180deg, #06163555, transparent 37%, transparent 60%, #06132de3);
 }
-.hero,
-.dock,
-.hud,
 .foot,
 .subhead,
 .artboard,
 #toast,
-.musictools,
-.welcome,
-.word {
+.musictools {
   position: absolute;
   left: 50%;
   transform: translateX(-50%);
   width: 100%;
-}
-.hero {
-  top: 14%;
-  text-shadow:
-    0 0 38px #85efff96,
-    0 3px 20px #04235387;
 }
 .tag {
   font:
@@ -175,24 +164,6 @@ p {
     sans-serif;
   letter-spacing: 0.34em;
   color: #c1fffa;
-}
-.hero .tag {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  color: #fff2cc;
-  letter-spacing: 0.38em;
-}
-.hero .tag:after,
-.hero .tag:before {
-  content: "";
-  height: 1px;
-  width: 40px;
-  background: linear-gradient(90deg, #ffecc000, #ffefc3);
-}
-.hero .tag:after {
-  transform: scaleX(-1);
 }
 h1,
 h2,
@@ -203,22 +174,6 @@ h3 {
   letter-spacing: 0.09em;
   font-weight: 500;
 }
-h1 {
-  font-size: clamp(38px, min(13.5vw, 7.8vh), 88px);
-  line-height: 1.45;
-  letter-spacing: 0.16em;
-  padding-left: 0.16em;
-}
-.hero p {
-  font-weight: 400;
-  letter-spacing: 0.46em;
-  font-size: clamp(13px, 1.9vh, 20px);
-  padding-left: 0.46em;
-}
-.dock {
-  bottom: clamp(13px, 3.8%, 40px);
-  max-width: 480px;
-}
 .primary {
   background: linear-gradient(128deg, #ecfff3, #acf6ed 55%, #85e6f2);
   color: #123854;
@@ -227,53 +182,6 @@ h1 {
   box-shadow:
     0 6px 38px #61ffe241,
     inset 0 2px 3px #fffb;
-}
-.start {
-  font-size: 18px;
-  min-height: 56px;
-  padding: 13px 30px;
-  min-width: min(67vw, 275px);
-  letter-spacing: 1.5px;
-  gap: 14px;
-}
-.start small {
-  font-size: 13px;
-  color: #24606e;
-  font-weight: 550;
-  letter-spacing: 1px;
-  border-left: 1px solid #20718355;
-  padding-left: 13px;
-}
-.shortcuts {
-  margin: clamp(13px, 3vh, 27px) auto 0;
-  display: flex;
-  justify-content: space-around;
-  width: 95%;
-}
-.shortcuts button {
-  flex-direction: column;
-  gap: 5px;
-  font-size: 13px;
-  letter-spacing: 1.6px;
-  border: 0;
-  background: none;
-  box-shadow: none;
-  padding: 4px 7px;
-  min-width: 62px;
-  text-shadow: 0 1px 5px #0005;
-}
-.shortcuts svg {
-  width: 26px;
-  height: 26px;
-  color: #ccfff5;
-  filter: drop-shadow(0 0 6px #5af6da64);
-}
-.welcome {
-  bottom: calc(100% + 17px);
-  font-size: 13px;
-  letter-spacing: 1.7px;
-  color: #e4fffc;
-  text-shadow: 0 1px 4px #032144;
 }
 .foot {
   bottom: clamp(12px, 3.2vh, 30px);
@@ -288,68 +196,6 @@ h1 {
   min-height: 45px;
   padding: 9px 14px;
   gap: 6px;
-}
-.hud {
-  top: clamp(14px, 3vh, 37px);
-  max-width: 210px;
-  text-shadow: 0 2px 7px #001939;
-}
-.hud .tag {
-  color: #d5fffa;
-  letter-spacing: 2px;
-}
-.hud h2 {
-  font-size: 23px;
-  line-height: 1.6;
-}
-.meter {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 12px;
-  font-size: 13px;
-  white-space: nowrap;
-  margin: 4px 0;
-  color: #ddfffc;
-}
-.meter b {
-  color: #ffe4a6;
-  font-weight: 500;
-}
-.bar {
-  height: 4px;
-  width: 82%;
-  max-width: 170px;
-  border-radius: 12px;
-  background: #07112266;
-  margin: 6px auto;
-  overflow: hidden;
-}
-#fill {
-  height: 100%;
-  background: linear-gradient(90deg, #9ceae6, #ffecaf);
-  border-radius: 5px;
-}
-.artboard {
-  top: 119px;
-  bottom: 148px;
-  width: 97%;
-  max-width: 780px;
-}
-.word {
-  bottom: clamp(76px, 11.6%, 120px);
-  padding: 0 12px;
-  font-size: 16px;
-  letter-spacing: 0.04em;
-  text-shadow: 0 1px 6px #001c3d;
-}
-.word span {
-  display: block;
-  font-family: system-ui, sans-serif;
-  font-size: 12px;
-  letter-spacing: 0.05em;
-  color: #c2e7ff;
-  margin-top: 6px;
 }
 #toast {
   top: 32%;
@@ -466,62 +312,6 @@ small.note {
   display: block;
   margin: 10px 0;
 }
-.rewards {
-  font: 33px/1.6 serif;
-  color: #ffe4a5;
-  letter-spacing: 12px;
-  padding-left: 12px;
-  text-shadow: 0 0 19px #ffd36277;
-}
-.chapters {
-  display: flex;
-  justify-content: center;
-  gap: 4px;
-}
-.chapters button {
-  width: 18%;
-  padding: 9px 0;
-  font-size: 15px;
-  border-radius: 13px;
-}
-#levels {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 9px;
-  margin: 16px 0;
-}
-#levels button {
-  border-radius: 16px;
-  margin: 0;
-  flex-flow: column;
-  gap: 1px;
-  line-height: 1.8;
-  padding: 9px 2px;
-  font-size: 14px;
-}
-#levels b {
-  letter-spacing: 4px;
-  font-weight: 400;
-  font-size: 13px;
-  color: #ffda8c;
-}
-.chip {
-  width: 44px;
-  height: 44px;
-  margin: 3px;
-  padding: 6px;
-}
-.chip i {
-  display: block;
-  width: 26px;
-  height: 26px;
-  border-radius: 50%;
-  box-shadow: 0 0 15px var(--d);
-  background: var(--d);
-}
-.chip.locked {
-  opacity: 0.55;
-}
 .subhead {
   top: 12%;
   max-width: 90%;
@@ -579,46 +369,8 @@ article p {
   outline: none;
 }
 @media (max-height: 690px) and (orientation: portrait) {
-  .hero {
-    top: 12%;
-  }
-  .hero p {
-    font-size: 12px;
-  }
-  .welcome {
-    bottom: calc(100% + 6px);
-    font-size: 12px;
-  }
-  .start {
-    min-height: 48px;
-    font-size: 15px;
-  }
-  .shortcuts {
-    margin-top: 10px;
-  }
-  .shortcuts button {
-    font-size: 12px;
-  }
-  .artboard {
-    top: 96px;
-    bottom: 113px;
-  }
-  .hud {
-    top: 10px;
-  }
-  .hud h2 {
-    font-size: 20px;
-  }
   .foot {
     bottom: 10px;
-  }
-  .word {
-    bottom: 63px;
-    font-size: 14px;
-  }
-  .word span {
-    margin-top: 3px;
-    font-size: 11px;
   }
   .subhead h2 {
     font-size: 24px;
@@ -662,46 +414,6 @@ article p {
     padding: 7px 11px;
     min-height: 39px;
   }
-  .hero,
-  .dock {
-    width: 52%;
-    left: 72%;
-  }
-  .hero {
-    top: 15%;
-  }
-  h1 {
-    font-size: min(5.9vw, 11vh);
-  }
-  .hero p {
-    font-size: 13px;
-  }
-  .dock {
-    bottom: 5%;
-  }
-  .start {
-    min-height: 43px;
-    padding: 9px 23px;
-    font-size: 16px;
-  }
-  .shortcuts {
-    margin-top: 12px;
-  }
-  .shortcuts button {
-    font-size: 12px;
-    gap: 2px;
-  }
-  .welcome {
-    display: none;
-  }
-  .artboard {
-    left: 34%;
-    top: 3%;
-    bottom: 3%;
-    width: 58%;
-  }
-  .hud,
-  .word,
   .foot {
     width: 34%;
     left: 81%;
@@ -729,9 +441,6 @@ article p {
     font-size: 13px;
     min-height: 39px;
     padding: 7px 10px;
-  }
-  .play .foot button {
-    width: 42%;
   }
   .music .artboard {
     top: 9%;
@@ -772,39 +481,10 @@ article p {
   .music .foot {
     bottom: 6%;
   }
-  .ocean .word {
-    width: 85%;
-    left: 50%;
-    bottom: 24%;
-  }
-  .ocean .foot {
-    width: 94%;
-    left: 50%;
-  }
 }
 @media (max-height: 350px) and (orientation: landscape) {
-  .hero {
-    top: 12%;
-  }
-  .hero .tag,
   .music .subhead .tag {
     display: none;
-  }
-  .hud {
-    top: 13%;
-  }
-  .hud h2 {
-    line-height: 1.3;
-  }
-  .word {
-    bottom: 35%;
-  }
-  .shortcuts {
-    margin-top: 4px;
-  }
-  .shortcuts svg {
-    width: 22px;
-    height: 22px;
   }
   .musictools button {
     font-size: 11px;
@@ -830,12 +510,6 @@ section .flex button {
   margin: 2px;
 }
 @media (max-width: 425px) {
-  .chip {
-    width: 40px;
-    min-height: 42px;
-    height: 42px;
-    font-size: 12px;
-  }
   section {
     padding: 29px 13px 21px;
   }
@@ -843,122 +517,402 @@ section .flex button {
     font-size: 13px;
     padding: 8px 10px;
   }
-  #levels button {
+}
+
+#screen.home {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(390px, min(47%, 610px));
+  grid-template-rows: minmax(0, 1fr);
+  max-width: 1480px;
+  margin: auto;
+  padding: clamp(77px, 10vh, 100px) 5vw 5vh;
+  gap: 4vw;
+}
+#screen.home:before {
+  background: none;
+}
+.brand {
+  position: relative;
+  align-self: stretch;
+  min-width: 0;
+}
+.title {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  top: 5%;
+  text-shadow: 0 2px 16px #002553a6;
+}
+.title .tag {
+  letter-spacing: 0.46em;
+  font-size: clamp(11px, 1.1vw, 17px);
+  color: #fff3cd;
+}
+h1 {
+  font-size: clamp(40px, min(5.6vw, 9.4vh), 83px);
+  letter-spacing: 0.12em;
+  padding-left: 0.12em;
+  line-height: 1.5;
+}
+.title p {
+  font-size: clamp(13px, 1.15vw, 17px);
+  letter-spacing: 0.09em;
+  color: #e0f9ff;
+}
+.collection {
+  pointer-events: auto;
+  background: linear-gradient(148deg, #123661ea, #0a2044ee 65%, #081834ee);
+  border: 1px solid #caf7ff50;
+  border-radius: 28px;
+  box-shadow:
+    inset 0 1px 0 #bbffff2b,
+    0 18px 70px #01113050;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+  backdrop-filter: blur(16px);
+  --gap: clamp(16px, 2.2vw, 36px);
+}
+.listHead,
+.filters,
+.track {
+  display: flex;
+  align-items: center;
+}
+.listHead {
+  padding: clamp(18px, 3.1vh, 32px) var(--gap) 6px;
+  justify-content: space-between;
+}
+.listHead h2 {
+  font-size: clamp(21px, 1.9vw, 31px);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  line-height: 1.4;
+}
+.listHead h2 svg {
+  width: 1.1em;
+  height: 1.1em;
+  color: #a7fff6;
+}
+.progress {
+  color: #ffe6a1;
+  font-size: 14px;
+  white-space: nowrap;
+}
+.filters {
+  gap: clamp(12px, 2vw, 34px);
+  padding: 0 var(--gap);
+  border-bottom: 1px solid #d2ecff25;
+}
+.filters button,
+.track button {
+  border: none;
+  background: none;
+  box-shadow: none;
+  padding: 0;
+  border-radius: 0;
+}
+.filters button {
+  position: relative;
+  color: #b4cbe6;
+  min-height: 46px;
+  font-size: 15px;
+  min-width: 2.8em;
+}
+.filters [aria-pressed="true"] {
+  color: #98ffeb;
+  font-weight: 650;
+}
+.filters [aria-pressed="true"]:after {
+  content: "";
+  position: absolute;
+  inset: auto 5px -1px;
+  height: 3px;
+  border-radius: 3px;
+  background: currentColor;
+  box-shadow: 0 0 14px #8cfff390;
+}
+.songList {
+  flex: 1;
+  overflow-y: auto;
+  touch-action: pan-y;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #a3f7ff55 transparent;
+  padding: 0 0 10px;
+}
+.track {
+  position: relative;
+  padding: 0 calc(var(--gap) - 7px) 0 var(--gap);
+  gap: 8px;
+}
+.track:after {
+  content: "";
+  height: 1px;
+  position: absolute;
+  bottom: 0;
+  right: var(--gap);
+  left: var(--gap);
+  background: #b9d6ed22;
+}
+.track.playing {
+  background: linear-gradient(90deg, #4eb7ba33, #558bb31f);
+}
+.track .choose {
+  flex: 1;
+  min-width: 0;
+  height: clamp(68px, 9.45vh, 89px);
+  gap: 14px;
+  text-align: left;
+}
+.album {
+  flex-shrink: 0;
+  width: 48px;
+  aspect-ratio: 1;
+  border-radius: 15px;
+  color: var(--tint);
+  background:
+    radial-gradient(circle at 38% 24%, #ffffff23, transparent 60%),
+    linear-gradient(145deg, #0e25489e, #141932dd), var(--tint);
+  box-shadow: inset 0 0 0 1px #fff3;
+  display: grid;
+  place-items: center;
+}
+.album svg {
+  width: 65%;
+  height: 65%;
+  fill: none;
+  stroke: currentColor;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  stroke-width: 1.5;
+  filter: drop-shadow(0 1px 5px currentColor);
+}
+.trackName {
+  flex: 1;
+  min-width: 0;
+}
+.trackName b,
+.trackName small {
+  display: block;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.trackName b {
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+}
+.trackName small {
+  font-size: 12px;
+  color: #b1cbe2;
+  line-height: 1.7;
+}
+.startTune {
+  display: flex;
+  align-items: center;
+  gap: 1px;
+  font-size: 14px;
+  color: #adedf0;
+}
+.startTune svg {
+  width: 16px;
+  height: 16px;
+}
+.startTune.marked {
+  color: #ffdc93;
+}
+.track .sample {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  position: relative;
+  color: #d6faff;
+}
+.sample:before {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  border: 1px solid #ceeaff59;
+  border-radius: 50%;
+}
+.sample svg {
+  width: 16px;
+  height: 16px;
+  fill: currentColor;
+}
+.sample[aria-pressed="true"] {
+  color: #ffdf90;
+}
+.sample[aria-pressed="true"] svg {
+  stroke-width: 3;
+}
+.sample[aria-pressed="true"]:before {
+  border-color: currentColor;
+}
+@media (hover: hover) {
+  .track:hover {
+    background-color: #abdfff0b;
+  }
+  .track button:not(:disabled):hover,
+  .filters button:not(:disabled):hover {
+    transform: none;
+  }
+  .sample:hover {
+    color: #ffe1a4;
+  }
+}
+@media (max-width: 970px), (max-height: 690px) {
+  .collection {
+    --gap: 18px;
+  }
+  .track .choose {
+    gap: 10px;
+    height: 67px;
+  }
+  .album {
+    width: 42px;
+    border-radius: 12px;
+  }
+  .trackName b {
+    font-size: 16px;
+  }
+  .trackName small {
+    font-size: 11px;
+  }
+  .track {
+    gap: 4px;
+  }
+  .progress,
+  .startTune {
+    font-size: 12px;
+  }
+  .filters button {
+    font-size: 14px;
+  }
+}
+@media (orientation: portrait), (max-width: 700px) and (min-height: 530px) {
+  #screen.home {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(142px, min(27vh, 50vw)) minmax(0, 1fr);
+    gap: 0;
+    padding: clamp(58px, 8.6vh, 84px) 3% 2%;
+  }
+  .title {
+    top: 9%;
+    width: 62%;
+    text-align: left;
+    left: 5%;
+  }
+  .title .tag {
+    font-size: clamp(10px, 2.9vw, 14px);
+  }
+  h1 {
+    font-size: min(10.5vw, 6.4vh);
+    padding: 0;
+    line-height: 1.48;
+  }
+  .title p {
+    font-size: clamp(10px, 2.95vw, 16px);
+    letter-spacing: 0.025em;
+  }
+  .collection {
+    border-radius: 23px;
+  }
+  .listHead {
+    padding: 15px var(--gap) 1px;
+  }
+  .filters {
+    justify-content: space-between;
+    gap: 0;
+  }
+}
+@media (max-width: 360px) {
+  .collection {
+    --gap: 13px;
+  }
+  .album {
+    width: 36px;
+  }
+  .track .choose {
+    gap: 8px;
+    height: 60px;
+  }
+  .trackName b {
+    font-size: 15px;
+  }
+  .trackName small {
+    font-size: 10px;
+  }
+  .track {
+    gap: 0;
+  }
+  .startTune {
+    font-size: 11px;
+  }
+  .listHead h2 {
+    font-size: 18px;
+  }
+}
+@media (orientation: landscape) and (max-height: 620px),
+  (orientation: landscape) and (max-width: 820px) {
+  #screen.home {
+    padding: 53px 2% 2vh;
+    grid-template-columns: minmax(0, 1fr) max(52%, 294px);
+    gap: 2vw;
+  }
+  .collection {
+    border-radius: 18px;
+    --gap: 14px;
+  }
+  .title {
+    top: 1%;
+  }
+  h1 {
+    font-size: min(5vw, 10vh);
+  }
+  .title p,
+  .title .tag {
+    font-size: 11px;
+  }
+  .listHead {
+    padding: 9px var(--gap) 0;
+  }
+  .listHead h2 {
+    font-size: 17px;
+  }
+  .filters {
+    justify-content: space-between;
+    gap: 3px;
+  }
+  .filters button {
+    min-height: 37px;
     font-size: 13px;
   }
-}
-@media (max-width: 365px) {
-  .chip {
-    width: 36px;
-    padding: 2px;
+  .track .choose {
+    height: 57px;
+    gap: 8px;
   }
-  .play .foot button {
-    padding: 8px;
+  .album {
+    width: 35px;
   }
-  .play .foot svg {
-    width: 15px;
+  .trackName b {
+    font-size: 15px;
   }
-}
-@media (max-width: 620px) and (orientation: landscape) {
-  .play .foot button {
-    padding: 6px;
+  .trackName small {
+    font-size: 10px;
   }
-  .play .foot svg {
-    width: 16px;
+  .track {
+    gap: 0;
+  }
+  .startTune {
+    font-size: 11px;
   }
 }
 
-.home .pianoEntry {
-  display: flex;
-  margin: 0 auto 10px;
-  min-width: min(76vw, 305px);
-  font-size: 18px;
-  min-height: 56px;
-  padding: 8px 20px;
-  gap: 11px;
-  background: linear-gradient(115deg, #fffae8, #ffedb4 56%, #ffd288);
-  color: #3f2b26;
-  box-shadow:
-    0 4px 34px #ffdb8e42,
-    inset 0 2px 0 #ffffffe3;
-}
-.pianoEntry small {
-  max-width: 8em;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  padding-left: 12px;
-  font-size: 13px;
-  font-weight: 600;
-  border-left: 1px solid #78623152;
-}
-.home .start {
-  min-height: 43px;
-  font-size: 15px;
-  padding: 9px 23px;
-  width: min(76vw, 305px);
-}
-.home .start small {
-  color: #c8f8ff;
-  border-color: #defefe4f;
-  font-size: 12px;
-}
-.home .shortcuts {
-  margin-top: clamp(10px, 2.3vh, 22px);
-}
-.home .welcome {
-  bottom: calc(100% + 12px);
-}
-@media (max-height: 720px) and (orientation: portrait) {
-  .home .welcome {
-    display: none;
-  }
-  .home .pianoEntry {
-    min-height: 46px;
-    margin-bottom: 7px;
-    font-size: 16px;
-  }
-  .home .start {
-    min-height: 40px;
-    padding: 7px 15px;
-  }
-  .home .shortcuts {
-    margin-top: 7px;
-  }
-}
-@media (orientation: landscape) and (max-height: 620px) {
-  .home .pianoEntry,
-  .home .start {
-    min-height: 40px;
-    min-width: 0;
-    width: min(93%, 300px);
-    font-size: 15px;
-    margin-bottom: 6px;
-    padding: 7px 10px;
-  }
-  .home .start small,
-  .home .pianoEntry small {
-    font-size: 11px;
-  }
-  .home .shortcuts {
-    margin-top: 2px;
-    width: 100%;
-  }
-  .home .shortcuts button {
-    min-width: 0;
-    padding: 3px 5px;
-  }
-  .home .hero {
-    top: 14%;
-  }
-  .home .dock {
-    bottom: 4%;
-  }
-}
-@media (max-height: 367px) and (orientation: landscape) {
-  .home .hero p {
-    display: none;
-  }
-}
 #screen.piano:before {
   background: linear-gradient(
     180deg,
@@ -1217,40 +1171,6 @@ section .flex button {
   width: 18px;
   height: 18px;
 }
-.songList {
-  display: grid;
-  gap: 7px;
-}
-.songList button {
-  display: flex;
-  gap: 10px;
-  margin: 0;
-  text-align: left;
-  white-space: normal;
-  justify-content: flex-start;
-  padding: 8px 12px;
-  border-radius: 15px;
-}
-.songList b,
-.songList small {
-  display: block;
-}
-.songList small {
-  font-size: 11px;
-  color: #cce5ef;
-}
-.songList .disc {
-  font:
-    600 15px Georgia,
-    serif;
-  color: #ffe298;
-}
-.songList em {
-  margin-left: auto;
-  font-style: normal;
-  font-size: 11px;
-  white-space: nowrap;
-}
 @media (max-height: 670px) {
   .recital {
     top: 63px;
@@ -1360,7 +1280,7 @@ section .flex button {
 </style>
 </head>
 <body>
-<canvas id="water" aria-label="触摸海洋，画出水流"></canvas>
+<canvas id="water" aria-label="星海钢琴与水母乐队"></canvas>
 <div id="safe">
 <header><button id="back"></button><button id="audio"></button></header>
 <main id="screen"></main><div id="toast" role="status"></div>
@@ -1368,528 +1288,15 @@ section .flex button {
 <div id="shade" hidden><section role="dialog" aria-modal="true" aria-labelledby="panelTitle" tabindex="-1"><button id="close" aria-label="关闭">×</button><div id="panel"></div></section></div>
 <script>const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]),
   lerp = (a, b, t) => a + (b - a) * t,
-  limit = (x, a = 0, b = 1) => Math.max(a, Math.min(x, b)),
-  opposite = (p) => [360 - p[0], p[1]];
-function lengthOf(q) {
-  let s = 0;
-  for (let i = 1; i < q.length; i++) s += dist(q[i - 1], q[i]);
-  return s;
-}
-function gap(p, seg) {
-  const [x, y, u, v] = seg,
-    dx = u - x,
-    dy = v - y;
-  const f = limit(((p[0] - x) * dx + (p[1] - y) * dy) / (dx * dx + dy * dy || 1));
-  return Math.hypot(p[0] - x - f * dx, p[1] - y - f * dy);
-}
-function ready(stage) {
-  return {
-    i: 0,
-    p: stage.way[0].slice(),
-    lit: [],
-    bonus: false,
-    cost: [0, 0],
-    history: [],
-    trails: [],
-    won: false,
-    song: [],
-    echoPath: [],
-    echoPos: 0,
-    met: false,
-  };
-}
-// 固定空间步长重采样，快划和低帧率都不能直接穿过暗礁。速度向量受到局部流向牵引和水阻。
-function current(line) {
-  let [x, y] = line[0],
-    vx = 0,
-    vy = 0,
-    pts = [[x, y]],
-    j = 1;
-  const n = lengthOf(line);
-  if (n < 5) return [];
-  let marched = 0;
-  for (let step = 0; step < Math.ceil(n / 1.65) + 24; step++) {
-    marched = Math.min(marched + 1.65, n);
-    while (j < line.length - 1 && dist(line[j - 1], line[j]) < marched) {
-      marched -= dist(line[j - 1], line[j]);
-      j++;
-    }
-    const a = line[j - 1],
-      b = line[j],
-      l = dist(a, b),
-      u = limit(marched / (l || 1));
-    vx = 0.54 * vx + 0.28 * (lerp(a[0], b[0], u) - x);
-    vy = 0.54 * vy + 0.28 * (lerp(a[1], b[1], u) - y);
-    x += vx;
-    y += vy;
-    pts.push([x, y]);
-    if (j === line.length - 1 && u === 1 && Math.hypot(vx, vy) < 0.13) break;
-  }
-  pts.push(line[line.length - 1]);
-  return pts;
-}
-function opened(s, g) {
-  return !s.gate || g.lit.length >= s.gate[4];
-}
-function blocked(s, g, p) {
-  if (s.rocks.some((a) => dist(a, p) < a[2] + 9)) return '碰到暗礁了，给水母留点空间';
-  if (!opened(s, g) && gap(p, s.gate) < 8)
-    return s.portal ? '水幕挡住了路，试试紫色星门' : '先让花朵绽放，光门就会打开';
-  return '';
-}
-function launch(s, g, route) {
-  if (g.won || g.motion || route.length < 2 || dist(route[0], g.p) > 0.01) return false;
-  let pts = current(route);
-  if (!pts.length) return false;
-  let budget = s.quota[g.i] - g.cost[g.i];
-  if (budget < 4) return false;
-  // 只在一次新的有效出发时保留快照，让撤销也能还原门、收藏和回声。
-  const { history, motion, ...state } = g;
-  g.history.push(JSON.stringify(state));
-  if (g.history.length > 24) g.history.shift();
-  g.trails.push([g.p]);
-  g.motion = { pts, index: 1, budget };
-  return true;
-}
-function undo(g) {
-  if (!g.history.length) return false;
-  Object.assign(g, JSON.parse(g.history.pop()), { motion: null });
-  return true;
-}
-function swim(s, g, emit) {
-  let m = g.motion;
-  if (!m) return;
-  let p = m.pts[m.index++],
-    d = dist(p, g.p),
-    tr = g.trails[g.trails.length - 1];
-  if (d > m.budget + 0.01) {
-    g.motion = null;
-    emit('blocked', '潮力用完了，撤销上一笔或重来');
-    return;
-  }
-  let why = blocked(s, g, p) || (s.mirror && blocked(s, g, opposite(p)));
-  if (why) {
-    g.motion = null;
-    emit('blocked', why);
-    return;
-  }
-  g.cost[g.i] += d;
-  m.budget -= d;
-  g.p = p;
-  tr.push(p);
-  if (s.echo) {
-    if (!g.i) g.echoPath.push(p);
-    else g.echoPos = Math.min(g.echoPath.length - 1, g.echoPos + 1);
-  }
-  if (!g.bonus && dist(p, s.bonus) < 19) {
-    g.bonus = true;
-    emit('pearl', p);
-  }
-  const left = s.targets.filter((a, i) => a.side === g.i && !g.lit.includes(i));
-  for (const t of left) {
-    const a = t.pink ? opposite(p) : p;
-    if (dist(t.p, a) < 20) {
-      let i = s.targets.indexOf(t);
-      g.lit.push(i);
-      g.song.push([Math.round(t.p[0]), Math.round(t.p[1])]);
-      emit('note', t);
-    }
-    if (s.ordered) break;
-  }
-  if (s.portal && !g.i && dist(s.portal[0], p) < 15) {
-    if (s.targets.some((t, i) => !t.side && !g.lit.includes(i))) {
-      g.motion = null;
-      emit('blocked', '先收齐这一侧的星光');
-      return;
-    }
-    g.i = 1;
-    g.p = s.portal[1].slice();
-    g.motion = null;
-    emit('portal', g.p);
-    return;
-  }
-  if (
-    s.echo &&
-    !g.i &&
-    dist(p, s.anchor) < 18 &&
-    g.lit.length === s.targets.filter((t) => !t.side).length
-  ) {
-    g.i = 1;
-    g.p = s.way[0].slice();
-    g.motion = null;
-    emit('echo', g.p);
-    return;
-  }
-  if (g.lit.length === s.targets.length && dist(g.p, s.goal) < 21 && (!s.echo || g.i)) {
-    g.motion = null;
-    g.met = true;
-    if (!s.echo || g.echoPos >= g.echoPath.length - 1) {
-      g.won = true;
-      emit('win', g.p);
-    }
-    return;
-  }
-  if (m.index >= m.pts.length) {
-    g.motion = null;
-    emit('rest', g.p);
-  }
-}
-function advance(s, g, emit) {
-  if (g.met && !g.won) {
-    if (++g.echoPos >= g.echoPath.length - 1) {
-      g.won = true;
-      emit('win', g.p);
-    }
-    return;
-  }
-  if (g.motion) swim(s, g, emit);
-}
-
-// 设计坐标独立于屏幕比例，旋转和改变分辨率不会改变碰撞或能量开销。
-// way 是关卡的引导线。路线只在提示时绘制，过关仍由实际的运动和碰撞决定。
-const areas = [
-  [
-    '月光浅湾',
-    '借一缕洋流，去捡月亮的碎片。',
-    '#74f9ef',
-    '#2175aa',
-    '#08306a',
-    '#070f30',
-    '#24cdbf',
-    '#9e82ff',
-  ],
-  [
-    '珊瑚花园',
-    '依次唤醒沉睡的花，打开珊瑚门。',
-    '#ffb6bf',
-    '#a25391',
-    '#542968',
-    '#170f38',
-    '#ff749a',
-    '#ffbc70',
-  ],
-  [
-    '镜像之海',
-    '两只水母共用一道洋流，倒影也会撞上暗礁。',
-    '#b3b6ff',
-    '#4855c3',
-    '#242581',
-    '#0b0e38',
-    '#8eabff',
-    '#f588ff',
-  ],
-  [
-    '失落回廊',
-    '穿过相连的星门，在彼岸重新起笔。',
-    '#ffdb91',
-    '#167f84',
-    '#075462',
-    '#061933',
-    '#61ebac',
-    '#ffbb58',
-  ],
-  [
-    '时间潮汐',
-    '留下自己的回声，再与它一起抵达。',
-    '#96ffe3',
-    '#165780',
-    '#142054',
-    '#0b0a35',
-    '#5bfde0',
-    '#bd90ff',
-  ],
+  limit = (x, a = 0, b = 1) => Math.max(a, Math.min(x, b));
+// 同一组琴键在不同曲目下有各自的海水与珊瑚配色。
+const palettes = [
+  ['#74f9ef', '#2175aa', '#08306a', '#070f30', '#24cdbf', '#9e82ff'],
+  ['#ffb6bf', '#a25391', '#542968', '#170f38', '#ff749a', '#ffbc70'],
+  ['#b3b6ff', '#4855c3', '#242581', '#0b0e38', '#8eabff', '#f588ff'],
+  ['#ffdb91', '#167f84', '#075462', '#061933', '#61ebac', '#ffbb58'],
+  ['#96ffe3', '#165780', '#142054', '#0b0a35', '#5bfde0', '#bd90ff'],
 ];
-const stages = [];
-function add(name, path, bonus, rocks = [], opts = {}) {
-  const way = path.match(/\d+/g).reduce((a, n, i) => {
-    if (i % 2) a[a.length - 1].push(+n);
-    else a.push([+n]);
-    return a;
-  }, []);
-  const world = Math.floor(stages.length / 6),
-    mirror = world === 2;
-  const { portal, part, flowers, helper = [], twins = [], gate, echo } = opts;
-  const targets = [];
-  for (let i = 1; i < way.length - 1; i++) {
-    if (i === part || i === part + 1 || helper.includes(i) || i === echo || i === echo + 1) continue;
-    const pink = twins.includes(i);
-    targets.push({
-      p: pink ? [360 - way[i][0], way[i][1]] : way[i],
-      pink,
-      side: (echo && i > echo) || (part && i > part) ? 1 : 0,
-    });
-  }
-  let paths = part
-    ? [way.slice(0, part + 1), way.slice(part + 1)]
-    : echo
-      ? [way.slice(0, echo + 1), way.slice(echo + 1)]
-      : [way];
-  const lengths = paths.map(lengthOf);
-  stages.push({
-    name,
-    world,
-    way,
-    paths,
-    mirror,
-    targets,
-    bonus,
-    rocks,
-    gate,
-    ordered: world === 1 || !!flowers,
-    portal: part ? [way[part], way[part + 1]] : portal,
-    echo,
-    goal: way[way.length - 1],
-    anchor: echo ? way[echo] : null,
-    par: lengths.reduce((s, n) => s + n, 0),
-    quota: lengths.map((v) => v * (world ? 1.21 : 1.37) + 40),
-  });
-}
-// 珍珠贝位于主航线一侧，兼顾它和短航程需要切弯。
-add('初遇', '78 320 129 242 224 172 273 78', [173, 192]);
-add('海风来信', '64 320 84 163 173 83 280 171 298 313', [171, 134], [[183, 225, 42]]);
-add(
-  '弯月礁',
-  '58 334 157 296 276 239 267 99 132 65',
-  [304, 157],
-  [
-    [153, 186, 49],
-    [62, 90, 20],
-  ],
-);
-add(
-  '绕过孤岛',
-  '176 336 70 266 68 106 193 85 294 167 255 316',
-  [45, 185],
-  [
-    [171, 202, 53],
-    [293, 60, 19],
-  ],
-);
-add(
-  '潮汐折线',
-  '68 312 115 193 246 290 306 152 179 75 55 91',
-  [173, 273],
-  [
-    [169, 170, 27],
-    [218, 349, 18],
-    [63, 240, 18],
-  ],
-);
-add(
-  '鲸的航迹',
-  '299 330 184 274 79 315 63 200 203 182 286 99 156 51',
-  [118, 153],
-  [
-    [131, 243, 26],
-    [268, 217, 35],
-    [104, 91, 23],
-  ],
-);
-add('第一朵花', '76 330 81 189 154 78 264 119 272 289', [272, 204], [[183, 257, 30]]);
-add(
-  '缠绕的枝',
-  '283 324 200 249 86 289 63 137 175 75 288 153',
-  [42, 210],
-  [
-    [165, 170, 35],
-    [304, 240, 16],
-  ],
-);
-add(
-  '沉睡的门',
-  '78 325 289 289 281 101 161 63 65 139',
-  [145, 332],
-  [
-    [175, 241, 22],
-    [208, 126, 20],
-  ],
-  { gate: [12, 200, 348, 200, 1] },
-);
-add(
-  '花间折返',
-  '48 326 183 313 307 328 264 195 107 207 65 75 245 60',
-  [178, 175],
-  [
-    [180, 260, 21],
-    [165, 122, 24],
-    [308, 109, 19],
-  ],
-  { gate: [16, 141, 112, 141, 4] },
-);
-add(
-  '暮色拱廊',
-  '56 85 82 271 139 338 253 272 274 81 207 137 210 206',
-  [125, 281],
-  [
-    [132, 180, 24],
-    [306, 205, 20],
-  ],
-  { gate: [176, 23, 176, 380, 2] },
-);
-add(
-  '群花盛放',
-  '184 334 65 279 54 131 140 67 278 105 290 269 183 199',
-  [245, 282],
-  [
-    [132, 241, 19],
-    [138, 151, 21],
-    [312, 54, 14],
-  ],
-  { gate: [181, 10, 181, 265, 3] },
-);
-add('另一个我', '82 323 95 237 64 140 144 71', [119, 181], [], { twins: [2] });
-add('隔海相望', '62 333 134 241 58 166 128 73 251 99', [90, 254], [[196, 167, 29]], { twins: [1, 3] });
-add(
-  '倒影的礁石',
-  '280 333 210 276 73 315 91 199 215 129 286 60',
-  [177, 188],
-  [
-    [202, 225, 18],
-    [63, 112, 26],
-  ],
-  { twins: [2, 4] },
-);
-add(
-  '交错光束',
-  '53 325 154 296 251 202 180 103 78 56',
-  [293, 250],
-  [
-    [62, 128, 24],
-    [186, 202, 23],
-  ],
-  { twins: [1, 2], flowers: 1 },
-);
-add(
-  '两座灯塔',
-  '288 321 238 274 104 279 63 191 154 104 276 74',
-  [124, 222],
-  [
-    [191, 194, 25],
-    [63, 65, 18],
-    [187, 335, 15],
-  ],
-  { twins: [1, 3, 4], gate: [14, 234, 346, 234, 2], flowers: 1 },
-);
-add(
-  '潮汐双生',
-  '102 332 275 291 291 183 180 132 66 190 46 73 166 52',
-  [294, 236],
-  [
-    [172, 228, 30],
-    [247, 109, 12],
-  ],
-  { twins: [2, 3, 5], flowers: 1 },
-);
-add('星门初开', '62 327 81 213 97 88 273 314 289 202 246 80', [116, 265], [[181, 183, 33]], {
-  part: 2,
-  gate: [180, 0, 180, 400, 99],
-});
-add(
-  '错位的月亮',
-  '291 333 165 281 80 337 302 90 171 59 67 140',
-  [256, 119],
-  [
-    [122, 210, 27],
-    [286, 203, 22],
-  ],
-  { part: 2, gate: [0, 205, 360, 205, 99] },
-);
-add(
-  '古老的回声',
-  '55 72 71 183 133 291 55 339 261 76 218 167 304 239 233 338',
-  [263, 303],
-  [
-    [66, 260, 20],
-    [297, 148, 18],
-  ],
-  { part: 3, gate: [180, 0, 180, 400, 99] },
-);
-add(
-  '珊瑚时钟',
-  '281 317 172 265 55 322 80 227 264 167 291 66 153 123 61 59',
-  [165, 312],
-  [
-    [206, 342, 15],
-    [77, 143, 21],
-  ],
-  { part: 3, gate: [0, 197, 360, 197, 99], flowers: 1 },
-);
-add(
-  '水下长廊',
-  '78 337 124 238 48 157 102 53 286 326 227 253 303 139 218 60',
-  [91, 101],
-  [
-    [68, 255, 17],
-    [223, 155, 22],
-    [303, 249, 16],
-  ],
-  { part: 3, gate: [176, 0, 176, 400, 99], flowers: 1 },
-);
-add(
-  '逆流灯塔',
-  '62 342 175 279 267 333 313 245 59 134 126 57 205 138 304 68',
-  [178, 333],
-  [
-    [109, 229, 18],
-    [253, 228, 16],
-    [225, 53, 15],
-  ],
-  { part: 3, gate: [0, 192, 360, 192, 99], flowers: 1 },
-);
-add('与昨天相遇', '182 336 72 223 94 86 182 336 282 226 272 86', [247, 309], [[181, 178, 32]], { echo: 2 });
-add(
-  '并行的梦',
-  '174 333 58 251 105 128 58 57 174 333 279 291 253 159 306 77',
-  [218, 284],
-  [
-    [160, 197, 27],
-    [305, 224, 16],
-  ],
-  { echo: 3 },
-);
-add(
-  '蓝色沙漏',
-  '77 332 64 177 186 104 290 58 77 332 215 308 301 235 184 185',
-  [237, 265],
-  [
-    [155, 251, 22],
-    [267, 135, 20],
-  ],
-  { echo: 3 },
-);
-add(
-  '平行星轨',
-  '180 346 76 277 53 154 174 62 180 346 269 254 306 127 226 80',
-  [244, 182],
-  [
-    [166, 223, 42],
-    [130, 130, 12],
-  ],
-  { echo: 3, flowers: 1 },
-);
-add(
-  '流动的约定',
-  '56 330 85 177 58 70 171 116 285 51 56 330 192 296 301 328 280 178 167 207',
-  [185, 251],
-  [
-    [121, 252, 19],
-    [219, 153, 19],
-    [330, 245, 14],
-  ],
-  { echo: 4, flowers: 1 },
-);
-add(
-  '星海尽头',
-  '180 353 59 302 92 193 59 81 169 43 180 353 282 301 309 174 228 110 171 165',
-  [259, 211],
-  [
-    [165, 246, 32],
-    [155, 113, 17],
-    [300, 66, 22],
-  ],
-  { echo: 4, flowers: 1 },
-);
-
 const $ = (s) => document.querySelector(s),
   cv = $('#water'),
   ctx = cv.getContext('2d', { alpha: false });
@@ -2037,7 +1444,7 @@ function kelp(c, x, y, h, col, rr) {
 }
 function scenery(id) {
   scene = id;
-  let [, , accent, top, mid, deep, leaf, petal] = areas[id],
+  let [accent, top, mid, deep, leaf, petal] = palettes[id],
     rr = rand(380 + id),
     c = (far = surface());
   near = surface();
@@ -2238,7 +1645,7 @@ function scatter(x, y, col, n = 15, v = 1) {
   if (particles.length > 240) particles.splice(0, particles.length - 240);
 }
 function fauna(c, dt, center) {
-  const cols = areas[scene],
+  const cols = palettes[scene],
     num = low ? 16 : fish.length;
   for (let i = 0; i < num; i++) {
     let f = fish[i],
@@ -2270,13 +1677,6 @@ function fauna(c, dt, center) {
         dy += b * k;
       }
     }
-    if (vortex) {
-      let a = f.x - vortex.x,
-        b = f.y - vortex.y,
-        l = limit(vortex.life);
-      dx = lerp(dx, -a * 2 - b * vortex.spin, l);
-      dy = lerp(dy, -b * 2 + a * vortex.spin, l);
-    }
     f.u = lerp(f.u, dx, dt * 2.9);
     f.v = lerp(f.v, dy, dt * 2.9);
     f.x += f.u * dt;
@@ -2285,8 +1685,8 @@ function fauna(c, dt, center) {
     c.translate(f.x, f.y);
     c.rotate(atan2(f.v, f.u));
     let r = f.r;
-    c.globalAlpha = mode === 'play' ? 0.31 : 0.67;
-    c.fillStyle = k === 0 ? cols[2] : k === 1 ? cols[6] : cols[7];
+    c.globalAlpha = mode === 'home' ? 0.42 : 0.67;
+    c.fillStyle = k === 0 ? cols[0] : k === 1 ? cols[4] : cols[5];
     let color = c.fillStyle;
     oval(c, 0, 0, r, r * 0.39, 0, color);
     c.beginPath();
@@ -2365,10 +1765,6 @@ function ocean(c, dt, center) {
   c.restore();
   fauna(c, dt, center);
   c.drawImage(near.canvas, -6 * R + sin(t * 0.39) * 4 * R, cos(t * 0.62) * 3 * R, W + 12 * R, H + 5 * R);
-  if (mode === 'play') {
-    c.fillStyle = '#00062465';
-    c.fillRect(0, 0, W, H);
-  }
 }
 function after(c, dt) {
   c.save();
@@ -2381,17 +1777,6 @@ function after(c, dt) {
     disk(c, f.x, f.y, r * 0.83, null, f.col + 'aa', 0.65 * R);
   }
   rings = rings.filter((f) => f.time < 1);
-  if (vortex) {
-    let { x, y, spin, life } = vortex;
-    for (let i = 0; i < 84; i++) {
-      let a = i * 2.4 + spin * tide * 1.7,
-        r = (i % 21) * R * 5;
-      c.globalAlpha = limit(life) * 0.72;
-      disk(c, x + cos(a) * r, y + sin(a) * r, 1.6 * R, i % 3 ? teal : cream);
-    }
-    vortex.life -= dt;
-    if (vortex.life < 0) vortex = null;
-  }
   for (let f of particles) {
     f.l -= dt * 0.74;
     f.x += f.u * dt;
@@ -2629,14 +2014,9 @@ const icons = {
   home: 'M3 11 12 3 21 11V21H15V14H9V21H3Z',
   audio: 'M4 10H8L13 5V19L8 14H4ZM16 9Q19 12 16 15M19 6Q25 12 19 18',
   mute: 'M3 10H7L12 5V19L7 14H3ZM16 9L22 15M16 15L22 9',
-  map: 'M2 5 9 2 15 5 22 2V19L15 22 9 19 2 22ZM9 2V19M15 5V22',
-  ocean: 'M2 10Q5 6 9 10T16 10T22 10M2 16Q5 12 9 16T16 16T22 16M12 2V6M10 4H14',
   music: 'M9 18V6L20 3V15M9 10L20 7M9 18A3.3 2.7 0 1 1 8.99 17.98M20 15A3.3 2.7 0 1 1 19.99 14.98',
-  pet: 'M3 12C3 0 21 0 21 12Q18 16 15 12Q12 16 9 12Q6 16 3 12ZM7 15Q4 17 7 20M12 15Q10 19 12 22M17 15Q14 18 17 20M9 9V10M15 9V10',
   mail: 'M2 5H22V20H2ZM2 6 12 14 22 6',
-  undo: 'M8 5 3 10 8 15M4 10H14A6 6 0 0 1 14 22H11',
   retry: 'M5 7A9 9 0 1 1 3 15M5 2V8H11',
-  help: 'M10 19H14M9 16Q9 14 6 11A7 7 0 1 1 18 11Q15 14 15 16ZM11 22H13',
   back: 'M15 5 8 12 15 19',
   next: 'M9 5 16 12 9 19',
   go: 'M6 3 21 12 6 21Z',
@@ -2660,20 +2040,12 @@ const screenEl = $('#screen'),
   online = document.documentElement.hasAttribute('data-arcade') && location.protocol !== 'file:';
 const stateKey = 'starTide2.1';
 let saved = {
-    scores: Array(30).fill(0),
     performances: {},
     pianoSteps: {},
     lastPiano: null,
-    pearls: [],
-    name: '小澜',
     wear: 0,
     dye: 0,
-    buddy: 0,
-    find: [],
     mute: false,
-    draft: [],
-    day: '',
-    daily: 0,
   },
   transient = false;
 try {
@@ -2683,34 +2055,14 @@ try {
   transient = true;
 }
 let mode = 'home',
-  index = 0,
-  st,
-  g,
   bounds,
-  strokes = null,
-  help = false,
-  dayMode = false,
-  stageStart = 0,
-  petPos = null,
-  lastPanel = '',
+  strokes,
   popTimer,
-  chapter = 0,
-  winAt = 0,
   visit = -1,
   visitAt = -10,
-  held = null,
-  vortex = null,
-  epoch = 0;
+  activeFinger = null;
 const touches = new Map(),
-  homeColor = () => dyes[saved.dye],
-  isWide = () => matchMedia('(orientation:landscape) and (max-height:620px)').matches;
-const amount = () => saved.scores.filter(Boolean).length,
-  earned = () => saved.pearls.length,
-  stars = () => saved.scores.reduce((a, b) => a + b, 0);
-const dayKey = () => {
-  const d = new Date();
-  return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
-};
+  homeColor = () => dyes[saved.dye] || teal;
 function save() {
   try {
     localStorage.setItem(stateKey, JSON.stringify(saved));
@@ -2727,7 +2079,6 @@ function notify(s, ms = 1750) {
   popTimer = setTimeout(() => (el.className = ''), ms);
 }
 function openBox(tag, title, html) {
-  lastPanel = tag;
   shade.hidden = false;
   panel.innerHTML = '<div class="tag">' + tag + '</div><h2 id="panelTitle">' + title + '</h2>' + html;
   $('section').scrollTop = 0;
@@ -2737,23 +2088,22 @@ function openBox(tag, title, html) {
 function closeBox() {
   shade.hidden = true;
   panel.replaceChildren();
-  lastPanel = '';
 }
 function display(which, html) {
-  if (mode === 'piano' && which !== 'piano') piano.stop();
+  if (which !== 'piano') piano.stop();
   closeBox();
   mode = which;
-  epoch++;
   cancelStroke();
   touches.clear();
-  held = null;
   tailTime = -1;
   $('#toast').className = '';
   screenEl.className = which;
   screenEl.innerHTML = html;
-  $('#back').innerHTML =
-    icon(which === 'home' ? 'back' : 'home') + (which === 'home' ? (online ? '游乐场' : '关于') : '首页');
-  $('#back').setAttribute('aria-label', which === 'home' ? '返回或查看关于' : '返回首页');
+  const isHome = mode === 'home';
+  const label = isHome ? '游乐场' : '曲库';
+  $('#back').hidden = isHome && !online;
+  $('#back').innerHTML = icon('back') + label;
+  $('#back').setAttribute('aria-label', '返回' + label);
   soundLabel();
   layout();
 }
@@ -2762,12 +2112,9 @@ function soundLabel() {
 }
 function layout() {
   if (mode === 'piano') return piano.resize();
-  let b = $('.artboard')?.getBoundingClientRect();
-  if (!b) return;
-  if (mode === 'play') {
-    const z = min(b.width / 360, b.height / 400);
-    bounds = { x: b.left + (b.width - z * 360) / 2, y: b.top + (b.height - z * 400) / 2, z };
-  } else bounds = { x: b.left + 8, y: b.top + 12, w: b.width - 16, h: b.height - 24 };
+  if (mode === 'home') return library.fit();
+  const b = $('.artboard').getBoundingClientRect();
+  bounds = { x: b.left + 8, y: b.top + 12, w: b.width - 16, h: b.height - 24 };
 }
 function fit() {
   let box = cv.getBoundingClientRect();
@@ -2780,7 +2127,7 @@ function fit() {
   cv.width = round(W * D);
   cv.height = round(H * D);
   ctx.setTransform(D, 0, 0, D, 0, 0);
-  // 帧率降低时只调整画布像素密度。保留同一坐标系内正在绘制的洋流和多指手势。
+  // 帧率降低时只调整画布像素密度。保留正在演奏的音符。
   if (resized) {
     cancelStroke();
     touches.clear();
@@ -2789,635 +2136,15 @@ function fit() {
   scenery(scene);
   layout();
 }
-function nextLevel() {
-  const n = saved.scores.findIndex((n) => !n);
-  return n < 0 ? 0 : n;
-}
-function home() {
-  let k = nextLevel();
-  dayMode = false;
-  musicOn = false;
-  visit = -1;
-  shine = 0;
-  if (scene !== floor(k / 6)) scenery(floor(k / 6));
-  const selected = piano.lastSong();
-  display(
-    'home',
-    '<div class="hero"><div class="tag">STAR TIDE Ⅱ</div><h1>晚安星海</h1><p>星海奇旅</p></div><div class="dock"><div class="welcome"></div>' +
-      btn('pOpen', '跟弹钢琴<small>' + selected.title + '　›</small>', 'piano', 'primary pianoEntry') +
-      btn(
-        'start',
-        (amount() ? '继续闯关' : '洋流闯关') + '<small>' + areas[scene][0] + '　›</small>',
-        '',
-        'start',
-      ) +
-      '<div class="shortcuts">' +
-      btn('atlas', '星图', 'map') +
-      btn('ocean', '自由海', 'ocean') +
-      btn('music', '音乐盒', 'music') +
-      btn('house', '家园', 'pet') +
-      btn('letters', '来信', 'mail') +
-      '</div></div>',
-  );
-  $('.welcome').textContent = transient
-    ? '进度仅在本次打开期间保留'
-    : saved.pianoSteps[selected.id]
-      ? '从上次的音符继续，慢慢弹就好'
-      : amount()
-        ? saved.name + ' 和你，点亮了 ' + amount() + ' / 30 片星海'
-        : '不用识谱，跟着亮起的琴键弹一首歌';
-}
-function atlas(k) {
-  chapter = k;
-  const data = areas[k];
-  let nav = areas
-    .map((a, i) => btn('tab' + i, ['浅湾', '花园', '镜海', '遗迹', '潮汐'][i], '', i === k ? 'active' : ''))
-    .join('');
-  let html = '<div class="chapters">' + nav + '</div><p>' + data[1] + '</p><div id="levels">';
-  for (let j = 0; j < 6; j++) {
-    let n = k * 6 + j,
-      v = saved.scores[n];
-    html += btn(
-      'level' + n,
-      '<span>' +
-        String(n + 1).padStart(2, '0') +
-        '　' +
-        stages[n].name +
-        '</span><b>' +
-        '✦'.repeat(v) +
-        '·'.repeat(3 - v) +
-        (saved.pearls.includes(n) ? ' ◈' : '') +
-        '</b>',
-      '',
-      n === nextLevel() ? 'active' : '',
-    );
-  }
-  openBox(
-    'ATLAS　·　' + stars() + ' / 90',
-    data[0],
-    html +
-      '</div>' +
-      btn('daily', '每日漂流' + (saved.day === dayKey() ? ' ✓' : ''), 'ocean') +
-      btn('guide', '玩法说明', 'help') +
-      '<small class="note">每关有三颗星，分别奖励抵达、拾贝和省下潮力。</small>',
-  );
-}
-function guide() {
-  openBox(
-    'FIELD NOTES',
-    '洋流手册',
-    '<p>从水母头顶起笔，按住画出航线。松手后，它会顺着洋流前进。可以分段画，每一笔都会消耗潮力。</p><p>收齐星光后游进弯月。绕开暗礁和光门，试着顺路捡起金色扇贝。潮力耗尽可以撤销或重来，不限次数。</p><p>亮起数字的花要按顺序触碰。镜海的粉色星星只能由粉色倒影收集。紫色星门会把水母送到另一侧。最后一章需要先留下一段回声。</p>' +
-      btn('atlas', '查看星图', 'map') +
-      btn('close', '明白了', '', 'primary'),
-  );
-}
-function house() {
-  const n = earned(),
-    v = amount(),
-    needs = [0, 1, 3, 6, 10, 15],
-    hats = [0, 2, 5, 10],
-    companions = [0, 1, 3, 6];
-  let swatches = dyes
-    .map(
-      (d, i) =>
-        '<button aria-label="水母配色 ' +
-        (i + 1) +
-        '" data-act="dye' +
-        i +
-        '" class="chip ' +
-        (i === saved.dye ? 'active' : n < needs[i] ? 'locked' : '') +
-        '">' +
-        (n < needs[i] ? needs[i] + ' 贝' : '<i style="--d:' + d + '"></i>') +
-        '</button>',
-    )
-    .join('');
-  let choose = (type, list, locks, value) =>
-    list
-      .map((s, i) =>
-        btn(type + i, s + (v < locks[i] ? ' · ' + locks[i] + '关' : ''), '', i === value ? 'active' : ''),
-      )
-      .join('');
-  openBox(
-    'MY LAGOON　·　' + n + ' / 30',
-    '星光家园',
-    '<canvas width="600" height="240" id="preview" style="height:114px;width:100%;object-fit:contain"></canvas><div class="flex"><strong id="petName"></strong>' +
-      btn('rename', '改名') +
-      '</div><small class="note">拾贝解锁颜色，完成关卡带回饰品与伙伴。</small><div class="flex">' +
-      swatches +
-      '</div><label>头饰</label><div>' +
-      choose('wear', ['素颜', '花朵', '皇冠', '光环'], hats, saved.wear) +
-      '</div><label>陪伴</label><div>' +
-      choose('buddy', ['独游', '海龟', '蝠鲼', '星鲸'], companions, saved.buddy) +
-      '</div><h3>海底收藏</h3><p>' +
-      areas
-        .map(
-          (a, i) =>
-            ['月光贝', '珊瑚花', '琉璃镜', '星门石', '鲸歌谱'][i] +
-            '　' +
-            saved.pearls.filter((x) => floor(x / 6) === i).length +
-            ' / 6',
-        )
-        .join('\n') +
-      '</p><small class="note">自由海的秘密　' +
-      saved.find.length +
-      ' / 3　' +
-      saved.find.map((i) => ['回声', '漩涡', '聚光'][i]).join(' · ') +
-      '</small>' +
-      btn('close', '回到海里', '', 'primary'),
-  );
-  $('#petName').textContent = saved.name;
-  let c = $('#preview').getContext('2d');
-  bell(c, 300, 97, 73, homeColor(), saved.wear);
-  if (saved.buddy) visitor(c, 116, 143, 75, saved.buddy);
-}
-function change(key, i) {
-  const n = { wear: [0, 2, 5, 10], buddy: [0, 1, 3, 6], dye: [0, 1, 3, 6, 10, 15] }[key][i],
-    color = key === 'dye';
-  if (n > (color ? earned() : amount())) {
-    let text = color ? '收集 ' + n + ' 枚扇贝后解锁' : '完成 ' + n + ' 关后解锁';
-    $('#petName').textContent = text;
-    return;
-  }
-  saved[key] = i;
-  save();
-  house();
-  note(0, 4);
-}
-function openOcean() {
-  musicOn = false;
-  display(
-    'ocean',
-    '<div class="word">在水里，慢慢画一个圈<span>长按唤起回声 · 双指聚光 · 划动引鱼</span></div><div class="foot">' +
-      btn('scene', areas[scene][0], 'ocean') +
-      btn('music', '音乐盒', 'music') +
-      btn('house', '家园', 'pet') +
-      '</div>',
-  );
-  visit = 1;
-  visitAt = tide;
-}
-function secret(i, x, y) {
-  if (!saved.find.includes(i)) {
-    saved.find.push(i);
-    save();
-    notify('发现了「' + ['回声', '漩涡', '聚光'][i] + '」 · 已收入家园');
-  }
-  visit = [3, 2, 1][i];
-  visitAt = tide;
-  shine = 3;
-  scatter(x, y, gold, 35, 2);
-  chord(i);
-}
-function about() {
-  openBox(
-    'STAR TIDE Ⅱ',
-    '晚安星海',
-    '<p>送给每一个想在海里发一会儿呆的人。</p><p>进度和装扮由浏览器保存在这台设备上。音符和留言只会进入你主动生成的分享链接。</p>' +
-      btn('guide', '怎么玩', 'help') +
-      '<a href="https://zhuixunzhe.github.io/ai-playground/sea/classic/">初代星海 ↗</a>',
-  );
-}
 
-let trackLine = null,
-  feedback = '',
-  until = 0,
-  latency = 0;
-function dailyStage(seed) {
-  let src = stages[(seed * 73 + Math.floor(seed / 100) * 17) % 30],
-    s = JSON.parse(JSON.stringify(src));
-  // 每日漂流以同一条航线作镜射变换，机关和碰撞体一起翻转。
-  const flip = (p) => {
-    p[0] = 360 - p[0];
-    if (seed % 2) p[1] = 400 - p[1];
-  };
-  [
-    s.way,
-    s.rocks,
-    ...s.paths,
-    s.portal || [],
-    s.targets.map((t) => t.p),
-    [s.bonus, s.goal],
-    s.anchor ? [s.anchor] : [],
-  ].forEach((q) => q.forEach(flip));
-  if (s.gate) {
-    let [a, b, c, d, n] = s.gate,
-      q = [a, b],
-      v = [c, d];
-    flip(q);
-    flip(v);
-    s.gate = [...q, ...v, n];
-  }
-  return s;
-}
-function start(n, daily = false) {
-  musicOn = false;
-  dayMode = daily;
-  index = n;
-  st = daily ? dailyStage(dayKey()) : stages[n];
-  chapter = st.world;
-  g = ready(st);
-  help = false;
-  until = 0;
-  latency = 0;
-  winAt = 0;
-  shine = 0;
-  visit = -1;
-  stageStart = tide;
-  if (scene !== st.world) scenery(st.world);
-  display(
-    'play',
-    '<div class="hud"><div class="tag">' +
-      (daily ? '每日漂流' : areas[st.world][0] + '　' + String(n + 1).padStart(2, '0')) +
-      '</div><h2>' +
-      st.name +
-      '</h2><div class="meter"><b id="counter"></b><span id="energy"></span><span id="shell"></span></div><div class="bar"><div id="fill"></div></div></div><div class="artboard"></div><div class="word"></div><div class="foot">' +
-      btn('atlas', '星图', 'map') +
-      btn('undo', '撤销', 'undo') +
-      btn('retry', '重来', 'retry') +
-      btn('hint', '提示', 'help') +
-      '</div>',
-  );
-  syncHud();
-}
-function worldPoint(p) {
-  return [bounds.x + p[0] * bounds.z, bounds.y + p[1] * bounds.z];
-}
-function local(x, y) {
-  return [limit((x - bounds.x) / bounds.z, 0, 360), limit((y - bounds.y) / bounds.z, 0, 400)];
-}
-function message(s, ttl = 2.1) {
-  feedback = s;
-  until = tide + ttl;
-  syncHud();
-}
-function advice() {
-  if (g.won) return ['月光已亮，海里有回音', ''];
-  if (g.met) return ['等另一束光抵达', '你的回声正在游向星门'];
-  if (tide < until) return [feedback, '从水母身边再画一道洋流'];
-  if (help) return ['虚线是一条可行的航线', '航线从起点画起，扇贝需要另外绕行'];
-  if (g.motion) return ['顺着水流，听听星星的声音', ''];
-  if (g.lit.length === st.targets.length) return ['星光已集齐，游进弯月', '金色扇贝是额外奖励'];
-  if (!st.targets.some((t, i) => t.side === g.i && !g.lit.includes(i)))
-    return [st.echo ? '游向蓝色沙漏，留下回声' : '游进紫色星门，抵达另一侧', '越过之后重新起笔'];
-  if (st.echo)
-    return [
-      g.i ? '画第二道洋流，与回声合奏' : '收集蓝星，游向蓝色沙漏',
-      g.i ? '收齐粉星后进入弯月' : '回声会在下一次出发时重现',
-    ];
-  if (st.portal)
-    return [
-      g.i ? '收集星光，再游进弯月' : '收齐这侧星光，游入紫色星门',
-      '水幕不能穿过 · ' + (g.i ? '从出口重新起笔' : '到达彼岸后重新起笔'),
-    ];
-  if (st.mirror)
-    return [
-      '从蓝色水母起笔，倒影收集粉星',
-      st.ordered ? '按数字顺序收集 · 两边都要避开暗礁' : '倒影左右相反，两边都要避开暗礁',
-    ];
-  if (st.ordered)
-    return [
-      '按数字顺序点亮花朵，再游进弯月',
-      !opened(st, g) ? '点亮前 ' + st.gate[4] + ' 朵花，光门就会消失' : '松手后水母才会出发',
-    ];
-  return [
-    index === 0 ? '从水母起笔，穿过星星，游向弯月' : '收集星光，再游进弯月',
-    index === 0 ? '按住画线，松手出发 · 也可以分几笔画' : '绕开暗礁 · 顺路捡起金色扇贝',
-  ];
-}
-function syncHud() {
-  let v = limit(1 - (g.cost[g.i] + (trackLine ? lengthOf(trackLine) : 0)) / st.quota[g.i]);
-  $('#energy').textContent = '潮力 ' + Math.ceil(v * 100) + '%';
-  $('#fill').style.width = v * 100 + '%';
-  $('#counter').textContent = '✦ ' + g.lit.length + ' / ' + st.targets.length;
-  $('#shell').textContent = g.bonus ? '贝 ✓' : '贝 ◇';
-  $('#shell').style.color = g.bonus ? gold : '#e4ffff';
-  $('[data-act=undo]').disabled = !g.history.length || g.won;
-  $('[data-act=hint]').classList.toggle('active', help);
-  let [a, b] = advice();
-  $('.word').innerHTML = a + '<span>' + b + '</span>';
-}
-function scoreOf(s, g) {
-  return 1 + Number(g.bonus) + Number(g.cost[0] + g.cost[1] <= s.par * 1.14);
-}
-function playEvent(k, value) {
-  if (k === 'blocked') {
-    message(value, 3);
-    note(1, 1);
-    ripple(...worldPoint(g.p), rose);
-    return;
-  }
-  if (k === 'note') {
-    let [x, y] = worldPoint(value.p);
-    scatter(x, y, cream);
-    ripple(x, y, teal);
-    const [, pitch, voice] = stageNote(g.song[g.song.length - 1], g.song.length - 1);
-    note(voice, pitch, 0.74, x / W);
-    if (st.gate && st.gate[4] === g.lit.length) {
-      message('光门打开了');
-      chord(2);
-    }
-  } else if (k === 'pearl') {
-    scatter(...worldPoint(value), gold, 18);
-    note(3, 8);
-    message('捡到了一枚扇贝');
-  } else if (k === 'echo' || k === 'portal') {
-    tailTime = -1;
-    chord(3);
-    scatter(...worldPoint(value), purple, 24);
-    message(k === 'echo' ? '回到起点，去收集粉色星光' : '跃过星门，继续前行');
-  } else if (k === 'win') {
-    winAt = tide;
-    shine = 4.8;
-    chord(4);
-    scatter(...worldPoint(g.p), gold, 52, 2.1);
-    let rating = scoreOf(st, g);
-    if (dayMode) {
-      saved.daily = saved.day === dayKey() ? max(saved.daily, rating) : rating;
-      saved.day = dayKey();
-    } else {
-      saved.scores[index] = max(saved.scores[index], rating);
-      if (g.bonus && !saved.pearls.includes(index)) saved.pearls.push(index);
-    }
-    save();
-    visit = index % 6 === 5 || st.echo ? 3 : [1, 2, 1, 3, 2][st.world];
-    visitAt = tide;
-  }
-  syncHud();
-}
-function finish() {
-  winAt = 0;
-  let v = scoreOf(st, g);
-  openBox(
-    'VOYAGE　·　' + (dayMode ? '每日漂流' : String(index + 1).padStart(2, '0') + ' / 30'),
-    st.name,
-    '<div class="rewards">' +
-      '✦'.repeat(v) +
-      '✧'.repeat(3 - v) +
-      '</div><p>' +
-      [
-        '每一小步，都能在海里留下光。',
-        '花开的声音，只有你听见。',
-        '走在不同的方向，也能彼此照亮。',
-        '穿过漫长的水幕，有人在等你。',
-        '昨天的你，也在为今天的你点灯。',
-      ][st.world] +
-      '</p><article>抵达 ✓　 拾贝 ' +
-      (g.bonus ? '✓' : '◇') +
-      '　 省力 ' +
-      (g.cost[0] + g.cost[1] <= st.par * 1.14 ? '✓' : '◇') +
-      '<small class="note">' +
-      g.trails.length +
-      ' 笔　·　航程 ' +
-      round(g.cost[0] + g.cost[1]) +
-      '　·　省力目标 ≤ ' +
-      floor(st.par * 1.14) +
-      '</small></article>' +
-      btn('retry', '再来一次') +
-      btn('song', '寄出旋律', 'mail') +
-      '<div>' +
-      btn(
-        dayMode ? 'atlas' : index === 29 ? 'complete' : 'next',
-        dayMode ? '回到星图' : index === 29 ? '旅途回顾' : '下一关　›',
-        '',
-        'primary',
-      ) +
-      '</div><small class="note">已抵达 ' +
-      amount() +
-      ' / 30　·　收藏 ' +
-      earned() +
-      ' 枚贝壳</small>',
-  );
-}
-function marker(c, x, y, r, color = '#ffdf90', type = 'star', label = '') {
-  c.save();
-  c.translate(x, y);
-  blob(c, 0, 0, 2.15 * r, color, 0.49);
-  disk(c, 0, 0, r, '#0825537a', color + 'c4', 1.12);
-  if (type === 'star') {
-    glyph(c, 0, 0, r * 0.81, color);
-    glyph(c, 0, 0, r * 0.51, '#ffffff');
-  }
-  if (type === 'flower') {
-    for (let j = 0; j < 6; j++) {
-      c.rotate(PI / 3);
-      oval(c, 0, -r * 0.79, r * 0.26, r * 0.38, 0, color + 'ab');
-    }
-    disk(c, 0, 0, r * 0.68, '#172b5b');
-    c.textAlign = 'center';
-    c.textBaseline = 'middle';
-    c.fillStyle = 'white';
-    c.font = 'bold ' + r * 0.88 + 'px Arial';
-    c.fillText(label, 0, 1);
-  }
-  if (type === 'moon') {
-    c.fillStyle = color;
-    c.beginPath();
-    c.moveTo(5, -14);
-    c.bezierCurveTo(-19, -12, -11, 20, 11, 9);
-    c.bezierCurveTo(1, 9, -4, -5, 5, -14);
-    c.fill();
-    glyph(c, 7, -4, 5, color);
-  }
-  if (type === 'echo') {
-    ribbon(
-      c,
-      [
-        [-9, -10],
-        [9, -10],
-        [-9, 10],
-        [9, 10],
-        [-9, -10],
-      ],
-      color,
-      2,
-    );
-  }
-  if (type === 'portal')
-    for (let j = 0; j < 3; j++) {
-      c.rotate(T / 3);
-      c.beginPath();
-      c.arc(0, 0, r * 0.67, tide * 1.4, tide * 1.4 + 1.52);
-      stroke(c, color, 2.6);
-      glyph(c, 0, r, 3, cream);
-    }
-  c.restore();
-}
-function seashell(c, p) {
-  let [x, y] = p;
-  c.save();
-  c.translate(x, y + 1.4 * sin(tide * 2));
-  blob(c, 0, 0, 24, gold, 0.73);
-  for (let i = -2; i <= 2; i++) {
-    c.save();
-    c.rotate(i * 0.48);
-    oval(c, 0, -3, 4.7, 10, 0, '#f9ba67');
-    ribbon(
-      c,
-      [
-        [0, 4],
-        [0, -10],
-      ],
-      cream,
-      0.82,
-    );
-    c.restore();
-  }
-  disk(c, 0, 4, 4, '#fffbe9');
-  c.restore();
-}
-function drawPath(c, pts, col) {
-  if (!pts || pts.length < 2) return;
-  ribbon(c, pts, col + '22', 13);
-  ribbon(c, pts, col + '77', 4.5);
-  ribbon(c, pts, cream, 1.6);
-}
-function paintBoard(c) {
-  const { x, y, z } = bounds,
-    t = tide;
-  c.save();
-  c.translate(x, y);
-  c.scale(z, z);
-  c.lineCap = 'round';
-  c.lineJoin = 'round';
-  if (st.mirror) {
-    c.setLineDash([2, 7]);
-    ribbon(
-      c,
-      [
-        [180, 8],
-        [180, 392],
-      ],
-      '#e3faff58',
-      1.2,
-    );
-    c.setLineDash([]);
-  }
-  for (const [x, y, r] of st.rocks) {
-    c.save();
-    c.translate(x, y);
-    disk(c, 0, 0, r + 9, '#ff888809', '#ffb5b26a', 0.8);
-    for (let j = 0; j < 10; j++) {
-      c.rotate(T / 10);
-      c.beginPath();
-      c.moveTo(-r * 0.23, -r * 0.72);
-      c.lineTo(0, -r * 1.13);
-      c.lineTo(r * 0.27, -r * 0.75);
-      c.fillStyle = '#bb7aa1';
-      c.fill();
-    }
-    disk(c, 0, 0, r, fade(c, 0, -r, 0, r, ['#895678', '#392747', '#130f2f']), '#ff9a9c', 1.2);
-    for (let j = 0; j < 5; j++)
-      oval(c, r * 0.68 * sin(j * 4), r * 0.61 * cos(j * 3), r * 0.18, r * 0.13, j, '#fad1ec28');
-    c.restore();
-  }
-  if (!opened(st, g)) {
-    let [x, y, u, v] = st.gate,
-      p = st.portal ? purple : gold;
-    ribbon(
-      c,
-      [
-        [x, y],
-        [u, v],
-      ],
-      p + '38',
-      13,
-    );
-    ribbon(
-      c,
-      [
-        [x, y],
-        [u, v],
-      ],
-      p,
-      1.3,
-    );
-    for (let j = 0; j < 13; j++) {
-      let q = (j / 13 + t * 0.07) % 1;
-      glyph(c, lerp(x, u, q), lerp(y, v, q), 3, p);
-    }
-  }
-  for (let path of g.trails) ribbon(c, path, '#8bf8ff6c', 2);
-  if (help) {
-    c.setLineDash([4, 6]);
-    ribbon(c, st.paths[g.i], cream, 2.2);
-    if (st.mirror) ribbon(c, st.paths[g.i].map(opposite), rose, 1.8);
-    c.setLineDash([]);
-  }
-  if (st.portal) {
-    for (let q of st.portal) marker(c, ...q, 21, '#e5a6ff', 'portal');
-  }
-  if (st.echo) {
-    marker(c, ...st.anchor, 20, teal, 'echo');
-    if (g.i) {
-      c.globalAlpha = 0.54;
-      bell(c, ...g.echoPath[min(g.echoPos, g.echoPath.length - 1)], 17, teal);
-      c.globalAlpha = 1;
-    }
-  }
-  if (!g.bonus) seashell(c, st.bonus);
-  let isReady = g.lit.length === st.targets.length;
-  marker(c, ...st.goal, isReady ? 27 + 2 * sin(t * 5) : 22, isReady ? '#fff39d' : '#d5deff', 'moon');
-  let next = st.targets.findIndex((a, i) => a.side === g.i && !g.lit.includes(i));
-  st.targets.forEach((a, i) => {
-    let [x, y] = a.p,
-      col =
-        a.pink || (a.side && st.echo) ? rose : st.echo || st.mirror ? teal : st.ordered ? '#ffb1ba' : gold;
-    if (g.lit.includes(i)) {
-      glyph(c, x, y, 6, cream);
-      if (st.world === 1)
-        for (let j = 0; j < 8; j++)
-          oval(c, x + 11 * cos((j * PI) / 4), y + 11 * sin((j * PI) / 4), 7, 4, (j * PI) / 4, '#ff95c1bd');
-      return;
-    }
-    c.globalAlpha = a.side !== g.i ? 0.39 : st.ordered && next !== i ? 0.65 : 1;
-    if (i === next && st.ordered) disk(c, x, y, 23 + sin(t * 4) * 2, null, cream, 1);
-    marker(c, x, y, 16 + 1.4 * sin(t * 2 + i), col, st.ordered ? 'flower' : 'star', i + 1);
-    c.globalAlpha = 1;
-  });
-  if (trackLine) {
-    drawPath(c, trackLine, teal);
-    if (st.mirror) drawPath(c, trackLine.map(opposite), rose);
-    const tip = trackLine[trackLine.length - 1];
-    disk(c, ...tip, 11, '#b0fff755', teal);
-    if (st.mirror) disk(c, ...opposite(tip), 11, '#ffd8ee55', rose);
-  }
-  if (g.motion) drawPath(c, g.motion.pts.slice(g.motion.index - 1), teal);
-  const pos = g.p,
-    mirror = opposite(pos);
-  if (st.mirror) bell(c, ...mirror, 17, rose);
-  if (!g.motion && !g.met) {
-    let v = (t * 0.84) % 1;
-    c.globalAlpha = 1 - v;
-    disk(c, ...pos, 22 + 14 * v, null, teal, 1.35);
-    c.globalAlpha = 1;
-    if (!trackLine && !g.history.length && !index && !dayMode) {
-      let q = limit(((t - stageStart) % 3.3) / 2.3);
-      c.globalAlpha = sin(q * PI);
-      let u = st.way[1];
-      disk(c, lerp(pos[0], u[0], q), lerp(pos[1], u[1], q), 8, '#ffffffe8', teal, 1.5);
-      c.globalAlpha = 1;
-    }
-  }
-  if (saved.buddy) {
-    c.globalAlpha = 0.84;
-    visitor(c, pos[0] - 29, pos[1] + 24, 19, saved.buddy);
-    c.globalAlpha = 1;
-  }
-  bell(c, ...pos, 19, st.mirror ? teal : homeColor(), saved.wear, true);
-  c.restore();
-}
-
-let draftMode = true,
-  ac,
+let ac,
   bus,
   reverb,
-  ambient = 0,
   musicOn = false,
   stepAt = 0,
   beat = -1,
   layer = [],
   reply = [],
-  locked = false,
   instrument = 0,
   tempo = 96,
   receive = null,
@@ -3475,20 +2202,8 @@ function note(v, k, amp = 0.62, pan = 0.5, delay = 0) {
     o.stop(when + d + 0.05);
   }
 }
-function chord(i) {
-  [0, 2, 3, 5, 7].forEach((n, k) =>
-    note(k % 2 ? 3 : 0, min(8, n + (i % 2)), 0.54, 0.25 + 0.1 * k, k * 0.135),
-  );
-}
+// 仅从旧音乐信链接进入合奏，保留收听和回信能力。
 function songTick() {
-  if (mode !== 'music') {
-    if (tide > ambient) {
-      ambient = tide + 4.3;
-      note(1, [0, 3, 2, 4][floor(tide / 4.3) % 4], 0.19);
-      note(0, 5, 0.11, 0.62, 1.2);
-    }
-    return;
-  }
   if (musicOn && tide >= stepAt) {
     beat = (beat + 1) % 16;
     stepAt = tide + 30 / tempo;
@@ -3522,7 +2237,7 @@ function checkGift(raw) {
 // 链接的片段只保存两轨音符与显式填写的留言，不带昵称或本地收藏。
 function encodeSong(text) {
   let encode = (a) => a.map((q) => q.map((n) => n.toString(16)).join('')).join('');
-  const data = JSON.stringify([tempo, encode(layer), encode(reply), text, locked ? giftText : '']);
+  const data = JSON.stringify([tempo, encode(layer), encode(reply), text, giftText]);
   let token = btoa(unescape(encodeURIComponent(data)))
     .replace(/\+/g, '-')
     .replace(/\//g, '_')
@@ -3533,31 +2248,18 @@ function encodeSong(text) {
       : location.href.split(/[?#]/)[0];
   return root + '#duo=' + token;
 }
-// 洋流碰星的即时音高必须和寄给好友的音乐信一致。
-function stageNote([x, y], i) {
-  return [i * 2, round(8 - y * 0.019), i % 2 ? 2 : 0];
-}
-function music(src = 'draft') {
-  draftMode = src === 'draft';
-  locked = src === 'in';
-  giftText = locked ? receive.word : '';
-  if (locked) {
-    layer = receive.first.map((a) => a.slice());
-    reply = receive.answer.map((a) => a.slice());
-    tempo = receive.speed;
-    instrument = 2;
-  } else {
-    layer = src === 'stage' ? g.song.map(stageNote) : saved.draft.map((a) => a.slice());
-    reply = [];
-    instrument = 0;
-    tempo = src === 'stage' ? 96 : saved.tempo || 96;
-  }
+function music() {
+  giftText = receive.word;
+  layer = receive.first.map((a) => a.slice());
+  reply = receive.answer.map((a) => a.slice());
+  tempo = receive.speed;
+  instrument = 2;
   display(
     'music',
     '<div class="subhead"><div class="tag">OCEAN SOUND LAB</div><h2>' +
-      (locked ? '星海合奏' : '海洋音乐盒') +
+      '星海合奏' +
       '</h2><p>' +
-      (locked ? '金圈是朋友的音符，点空处加上你的声音' : '点按或滑动谱曲 · 左右是节拍，上下是音高') +
+      '金圈是朋友的音符，点空处加上你的声音' +
       '</p></div><div class="artboard"></div><div class="musictools">' +
       btn('voice', '水母琴') +
       btn('speed', '96 BPM') +
@@ -3570,21 +2272,16 @@ function music(src = 'draft') {
       '</div>',
   );
   beat = -1;
-  musicOn = locked || src === 'stage';
+  musicOn = true;
   stepAt = tide + 0.3;
   refreshMusic();
 }
 function refreshMusic() {
   $('[data-act=voice]').textContent = voices[instrument] + ' ›';
   $('[data-act=speed]').textContent = tempo + ' BPM';
-  $('[data-act=speed]').disabled = locked;
+  $('[data-act=speed]').disabled = true;
   $('[data-act=toggle]').innerHTML = icon(musicOn ? 'pause' : 'go') + (musicOn ? '暂停' : '播放');
-  $('[data-act=del]').disabled = !(locked ? reply : layer).length;
-  if (draftMode) {
-    saved.draft = layer.map((n) => n.slice());
-    saved.tempo = tempo;
-    save();
-  }
+  $('[data-act=del]').disabled = !reply.length;
 }
 function spot(i, k) {
   let { x, y, w, h } = bounds;
@@ -3596,7 +2293,7 @@ function addTone(x, y) {
     k = 8 - floor(((y - a) / h) * 9);
   if (i < 0 || i >= 16 || k < 0 || k > 8 || strokes.has(i * 9 + k)) return;
   strokes.add(i * 9 + k);
-  let row = locked ? reply : layer,
+  let row = reply,
     j = row.findIndex((v) => v[0] === i && v[1] === k);
   if (j !== -1) row.splice(j, 1);
   else if (row.length >= 48) {
@@ -3651,7 +2348,7 @@ function boardMusic(c) {
       let [u, p] = spot(i, k),
         col = dyes[v];
       if (i === beat) blob(c, u, p, r * 4, col, 0.67);
-      if (row === layer && locked) disk(c, u, p, r + 3, null, gold, 1.8);
+      if (row === layer) disk(c, u, p, r + 3, null, gold, 1.8);
       disk(c, u, p, r, col + 'cb', cream, 0.95);
       glyph(c, u, p, r * 0.7, '#fff');
     }
@@ -3659,18 +2356,6 @@ function boardMusic(c) {
   c.restore();
 }
 function letters() {
-  if (!receive) {
-    openBox(
-      'SEA MAIL',
-      '星海来信',
-      '<p>先在音乐盒里点出一段旋律，写下想说的话，再把链接发给朋友。对方可以加一轨旋律，回赠一首二重奏。</p>' +
-        btn('music', '写一封音乐信', 'music', 'primary') +
-        '<div>' +
-        btn('about', '关于与初代星海') +
-        '</div>',
-    );
-    return;
-  }
   openBox(
     'SEA MAIL',
     receive.answer.length ? '收到一首合奏' : '有人寄来一片海',
@@ -3685,14 +2370,14 @@ function sendPanel() {
   if (!layer.length) return notify('先点几颗星，写一小段旋律');
   openBox(
     'SEA MAIL',
-    locked ? '寄回这首合奏' : '寄一片星海',
+    '寄回这首合奏',
     '<p>对方可以打开链接听歌，再加一轨旋律。</p><textarea maxlength="42" id="words" aria-label="留言" rows="2"></textarea><small class="note">链接含音符和留言，请只发给想分享的人。</small><div class="flex">' +
       btn('copy', '复制链接', '', 'primary') +
       (navigator.share ? btn('share', '系统分享') : '') +
       btn('card', '存纪念卡') +
       '</div><div id="copyResult"></div>',
   );
-  $('#words').value = locked ? '两个人的旋律，刚刚好。' : '有一片会唱歌的海，想送给你。';
+  $('#words').value = '两个人的旋律，刚刚好。';
 }
 async function ship(action) {
   let word = $('#words').value,
@@ -3764,7 +2449,7 @@ const pianoAudio = (() => {
     e: 76,
   };
   const leftHand = new Map();
-  function score(id, title, subtitle, bpm, first, phrases, chords) {
+  function score(id, title, subtitle, bpm, first, phrases, chords, meter) {
     const white = Object.values(midi);
     const keys = white.slice(white.indexOf(midi[first]), white.indexOf(midi[first]) + 8);
     const notes = [];
@@ -3777,7 +2462,7 @@ const pianoAudio = (() => {
         t += d;
       }
     });
-    leftHand.set(id, arrange(id, chords.split(' '), t));
+    leftHand.set(id, arrange(id, chords.split(' '), t, meter));
     return { id, title, subtitle, bpm, keys, notes, duration: t };
   }
 
@@ -3796,13 +2481,15 @@ const pianoAudio = (() => {
     G4: [31, 43, 50, 60, 62],
     D7: [38, 45, 54, 60, 62],
   };
-  function arrange(id, progression, end) {
+  // 先唱弱起，再让低音落在第一个重拍。手动划分的跟弹乐句不必和换和弦的位置一致。
+  function arrange(id, progression, end, { beats = 2, pickup = 0 } = {}) {
     const events = [];
-    const triple = id === 'birthday',
-      largo = id === 'canon' || id === 'home';
+    const largo = id === 'canon' || id === 'home' || id === 'farewell';
     for (let i = 0; i < progression.length; i++) {
-      const start = triple ? 1 + 3 * i : 2 * i;
       const last = i === progression.length - 1;
+      // 这两首三拍子在末小节第二拍才回到主音，终止和弦也跟着晚一拍。
+      const resolve = last && (id === 'newyear' || id === 'lullaby');
+      const start = pickup + beats * i + (resolve ? 1 : 0);
       const pitches = voicings[progression[i]];
       function add(offset, index, length, gain) {
         if (start + offset < end)
@@ -3816,17 +2503,36 @@ const pianoAudio = (() => {
         add(0.1875, 3, 1.8, 0.3);
         continue;
       }
-      if (triple) {
+      if (id === 'row') {
+        // 六八拍的两个重音一高一低，划到三连音时不与主旋律争拍。
+        add(0, 0, 1.4, 0.55);
+        add(1, 2, 0.54, 0.26);
+        add(1.5, 1, 1.25, 0.43);
+        add(2.5, 3, 0.48, 0.26);
+      } else if (id === 'lullaby') {
+        add(0, 0, 2.7, 0.49);
+        add(0.5, 1, 1.9, 0.3);
+        add(1, 2, 1.4, 0.37);
+        add(1.5, 3, 1.1, 0.23);
+        add(2, 2, 0.9, 0.27);
+        add(2.5, 1, 0.7, 0.24);
+      } else if (beats === 3) {
         add(0, 0, 2.4, 0.57);
         add(1, 1, 0.95, 0.39);
         add(1, 2, 0.91, 0.29);
         add(2, 2, 0.65, 0.28);
         if (i % 2 === 0) add(2, 3, 0.66, 0.2);
-      } else if (id === 'jingle' || id === 'tigers') {
+      } else if (['jingle', 'tigers', 'bee', 'susanna'].includes(id)) {
         add(0, i % 2 === 0 ? 0 : 1, 0.92, 0.5);
         add(1, 2, 0.66, 0.38);
         add(1, 3, 0.63, 0.24);
-      } else if (id === 'joy') {
+      } else if (id === 'spring') {
+        add(0, 0, 0.68, 0.54);
+        add(0, 2, 0.52, 0.29);
+        add(0.5, 1, 0.36, 0.36);
+        add(1, 2, 0.47, 0.41);
+        add(1.5, 1, 0.33, 0.34);
+      } else if (id === 'joy' || id === 'london') {
         add(0, 0, 1.77, 0.51);
         add(0.5, 1, 1.25, 0.32);
         add(1, 2, 0.86, 0.37);
@@ -3891,6 +2597,7 @@ const pianoAudio = (() => {
       'g',
       ['g0.75 g0.25 a g C b2', 'g0.75 g0.25 a g D C2', 'g0.75 g0.25 G E C b a', 'F0.75 F0.25 E C D C2'],
       'C G7 G7 C C F G7 C',
+      { beats: 3, pickup: 1 },
     ),
     score(
       'jingle',
@@ -3932,6 +2639,133 @@ const pianoAudio = (() => {
         'D1.5 E0.5 D1.5 C0.5 C4',
       ],
       'C Cg Am F Dm Cg G4 G C Ce Am F Dm G7 C C',
+    ),
+    score(
+      'jasmine',
+      '茉莉花',
+      '江苏民歌 · 五声旋律节选',
+      88,
+      'C',
+      [
+        'E E0.5 G0.5 A0.5 c0.5 c0.5 A0.5',
+        'G G0.5 A0.5 G2',
+        'E E0.5 G0.5 A0.5 c0.5 c0.5 A0.5',
+        'G G0.5 A0.5 G2',
+        'G G G E0.5 G0.5 A A G2',
+        'E E0.5 G0.5 A0.5 c0.5 c0.5 A0.5',
+        'G G0.5 A0.5 G2',
+      ],
+      'C F Cg C Am F G4 C Ce Am F C Am F G4 C',
+    ),
+    score(
+      'farewell',
+      '送别',
+      '奥德威 · 八白键主题改编',
+      82,
+      'C',
+      [
+        'G E0.5 G0.5 c2 A c G2',
+        'G C0.5 D0.5 E D0.5 C0.5 D4',
+        'G E0.5 G0.5 c1.5 B0.5 A c G2',
+        'G D0.5 E0.5 F D C4',
+      ],
+      'C Ce F Cg C Am D7 G C Am F Ce G G7 Cg C',
+    ),
+    score(
+      'newyear',
+      '新年好',
+      '节日舞曲 · 三拍子',
+      116,
+      'g',
+      [
+        'C0.5 C0.5 C g E0.5 E0.5 E C',
+        'C0.5 E0.5 G G F0.5 E0.5 D2',
+        'D0.5 E0.5 F F E0.5 D0.5 E C',
+        'C0.5 E0.5 D g b0.5 D0.5 C2',
+      ],
+      'C Ce C G7 Dm C G7 C',
+      { beats: 3 },
+    ),
+    score(
+      'spring',
+      '四季·春',
+      '维瓦尔第 · 协奏曲主题改编',
+      94,
+      'C',
+      [
+        'C0.5 E0.5 E0.5 E0.5 D0.25 C0.25 G1.5',
+        'G0.25 F0.25 E0.5 E0.5 E0.5 D0.25 C0.25 G1.5',
+        'G0.25 F0.25 E0.5 F0.5 G0.5 F0.5 E0.5 D0.5',
+        'C0.5 D0.5 E D C2',
+      ],
+      'C G C G Ce Cg G7 C',
+      { pickup: 0.5 },
+    ),
+    score(
+      'lullaby',
+      '摇篮曲',
+      '勃拉姆斯 · 睡前慢板节选',
+      76,
+      'C',
+      [
+        'E0.5 E0.5 G2 E0.5 E0.5 G2',
+        'E0.5 G0.5 c B A A G',
+        'D0.5 E0.5 F2 D0.5 D0.5 E F',
+        'D0.5 F0.5 B A G B c2',
+      ],
+      'C Ce F Cg G7 Dm G7 C',
+      { beats: 3, pickup: 1 },
+    ),
+    score(
+      'susanna',
+      '哦，苏珊娜',
+      '福斯特 · 民谣主题节选',
+      126,
+      'C',
+      ['C0.5 D0.5 E G G A G E', 'C1.5 D0.5 E E D C D3', 'C0.5 D0.5 E G G A G E', 'C1.5 D0.5 E E D D C3'],
+      'C Am Cg C Am Dm G G7 C Am C Ce Am G7 Cg C',
+      { pickup: 1 },
+    ),
+    score(
+      'bee',
+      '小蜜蜂',
+      '德国童谣 · 跳音练习',
+      136,
+      'C',
+      [
+        'G E E2 F D D2',
+        'C D E F G G G2',
+        'G F E D C E G2',
+        'G F E D C E G2',
+        'G E E2 F D D2',
+        'C E G G C4',
+      ],
+      'C C G G C F Cg C G7 C C C G7 Em Am C C C G G7 C G7 Cg C',
+    ),
+    score(
+      'london',
+      '伦敦桥',
+      '英国童谣 · 附点节奏',
+      120,
+      'C',
+      ['G1.5 A0.5 G F E F G2', 'D E F2 E F G2', 'G1.5 A0.5 G F E F G2', 'D2 G2 E2 C2'],
+      'C G7 C Cg Dm G7 Ce C Am G7 C Cg Dm G7 Ce C',
+    ),
+    score(
+      'row',
+      '划船歌',
+      '英语童谣 · 六八拍摇曳',
+      114,
+      'C',
+      [
+        'C1.5 C1.5 C D0.5 E1.5',
+        'E D0.5 E F0.5 G3',
+        'c0.5 c0.5 c0.5 G0.5 G0.5 G0.5',
+        'E0.5 E0.5 E0.5 C0.5 C0.5 C0.5',
+        'G F0.5 E D0.5 C3',
+      ],
+      'C C Ce Cg Am C G7 C',
+      { beats: 3 },
     ),
   ];
   // 以 24 kHz 预制少量琴弦，邻近三个半音共用一组波形。每次击键只需启动一个采样声部，
@@ -4135,6 +2969,7 @@ const piano = (() => {
     return (instrument ||= pianoAudio.create(ac, bus));
   }
   function stop() {
+    if (playback?.kind === 'preview') library.highlight(-1);
     playback = null;
     instrument?.stop();
   }
@@ -4190,7 +3025,7 @@ const piano = (() => {
     });
     glowAt = pulseAt = -10;
     glowX = glowY = noteKey = null;
-    scenery(songs.indexOf(song) % areas.length);
+    scenery(songs.indexOf(song) % palettes.length);
     display(
       'piano',
       '<div class="recital"><div class="piece"><button data-act="pList" aria-label="换曲，当前曲目' +
@@ -4354,7 +3189,7 @@ const piano = (() => {
     }
   }
   // 触摸节奏只用于练习，回放按曲谱原时值还原。声音走音频时钟，画面慢一帧也不会改变拍速。
-  function launchPlayback(kind, automatic = false) {
+  function launchPlayback(kind, automatic = false, length = song.notes.length) {
     if (saved.mute || !ac) {
       if (automatic) {
         controls();
@@ -4364,7 +3199,7 @@ const piano = (() => {
       return;
     }
     if (!automatic) stop();
-    const range = kind === 'phrase' ? part[song.notes[cursor].p] : { first: 0, end: song.notes.length };
+    const range = kind === 'phrase' ? part[song.notes[cursor].p] : { first: 0, end: length };
     const { first, end } = range;
     const start = song.notes[first].t;
     playback = {
@@ -4380,8 +3215,10 @@ const piano = (() => {
       at: clock() + (automatic ? 1.04 : 0.08),
       paused: false,
     };
-    controls();
-    refresh();
+    if (kind !== 'preview') {
+      controls();
+      refresh();
+    }
     tick();
   }
   function pause() {
@@ -4426,6 +3263,11 @@ const piano = (() => {
     }
     let before = p.head;
     while (p.head + 1 < p.end && song.notes[p.head + 1].t <= here) p.head++;
+    if (p.kind === 'preview') {
+      if (before !== p.head) library.light(song.keys.indexOf(song.notes[p.head].m));
+      if (here >= p.until + 0.4 / p.spb) stop();
+      return;
+    }
     if (before !== p.head) {
       flash(song.notes[p.head].m);
       sparkle(p.head, part[song.notes[p.head].p].end === p.head + 1);
@@ -4437,49 +3279,25 @@ const piano = (() => {
       refresh();
     }
   }
-  function list() {
-    if (playback && !playback.paused) pause();
-    openBox(
-      'TIDAL PIANO',
-      '星海曲集',
-      '<p>已点亮 ' +
-        solved() +
-        ' / ' +
-        songs.length +
-        ' 首　·　选一首跟着光弹奏</p><div class="songList">' +
-        songs
-          .map((s, i) => {
-            const n = resumeAt(s);
-            return btn(
-              'pSong' + i,
-              '<span class="disc">' +
-                (saved.performances[s.id] ? '✦' : String(i + 1).padStart(2, '0')) +
-                '</span><span><b>' +
-                s.title +
-                '</b><small>' +
-                s.subtitle +
-                '</small></span><em>' +
-                (n
-                  ? '继续 ' + n + '/' + s.notes.length
-                  : saved.performances[s.id]
-                    ? '已点亮'
-                    : '共 ' + s.notes.length + ' 音') +
-                '</em> ›',
-              '',
-              s === song ? 'active' : '',
-            );
-          })
-          .join('') +
-        '</div>',
-    );
+  // 试听走同一套钢琴和伴奏调度，只演奏开头两句，不更改上次练习曲和存档进度。
+  function preview(index) {
+    const track = songs[index];
+    if (mode !== 'home' || !track) return;
+    if (saved.mute || !ac) return notify('请先开启声音');
+    const wasPlaying = playback && song === track;
+    stop();
+    if (wasPlaying) return;
+    song = track;
+    const end = song.notes.findIndex((n) => n.p >= 2);
+    library.highlight(index);
+    launchPlayback('preview', false, end > 0 ? end : song.notes.length);
   }
   function action(key) {
     if (key === 'pOpen') open();
-    else if (key === 'pList') list();
+    else if (key === 'pList') home();
     else if (key.startsWith('pSong')) {
       const target = songs[+key.slice(5)];
-      if (target === song && !finished()) closeBox();
-      else if (target) open(target);
+      if (target) open(target);
     } else if (key === 'pInvite') invite();
     else if (key === 'pCopy') copyInvite();
     else if (key === 'pPause') pause();
@@ -4525,6 +3343,7 @@ const piano = (() => {
     else notify('没有找到这首曲子，试试曲集里的其他歌吧');
   }
   function silence() {
+    if (playback?.kind === 'preview') return stop();
     if (playback && !playback.paused) pause();
     instrument?.stop();
   }
@@ -4642,131 +3461,297 @@ const piano = (() => {
     }
     c.restore();
   }
-  return { fromLink, action, resize, tick, paint, stop, silence, lastSong, keydown };
+  return {
+    fromLink,
+    preview,
+    resumeAt,
+    solved,
+    action,
+    resize,
+    tick,
+    paint,
+    stop,
+    silence,
+    lastSong,
+    keydown,
+  };
 })();
 
-function back() {
-  if (wonPending()) {
-    home();
-    return;
+// 首页按耳熟程度混排，曲目 ID 独立于显示次序，保留所有旧分享链接。
+const library = (() => {
+  const { songs } = pianoAudio;
+  const groups = ['全部', '熟悉旋律', '古典', '童谣'];
+  const editions = {
+    jasmine: [1, '#9affdc', 'flower'],
+    canon: [2, '#ecc3ff', 'moon'],
+    farewell: [1, '#ffce87', 'sail'],
+    spring: [2, '#b2ed8b', 'leaf'],
+    newyear: [1, '#ffa3b0', 'spark'],
+    twinkle: [3, '#ffe5a0', 'star'],
+    joy: [2, '#ffab8b', 'sun'],
+    birthday: [1, '#ffbde5', 'spark'],
+    lullaby: [2, '#aac5ff', 'moon'],
+    tigers: [3, '#ffd09a', 'sun'],
+    home: [2, '#89ddff', 'sail'],
+    jingle: [1, '#9effef', 'star'],
+    susanna: [1, '#edbeff', 'flower'],
+    bee: [3, '#ffdb89', 'leaf'],
+    row: [3, '#84eafc', 'sail'],
+    london: [3, '#aab6ff', 'moon'],
+  };
+  const order = Object.keys(editions);
+  const motif = {
+    flower:
+      Array.from(
+        { length: 6 },
+        (_, i) => '<ellipse cx="16" cy="9.8" rx="3.5" ry="5.9" transform="rotate(' + i * 60 + ' 16 16)"/>',
+      ).join('') + '<circle cx="16" cy="16" r="2"/>',
+    moon: '<path d="M22 24A11 11 0 0 1 11 5a12 12 0 1 0 11 19Z"/><path d="m22 5 1.4 4 3.6 1.3-3.6 1.2L22 16l-1.4-4.5-4-1.2 4-1.3Z"/>',
+    sail: '<path d="M4 22h24l-4 5H8Zm12-18v15H6Zm3 6 7 9h-7Z"/>',
+    star: '<path d="M14 3Q14 15 3 16q11 1 11 13 2-12 12-13Q16 15 14 3Zm11 0q0 5-4 5 4 0 4 5 1-5 5-5-4 0-5-5Z"/>',
+    sun: '<path d="M8 19a8 8 0 0 1 16 0M4 19h24M9 23h14m-10 4h6M16 4v3m-10 1 2 2m18-2-2 2M3 14l2 1m22 0 2-1"/>',
+    leaf: '<path d="M6 29 23 9M10 24C-1 9 18 8 27 4c0 11-1 26-17 20Zm6-7v-5m0 5 6 .4"/>',
+    spark: Array.from(
+      { length: 8 },
+      (_, i) => '<path d="M16 13V7m0-3V3" transform="rotate(' + i * 45 + ' 16 16)"/>',
+    ).join(''),
+  };
+  let group = 0,
+    box,
+    lit = -1,
+    current = -1,
+    scroll = 0;
+  function row(s) {
+    const index = songs.indexOf(s),
+      n = piano.resumeAt(s),
+      done = saved.performances[s.id] > 0;
+    const [, tint, shape] = editions[s.id] || [0, teal, 'star'];
+    const marker = n ? '继续 ' + n + '/' + s.notes.length : done ? '已点亮' : '跟弹';
+    return (
+      '<div class="track" style="--tint:' +
+      tint +
+      '">' +
+      '<button class="choose" data-act="pSong' +
+      index +
+      '" aria-label="' +
+      marker +
+      ' ' +
+      s.title +
+      '">' +
+      '<span class="album"><svg aria-hidden="true" viewBox="0 0 32 32">' +
+      motif[shape] +
+      '</svg></span>' +
+      '<span class="trackName"><b>' +
+      s.title +
+      '</b><small>' +
+      s.subtitle +
+      '</small></span>' +
+      '<span class="startTune ' +
+      (done || n ? 'marked' : '') +
+      '">' +
+      marker +
+      icon('next') +
+      '</span></button>' +
+      '<button class="sample" data-act="preview' +
+      index +
+      '" aria-label="试听' +
+      s.title +
+      '" aria-pressed="false">' +
+      icon('go') +
+      '</button></div>'
+    );
   }
-  if (mode === 'home') {
-    if (online) location.href = '../index.html';
-    else about();
-  } else home();
+  function filter(index) {
+    piano.stop();
+    group = index;
+    for (const [i, b] of document.querySelectorAll('.filters button').entries())
+      b.setAttribute('aria-pressed', String(i === group));
+    const list = $('.songList');
+    let picked = songs.filter((s) => !group || editions[s.id]?.[0] === group);
+    const rank = (s) => (s.id === saved.lastPiano && piano.resumeAt(s) ? -2 : order.indexOf(s.id));
+    list.innerHTML = picked
+      .sort((a, b) => rank(a) - rank(b))
+      .map(row)
+      .join('');
+    list.scrollTop = 0;
+  }
+  function open() {
+    // 返回时把刚练习的曲子放到首行，下次打开也能从原来的音继续。
+    const last = piano.lastSong();
+    if (piano.resumeAt(last)) {
+      scroll = 0;
+      if (group && editions[last.id]?.[0] !== group) group = 0;
+    }
+    display(
+      'home',
+      '<div class="brand"><div class="title"><div class="tag">TIDAL PIANO</div>' +
+        '<h1>晚安星海</h1><p>跟着亮起的琴键，弹一首喜欢的歌</p></div></div>' +
+        '<div class="collection"><div class="listHead"><h2>' +
+        icon('piano') +
+        '钢琴曲库</h2>' +
+        '<span class="progress">' +
+        (transient ? '进度仅本次有效' : '✦　已点亮 ' + piano.solved() + ' / ' + songs.length + ' 首') +
+        '</span></div>' +
+        '<div class="filters" aria-label="曲目分类">' +
+        groups.map((g, i) => btn('filter' + i, g)).join('') +
+        '</div>' +
+        '<div class="songList" tabindex="0" role="region" aria-label="选择一首歌"></div></div>',
+    );
+    filter(group);
+    $('.songList').scrollTop = scroll;
+    $('.songList').onscroll = (e) => {
+      scroll = e.target.scrollTop;
+    };
+    fit();
+  }
+  function highlight(index) {
+    if (current >= 0) {
+      const old = $('[data-act=preview' + current + ']');
+      if (old) {
+        old.innerHTML = icon('go');
+        old.setAttribute('aria-pressed', 'false');
+        old.setAttribute('aria-label', '试听' + songs[current].title);
+        old.parentElement.classList.remove('playing');
+      }
+    }
+    current = index;
+    lit = -1;
+    if (index < 0) return;
+    const button = $('[data-act=preview' + index + ']');
+    button.innerHTML = icon('pause');
+    button.setAttribute('aria-label', '停止试听' + songs[index].title);
+    button.setAttribute('aria-pressed', 'true');
+    button.parentElement.classList.add('playing');
+  }
+  function fit() {
+    box = $('.brand')?.getBoundingClientRect();
+    if (box) box.compact = $('.title').getBoundingClientRect().width < box.width * 0.8;
+  }
+  function center() {
+    if (!box) return null;
+    const { left, top, width: w, height: h } = box;
+    const compact = box.compact;
+    const r = min(w * (compact ? 0.1 : 0.16), h * (compact ? 0.21 : 0.121), 104);
+    return {
+      x: left + w * (compact ? 0.787 : 0.5) + r * 0.07 * sin(tide),
+      y: top + h * (compact ? 0.39 : 0.555) + r * 0.064 * cos(tide * 1.8),
+      r,
+    };
+  }
+  function light(key) {
+    lit = key;
+    happy = 0.22;
+  }
+  // 白键沿弧线逐个铺开，试听时按当前曲目的真实键位点亮中央八键。
+  function paint(c) {
+    if (!box) return;
+    const { left, top, width: w, height: h } = box,
+      { x, y, r } = center(),
+      t = tide;
+    const wide = box.compact;
+    c.save();
+    const span = min(w * (wide ? 0.87 : 0.89), h * 1.8, 660);
+    const size = span / 15;
+    const baseX = left + w / 2,
+      baseY = top + h * (wide ? 0.854 : 0.844);
+    const curve = (i) => baseY - size * (0.012 * i * i + 0.28 * sin(i * 0.37 + t * 0.47));
+    blob(c, x, y, r * 2.35, teal, 0.36);
+    for (let j = 0; j < 3; j++) {
+      const d = wide ? 1.43 + j * 0.09 : 1.6 + j * 0.41;
+      bell(
+        c,
+        x + (j % 2 ? 1 : -1) * r * d,
+        y + r * (0.37 * cos(t + j * 3.5) + 0.14 * j),
+        r * (0.21 + j * 0.043),
+        [rose, purple, gold][j],
+      );
+    }
+    bell(c, x, y, r, homeColor(), saved.wear, true);
+    for (let i = 0; i < 9; i++) {
+      const angle = 2.76 + i * 0.41,
+        rad = r * (1.44 + (i % 3) * 0.13);
+      const X = x + cos(angle) * rad,
+        Y = y + sin(angle) * rad * 0.77 + sin(t * 1.2 + i) * r * 0.08;
+      glyph(c, X, Y, r * (0.061 + 0.041 * cos(t * 1.7 + i)), i % 2 ? cream : teal);
+    }
+    function key(i, black) {
+      let pos = i - 7 + (black ? 0.5 : 0);
+      const bright = !black && i === (current >= 0 ? lit + 4 : floor(t * 1.36) % 14);
+      const X = baseX + size * pos,
+        Y = curve(pos);
+      c.save();
+      c.translate(X, Y);
+      c.rotate(Math.atan2(curve(pos + 0.5) - curve(pos - 0.5), size));
+      c.scale(size, size);
+      c.globalAlpha = limit((8.3 - abs(pos)) * 0.47);
+      if (bright) blob(c, 0, -0.82, 2.3, gold, 0.86);
+      const w = black ? 0.53 : 0.917,
+        h = black ? 1.42 : 2.25,
+        y = black ? -1.4 : -1.31;
+      function cap(offset, col) {
+        c.fillStyle = col;
+        c.beginPath();
+        if (c.roundRect) c.roundRect(-w / 2, y + offset, w, h, 0.115);
+        else c.rect(-w / 2, y + offset, w, h);
+        c.fill();
+      }
+      cap(black ? 0.16 : 0.21, black ? '#040e20' : bright ? '#d98b49' : '#5baac5');
+      cap(
+        bright ? 0.105 : 0,
+        fade(
+          c,
+          0,
+          y,
+          0,
+          y + h,
+          black
+            ? ['#06264a', '#204c75', '#08172d']
+            : bright
+              ? ['#ffc66c', '#fff8bb', '#ffcf75']
+              : ['#7ac9ed', '#ecffff', '#b9effc'],
+        ),
+      );
+      c.restore();
+    }
+    for (let i = 0; i < 15; i++) key(i, false);
+    for (let i = 0; i < 14; i++) if (![2, 6].includes((i + 3) % 7)) key(i, true);
+    c.restore();
+  }
+  return { open, fit, filter, highlight, center, light, paint };
+})();
+
+function home() {
+  // 从同曲邀请回到曲库后刷新，也应留在曲库，不再自动跳进最初的邀请曲目。
+  if (mode !== 'home' && location.hash.startsWith('#piano='))
+    history.replaceState(null, '', location.href.split('#')[0]);
+  musicOn = false;
+  visit = -1;
+  shine = 0;
+  if (scene !== 0) scenery(0);
+  library.open();
 }
-const wonPending = () => mode === 'play' && g.won;
-function close() {
-  closeBox();
-  if (wonPending()) home();
+function back() {
+  if (!shade.hidden) return closeBox();
+  if (mode !== 'home') home();
+  else if (online) location.href = '../index.html';
 }
 function act(key) {
   audio();
-  if (/^p[A-Z]/.test(key)) return piano.action(key);
-  if (/^level\d+$/.test(key)) return start(+key.slice(5));
-  if (/^tab\d+$/.test(key)) return atlas(+key.slice(3));
-  for (let name of ['wear', 'dye', 'buddy'])
-    if (key.startsWith(name)) return change(name, +key.slice(name.length));
+  if (key.startsWith('preview')) return piano.preview(+key.slice(7));
+  if (key.startsWith('filter')) return library.filter(+key.slice(6));
+  if (key.startsWith('p')) return piano.action(key);
+  if (mode !== 'music' && !receive) return;
   switch (key) {
-    case 'close':
-      close();
-      break;
-    case 'about':
-      about();
-      break;
-    case 'guide':
-      guide();
-      break;
-    case 'start':
-      start(nextLevel());
-      break;
-    case 'daily':
-      start(0, true);
-      break;
-    case 'atlas':
-      atlas(mode === 'play' ? st.world : floor(nextLevel() / 6));
-      break;
-    case 'next':
-      start((index + 1) % 30);
-      break;
-    case 'complete':
-      openBox(
-        'STARDUST',
-        '星海的尽头',
-        '<p>你点亮了 ' +
-          amount() +
-          ' / 30 片星海，带回 ' +
-          earned() +
-          ' 枚扇贝。<br>无论走了多远，都有一盏灯等你回来。</p>' +
-          btn('atlas', '查看旅程') +
-          btn('ocean', '去自由海', '', 'primary'),
-      );
-      break;
-    case 'undo':
-      if (undo(g)) {
-        cancelStroke();
-        tailTime = -1;
-        until = 0;
-        syncHud();
-        note(3, 3);
-      }
-      break;
-    case 'retry':
-      start(index, dayMode);
-      break;
-    case 'hint':
-      help = !help;
-      until = 0;
-      syncHud();
-      break;
-    case 'ocean':
-      openOcean();
-      break;
-    case 'scene':
-      scenery((scene + 1) % 5);
-      openOcean();
-      break;
-    case 'house':
-      house();
-      break;
-    case 'rename':
-      openBox(
-        'NAME',
-        '给水母起名',
-        '<input id="newname" aria-label="名字" maxlength="10"><p>名字只保存在当前浏览器。</p>' +
-          btn('okname', '保存名字', '', 'primary'),
-      );
-      $('#newname').value = saved.name;
-      break;
-    case 'okname':
-      saved.name = $('#newname').value.trim() || '小澜';
-      save();
-      if (mode === 'home') home();
-      house();
-      break;
-    case 'music':
-      music();
-      break;
-    case 'letters':
-      letters();
-      break;
     case 'listen':
-      music('in');
-      break;
-    case 'song':
-      music('stage');
+      music();
       break;
     case 'voice':
       instrument = (instrument + 1) % 5;
       note(instrument, 4);
       refreshMusic();
       break;
-    case 'speed':
-      tempo = tempo === 120 ? 72 : tempo + 24;
-      refreshMusic();
-      break;
     case 'example': {
-      let row = locked ? reply : layer;
+      let row = reply;
       if (row.length > 39) {
         notify('先留出 8 个音符的位置');
         break;
@@ -4780,11 +3765,11 @@ function act(key) {
       break;
     }
     case 'clear':
-      (locked ? reply : layer).length = 0;
+      reply.length = 0;
       refreshMusic();
       break;
     case 'del':
-      (locked ? reply : layer).pop();
+      reply.pop();
       refreshMusic();
       break;
     case 'toggle':
@@ -4808,180 +3793,52 @@ document.addEventListener('click', (e) => {
 });
 $('#back').onclick = back;
 $('#audio').onclick = () => {
-  if (mode === 'piano' && !saved.mute) piano.silence();
+  if (!saved.mute) piano.silence();
   saved.mute = !saved.mute;
-  if (!saved.mute) {
-    audio();
-    if (mode !== 'piano') note(0, 5);
-  }
+  if (!saved.mute) audio();
   if (bus) bus.gain.value = saved.mute ? 0 : 0.55;
   soundLabel();
   save();
 };
-$('#close').onclick = close;
+$('#close').onclick = closeBox;
 shade.onclick = (e) => {
-  if (e.target === shade) close();
+  if (e.target === shade) closeBox();
 };
 addEventListener('keydown', (e) => {
   if (e.key === 'Escape') {
-    if (!shade.hidden) close();
+    if (!shade.hidden) closeBox();
     else if (mode !== 'home') home();
+    else piano.stop();
     return;
   }
+  if (!shade.hidden || e.target.closest('input,textarea')) return;
   if (mode === 'piano') return piano.keydown(e);
-  if (e.target.closest('input,textarea,button') || !shade.hidden) return;
-  if (mode === 'play' && (e.code === 'KeyZ' || e.code === 'Backspace')) act('undo');
-  if (mode === 'play' && e.code === 'KeyR') act('retry');
-  if (mode === 'music' && e.code === 'Space') act('toggle');
-  if (mode === 'home' && e.key === 'Enter') act('pOpen');
+  if (mode === 'music' && e.code === 'Space' && !e.target.closest('button')) act('toggle');
 });
 function cancelStroke() {
-  trackLine = null;
-  strokes = null;
-  held = null;
+  strokes = activeFinger = null;
+  touches.clear();
 }
-function trace(x, y) {
-  let p = local(x, y),
-    prev = trackLine[trackLine.length - 1];
-  let d = dist(prev, p);
-  if (d < 2.2) return;
-  let left = st.quota[g.i] - g.cost[g.i] - lengthOf(trackLine);
-  if (left <= 0.01) return;
-  if (left < d) p = [lerp(prev[0], p[0], left / d), lerp(prev[1], p[1], left / d)];
-  trackLine.push(p);
-  syncHud();
-}
+// 旧音乐信仍可用手指续写，曲库中的触摸则交给原生滚动处理。
 cv.onpointerdown = (e) => {
-  if (mode === 'piano' || !shade.hidden) return;
+  if (mode !== 'music' || !shade.hidden || activeFinger !== null) return;
   audio();
-  if (cv.setPointerCapture) cv.setPointerCapture(e.pointerId);
-  let x = e.clientX,
-    y = e.clientY;
-  touches.set(e.pointerId, { x, y });
-  if (mode === 'ocean' && touches.size === 2) {
-    let [a, b] = [...touches.values()];
-    held = { two: true, span: Math.hypot(a.x - b.x, a.y - b.y) };
-    return;
-  }
-  if (touches.size > 1) return;
-  held = { id: e.pointerId, x, y, start: tide, last: tide, points: [[x, y]], distance: 0 };
-  if (mode === 'play') {
-    if (g.motion || g.won || g.met) return;
-    let p = local(x, y);
-    if (dist(p, g.p) > max(42, 23 / bounds.z)) {
-      held = null;
-      ripple(...worldPoint(g.p));
-      message('要从水母身边开始画线哦');
-      return;
-    }
-    if (st.quota[g.i] - g.cost[g.i] < 5) {
-      held = null;
-      message('潮力用尽，试试撤销或重来');
-      return;
-    }
-    trackLine = [g.p];
-    help = false;
-    until = 0;
-    syncHud();
-    return;
-  }
-  if (mode === 'music') {
-    strokes = new Set();
-    addTone(x, y);
-    return;
-  }
-  ripple(x, y);
-  note(0, limit(floor((1 - y / H) * 9), 0, 8), 0.57, x / W);
-  if (petPos && Math.hypot(x - petPos.x, y - petPos.y) < petPos.r * 1.6) {
-    happy = 1.4;
-    scatter(x, y, rose, 13);
-    note(3, 7);
-    if (mode === 'home') notify(saved.name + ' 喜欢你的轻抚', 1100);
-  }
+  cv.setPointerCapture?.(e.pointerId);
+  activeFinger = e.pointerId;
+  strokes = new Set();
+  cv.onpointermove(e);
 };
 cv.onpointermove = (e) => {
-  if (!touches.has(e.pointerId) || !held) return;
-  let x = e.clientX,
-    y = e.clientY,
-    old = touches.get(e.pointerId);
-  touches.set(e.pointerId, { x, y });
-  if (held.two) {
-    if (touches.size !== 2) return;
-    let [a, b] = [...touches.values()];
-    if (!held.trigger && held.span - Math.hypot(a.x - b.x, a.y - b.y) > 32) {
-      let u = (a.x + b.x) / 2,
-        v = (a.y + b.y) / 2;
-      held.trigger = true;
-      vortex = { x: u, y: v, spin: 0, life: 3.2 };
-      secret(2, u, v);
-    }
-    return;
-  }
-  if (e.pointerId !== held.id) return;
-  if (mode === 'play') {
-    if (trackLine) trace(x, y);
-    return;
-  }
-  if (mode === 'music') {
-    if (strokes) addTone(x, y);
-    return;
-  }
-  held.distance += Math.hypot(x - old.x, y - old.y);
-  if (tide - held.last > 0.045) {
-    held.last = tide;
-    ripple(x, y, teal, 0.47);
-    scatter(x, y, teal, 2, 0.31);
-    for (let f of fish)
-      if (Math.hypot(x - f.x, y - f.y) < 100) {
-        f.u += limit((x - old.x) * 3, -65, 65);
-        f.v += limit((y - old.y) * 3, -65, 65);
-      }
-  }
-  if (mode === 'ocean' && !held.trigger) {
-    let a = held.points,
-      last = a[a.length - 1];
-    if (dist(last, [x, y]) < 6) return;
-    a.push([x, y]);
-    if (a.length > 75) a.shift();
-    // 累积绕中心的有向角，来回涂抹不会被误识别成画圈。
-    if (a.length > 10 && held.distance > 145) {
-      let u = a.reduce((s, p) => s + p[0], 0) / a.length,
-        v = a.reduce((s, p) => s + p[1], 0) / a.length,
-        sum = 0;
-      for (let i = 1; i < a.length; i++) {
-        let b = a[i - 1][0] - u,
-          d = a[i - 1][1] - v,
-          c = a[i][0] - u,
-          f = a[i][1] - v;
-        sum += atan2(b * f - d * c, b * c + d * f);
-      }
-      if (abs(sum) > 5.15 && dist([x, y], a[0]) < 95) {
-        vortex = { x: u, y: v, spin: Math.sign(sum) * 3.2, life: 4 };
-        held.trigger = true;
-        secret(1, u, v);
-      }
-    }
-  }
+  if (e.pointerId !== activeFinger) return;
+  touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  addTone(e.clientX, e.clientY);
 };
-function up(e) {
-  touches.delete(e.pointerId);
-  if (!held) return;
-  if (held.two) {
-    held = null;
-    return;
-  }
-  if (e.pointerId !== held.id) return;
-  if (mode === 'play' && trackLine) {
-    if (e.type === 'pointerup') {
-      trace(e.clientX, e.clientY);
-      if (!launch(st, g, trackLine)) message('按住水母，向星光画出一条线');
-    }
-    cancelStroke();
-    syncHud();
-  } else cancelStroke();
-}
-cv.onpointerup = cv.onpointercancel = cv.onlostpointercapture = up;
-cv.oncontextmenu = (e) => e.preventDefault();
+cv.onpointerup =
+  cv.onpointercancel =
+  cv.onlostpointercapture =
+    (e) => {
+      if (e.pointerId === activeFinger) cancelStroke();
+    };
 let last = 0,
   measure = 0,
   slow = 0,
@@ -4994,7 +3851,7 @@ document.addEventListener('visibilitychange', () => {
   last = 0;
   touches.clear();
   cancelStroke();
-  if (document.hidden && mode === 'piano') piano.silence();
+  if (document.hidden) piano.silence();
   if (document.hidden && ac) ac.suspend().catch(() => {});
   else if (!document.hidden && ac && !saved.mute) ac.resume().catch(() => {});
 });
@@ -5015,73 +3872,19 @@ function frame(ms) {
   if (!paused) {
     tide += dt;
     happy = max(0, happy - dt);
-    if (mode === 'play') {
-      latency += dt * 131;
-      while (latency >= 1) {
-        advance(st, g, playEvent);
-        latency--;
-      }
-      if (until && tide >= until) {
-        until = 0;
-        syncHud();
-      }
-      if (winAt && tide - winAt > 2.35) finish();
-    }
-    if (
-      mode === 'ocean' &&
-      held &&
-      !held.two &&
-      !held.trigger &&
-      held.distance < 15 &&
-      tide - held.start > 0.65
-    ) {
-      held.trigger = true;
-      ripple(held.x, held.y, gold, 2.2);
-      secret(0, held.x, held.y);
-    }
-    if (mode === 'piano') piano.tick();
-    else songTick();
+    if (mode === 'music') songTick();
+    else piano.tick();
   }
   if (!paused || ms % 240 < 28) paint(paused ? 0 : dt);
   requestAnimationFrame(frame);
 }
 function paint(dt) {
-  let t = tide,
-    c = ctx,
-    narrow = isWide(),
-    px = narrow ? 0.277 * W : 0.5 * W,
-    py = narrow ? 0.43 * H : 0.445 * H;
-  petPos = null;
-  if (mode === 'home' || mode === 'ocean') {
-    let r = min(W * 0.165, H * 0.091, 114);
-    let x = px + sin(t * 0.83) * r * 0.22,
-      y = py + r * 0.119 * cos(t * 1.6);
-    if (mode === 'ocean' && touches.size) {
-      let q = [...touches.values()][0];
-      x = lerp(x, q.x, 0.33);
-      y = lerp(y, q.y, 0.37);
-    }
-    petPos = { x, y, r };
-  }
-  ocean(c, dt, petPos);
-  if (mode === 'play') paintBoard(c);
+  const t = tide,
+    c = ctx;
+  ocean(c, dt, mode === 'home' ? library.center() : null);
   if (mode === 'music') boardMusic(c);
-  if (petPos) {
-    let { x, y, r } = petPos;
-    for (let i = 0; i < 5; i++) {
-      let p = i * 1.46 + 0.42 * t;
-      bell(
-        c,
-        x + cos(p) * r * 2.22,
-        y + r * (0.26 + sin(p) * 1.45),
-        r * (0.16 + 0.068 * sin(p)),
-        dyes[i + 1],
-      );
-    }
-    if (saved.buddy) visitor(c, x - r * 1.48, y + r * 0.92, r * 0.92, saved.buddy);
-    bell(c, x, y, r, homeColor(), saved.wear, true);
-  }
-  let f = (t - visitAt) / (mode === 'play' ? 3.3 : 8);
+  if (mode === 'home') library.paint(c);
+  let f = (t - visitAt) / 8;
   if (visit > 0 && f >= 0 && f < 1) {
     let r = min(W * 0.36, H * 0.33) * (visit === 3 ? 1 : 0.65);
     visitor(c, lerp(W + 1.6 * r, -1.54 * r, f), H * (0.58 - 0.14 * sin(f * PI)), r, visit);
@@ -5102,7 +3905,7 @@ function init() {
   else if (location.hash.startsWith('#duo=')) {
     receive = checkGift(location.hash.slice(5));
     if (receive) letters();
-    else notify('音乐信不完整，可以重新创作一首');
+    else notify('音乐信不完整，请检查原链接');
   }
   requestAnimationFrame(frame);
 }

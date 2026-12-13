@@ -1,14 +1,11 @@
-let draftMode = true,
-  ac,
+let ac,
   bus,
   reverb,
-  ambient = 0,
   musicOn = false,
   stepAt = 0,
   beat = -1,
   layer = [],
   reply = [],
-  locked = false,
   instrument = 0,
   tempo = 96,
   receive = null,
@@ -66,20 +63,8 @@ function note(v, k, amp = 0.62, pan = 0.5, delay = 0) {
     o.stop(when + d + 0.05);
   }
 }
-function chord(i) {
-  [0, 2, 3, 5, 7].forEach((n, k) =>
-    note(k % 2 ? 3 : 0, min(8, n + (i % 2)), 0.54, 0.25 + 0.1 * k, k * 0.135),
-  );
-}
+// 仅从旧音乐信链接进入合奏，保留收听和回信能力。
 function songTick() {
-  if (mode !== 'music') {
-    if (tide > ambient) {
-      ambient = tide + 4.3;
-      note(1, [0, 3, 2, 4][floor(tide / 4.3) % 4], 0.19);
-      note(0, 5, 0.11, 0.62, 1.2);
-    }
-    return;
-  }
   if (musicOn && tide >= stepAt) {
     beat = (beat + 1) % 16;
     stepAt = tide + 30 / tempo;
@@ -113,7 +98,7 @@ function checkGift(raw) {
 // 链接的片段只保存两轨音符与显式填写的留言，不带昵称或本地收藏。
 function encodeSong(text) {
   let encode = (a) => a.map((q) => q.map((n) => n.toString(16)).join('')).join('');
-  const data = JSON.stringify([tempo, encode(layer), encode(reply), text, locked ? giftText : '']);
+  const data = JSON.stringify([tempo, encode(layer), encode(reply), text, giftText]);
   let token = btoa(unescape(encodeURIComponent(data)))
     .replace(/\+/g, '-')
     .replace(/\//g, '_')
@@ -124,31 +109,18 @@ function encodeSong(text) {
       : location.href.split(/[?#]/)[0];
   return root + '#duo=' + token;
 }
-// 洋流碰星的即时音高必须和寄给好友的音乐信一致。
-function stageNote([x, y], i) {
-  return [i * 2, round(8 - y * 0.019), i % 2 ? 2 : 0];
-}
-function music(src = 'draft') {
-  draftMode = src === 'draft';
-  locked = src === 'in';
-  giftText = locked ? receive.word : '';
-  if (locked) {
-    layer = receive.first.map((a) => a.slice());
-    reply = receive.answer.map((a) => a.slice());
-    tempo = receive.speed;
-    instrument = 2;
-  } else {
-    layer = src === 'stage' ? g.song.map(stageNote) : saved.draft.map((a) => a.slice());
-    reply = [];
-    instrument = 0;
-    tempo = src === 'stage' ? 96 : saved.tempo || 96;
-  }
+function music() {
+  giftText = receive.word;
+  layer = receive.first.map((a) => a.slice());
+  reply = receive.answer.map((a) => a.slice());
+  tempo = receive.speed;
+  instrument = 2;
   display(
     'music',
     '<div class="subhead"><div class="tag">OCEAN SOUND LAB</div><h2>' +
-      (locked ? '星海合奏' : '海洋音乐盒') +
+      '星海合奏' +
       '</h2><p>' +
-      (locked ? '金圈是朋友的音符，点空处加上你的声音' : '点按或滑动谱曲 · 左右是节拍，上下是音高') +
+      '金圈是朋友的音符，点空处加上你的声音' +
       '</p></div><div class="artboard"></div><div class="musictools">' +
       btn('voice', '水母琴') +
       btn('speed', '96 BPM') +
@@ -161,21 +133,16 @@ function music(src = 'draft') {
       '</div>',
   );
   beat = -1;
-  musicOn = locked || src === 'stage';
+  musicOn = true;
   stepAt = tide + 0.3;
   refreshMusic();
 }
 function refreshMusic() {
   $('[data-act=voice]').textContent = voices[instrument] + ' ›';
   $('[data-act=speed]').textContent = tempo + ' BPM';
-  $('[data-act=speed]').disabled = locked;
+  $('[data-act=speed]').disabled = true;
   $('[data-act=toggle]').innerHTML = icon(musicOn ? 'pause' : 'go') + (musicOn ? '暂停' : '播放');
-  $('[data-act=del]').disabled = !(locked ? reply : layer).length;
-  if (draftMode) {
-    saved.draft = layer.map((n) => n.slice());
-    saved.tempo = tempo;
-    save();
-  }
+  $('[data-act=del]').disabled = !reply.length;
 }
 function spot(i, k) {
   let { x, y, w, h } = bounds;
@@ -187,7 +154,7 @@ function addTone(x, y) {
     k = 8 - floor(((y - a) / h) * 9);
   if (i < 0 || i >= 16 || k < 0 || k > 8 || strokes.has(i * 9 + k)) return;
   strokes.add(i * 9 + k);
-  let row = locked ? reply : layer,
+  let row = reply,
     j = row.findIndex((v) => v[0] === i && v[1] === k);
   if (j !== -1) row.splice(j, 1);
   else if (row.length >= 48) {
@@ -242,7 +209,7 @@ function boardMusic(c) {
       let [u, p] = spot(i, k),
         col = dyes[v];
       if (i === beat) blob(c, u, p, r * 4, col, 0.67);
-      if (row === layer && locked) disk(c, u, p, r + 3, null, gold, 1.8);
+      if (row === layer) disk(c, u, p, r + 3, null, gold, 1.8);
       disk(c, u, p, r, col + 'cb', cream, 0.95);
       glyph(c, u, p, r * 0.7, '#fff');
     }
@@ -250,18 +217,6 @@ function boardMusic(c) {
   c.restore();
 }
 function letters() {
-  if (!receive) {
-    openBox(
-      'SEA MAIL',
-      '星海来信',
-      '<p>先在音乐盒里点出一段旋律，写下想说的话，再把链接发给朋友。对方可以加一轨旋律，回赠一首二重奏。</p>' +
-        btn('music', '写一封音乐信', 'music', 'primary') +
-        '<div>' +
-        btn('about', '关于与初代星海') +
-        '</div>',
-    );
-    return;
-  }
   openBox(
     'SEA MAIL',
     receive.answer.length ? '收到一首合奏' : '有人寄来一片海',
@@ -276,14 +231,14 @@ function sendPanel() {
   if (!layer.length) return notify('先点几颗星，写一小段旋律');
   openBox(
     'SEA MAIL',
-    locked ? '寄回这首合奏' : '寄一片星海',
+    '寄回这首合奏',
     '<p>对方可以打开链接听歌，再加一轨旋律。</p><textarea maxlength="42" id="words" aria-label="留言" rows="2"></textarea><small class="note">链接含音符和留言，请只发给想分享的人。</small><div class="flex">' +
       btn('copy', '复制链接', '', 'primary') +
       (navigator.share ? btn('share', '系统分享') : '') +
       btn('card', '存纪念卡') +
       '</div><div id="copyResult"></div>',
   );
-  $('#words').value = locked ? '两个人的旋律，刚刚好。' : '有一片会唱歌的海，想送给你。';
+  $('#words').value = '两个人的旋律，刚刚好。';
 }
 async function ship(action) {
   let word = $('#words').value,

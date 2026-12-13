@@ -130,6 +130,7 @@ let w,
   H,
   U,
   portrait,
+  sideways,
   t = 0,
   screen = 'garage',
   choice = 0,
@@ -140,7 +141,15 @@ let w,
   buttons = [],
   keys = {},
   fingers = {},
-  everTouch = WX || navigator.maxTouchPoints > 0;
+  everTouch = WX || navigator.maxTouchPoints > 0 || matchMedia('(pointer: coarse)').matches;
+// 松手早于下一帧时，短促的喷射点击仍要进入一次物理判定。
+const taps = new Set();
+function releaseControls() {
+  keys = {};
+  fingers = {};
+  turning = null;
+  taps.clear();
+}
 let insetX = 0,
   insetY = 0;
 const routes = [
@@ -624,26 +633,32 @@ function save() {
 }
 function resize() {
   let info = WX ? (wx.getWindowInfo ? wx.getWindowInfo() : wx.getSystemInfoSync()) : null;
-  // CSS 留出刘海和手势条，触控也必须使用同一块可见区域的坐标。
-  let view = WX ? null : canvas.getBoundingClientRect();
-  if (!WX) {
-    insetX = view.left;
-    insetY = view.top;
-  }
-  w = WX ? info.windowWidth : view.width;
-  h = WX ? info.windowHeight : view.height;
-  if (w <= 0 || h <= 0) return;
-  let wasVertical = portrait;
-  portrait = h > w * 1.05;
-  if (wasVertical !== undefined && wasVertical !== portrait) {
-    keys = {};
-    fingers = {};
-    turning = null;
+  // 始终先在物理屏幕上扣除刘海和手势条，再决定是否换轴。锁定竖屏的浏览器也能横握。
+  const box = WX
+    ? { width: info.windowWidth, height: info.windowHeight }
+    : document.body.getBoundingClientRect();
+  if (box.width <= 0 || box.height <= 0) return;
+  const rotated = !WX && everTouch && box.height > box.width;
+  const tall = !rotated && box.height > box.width * 1.05;
+  if (sideways !== undefined && (sideways !== rotated || portrait !== tall)) {
+    releaseControls();
     if (screen === 'race' || screen === 'count') {
       pausedFrom = screen;
       screen = 'pause';
       motor();
     }
+  }
+  sideways = rotated;
+  portrait = tall;
+  w = rotated ? box.height : box.width;
+  h = rotated ? box.width : box.height;
+  if (!WX) {
+    insetX = box.left;
+    insetY = box.top;
+    const stage = canvas.parentElement;
+    stage.classList.toggle('sideways', rotated);
+    stage.style.width = w + 'px';
+    stage.style.height = h + 'px';
   }
   dpr = min(
     WX ? info.pixelRatio : devicePixelRatio || 1,
@@ -880,8 +895,7 @@ function motor() {
 }
 const rivals = ['遥光', '疾雨', '雾灯', '北辰', '微澜'];
 function start() {
-  keys = {};
-  fingers = {};
+  releaseControls();
   car = cars[choice];
   slot = taken = -1;
   shield = slowField = itemCount = 0;
@@ -995,13 +1009,15 @@ function endRace() {
     tourHistory.push(position);
     tourPoints = standings[5];
   }
-  keys = {};
-  fingers = {};
+  releaseControls();
   toastEnd = 0;
   [392, 494, 587, 784].forEach((f, i) => tone(f, f, 0.5, 0.1, 'triangle', i * 0.115));
 }
 function tick(dt) {
   t += dt;
+  const gasPressed = down('gas') || taps.has('gas'),
+    nitroPressed = down('nitro') || taps.has('nitro');
+  taps.clear();
   if (screen === 'count') {
     count -= dt;
     let n = Math.ceil(count);
@@ -1009,10 +1025,10 @@ function tick(dt) {
       prevCount = n;
       tone(n > 0 ? 480 : 960, n > 0 ? 480 : 1440, n > 0 ? 0.16 : 0.52, 0.11, 'triangle');
     }
-    if (count < 0.37 && down('gas')) launch = true;
+    if (count < 0.37 && gasPressed) launch = true;
     if (count <= 0) {
       screen = 'race';
-      player.v = launch ? 17 : down('gas') || auto ? 8 : 0;
+      player.v = launch ? 17 : gasPressed || auto ? 8 : 0;
       if (launch) {
         miniTurbo = 0.88;
         comboUp('完美起跑');
@@ -1030,11 +1046,11 @@ function tick(dt) {
   cool = max(0, cool - dt);
   miniTurbo = max(0, miniTurbo - dt);
   const turn = Number(down('right')) - Number(down('left')),
-    gas = auto || down('gas'),
+    gas = auto || gasPressed,
     brake = down('brake'),
     k = point(p.d + 5).k;
   steer = mix(steer, turn, 1 - exp(-dt * (turn ? 10 : 13)));
-  if (down('nitro') && p.n >= 35 && boostTime <= 0 && cool === 0 && p.v > 6 && !brake) {
+  if (nitroPressed && p.n >= 35 && boostTime <= 0 && cool === 0 && p.v > 6 && !brake) {
     boostTime = choice === 2 ? 2.28 : 1.98;
     p.n -= 35;
     cool = 2.75;
@@ -1062,7 +1078,7 @@ function tick(dt) {
     combo = driftTime = 0;
   }
   drifting = slide;
-  if (perfect > 0 && down('gas')) {
+  if (perfect > 0 && gasPressed && !brake) {
     perfect = 0;
     miniTurbo += 0.58;
     comboUp('完美衔接');

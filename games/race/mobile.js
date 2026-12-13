@@ -1,13 +1,132 @@
 const hasLobby = () =>
   !WX && document.documentElement.hasAttribute('data-arcade') && location.protocol !== 'file:';
 const touchHelp = [
-  ['转向', '左下角按住左右键，可滑动换方向。'],
-  ['油门', '默认自动加速，刹车优先。点油门可补喷。'],
-  ['漂移', '时速超过 65，转向时用右手按住漂移。'],
-  ['出弯', '漂移 0.36 秒后松开，再点氮气双喷。'],
-  ['跳台', '蓝箭头加速，黄坡起跳，落地点油门。'],
-  ['道具', '拾取彩色补给箱，点亮后轻触使用。'],
+  ['转向', '左手按方向，滑到另一侧可以反打。'],
+  ['油门', '自动加速，左侧刹车。倒数结束前点亮起的小喷。'],
+  ['漂移', '超过 65 km/h，转向时用右手按住漂移。'],
+  ['出弯', '漂移半秒后松手，点小喷补速或点氮气双喷。'],
+  ['跳台', '黄坡落地后点小喷。手动油门也能补喷。'],
+  ['道具', '道具赛拾取补给，点右侧发光的道具。'],
 ];
+// 左侧的触区相接，手指可以贴着屏幕反打。右侧把漂移放在拇指自然落点，喷射键沿内弧排布。
+function controls() {
+  const s = clamp(0.55 / U, 0.84, 1.12);
+  const sx = 45 * s;
+  function hit(id, x, y, a, b) {
+    buttons.push({ id, x, y, a, b });
+  }
+  for (let i = 0; i < 2; i++) {
+    const id = i ? 'right' : 'left',
+      x = sx + i * 165 * s,
+      y = H - 214 * s,
+      held = down(id);
+    hit(id, x, y - 5 * s, 165 * s, 176 * s);
+    c.save();
+    c.translate(x + 82 * s, y + 79 * s);
+    c.scale(i ? s : -s, s);
+    const border = [
+      [-62, -75],
+      [54, -75],
+      [77, -52],
+      [77, 52],
+      [54, 75],
+      [-62, 75],
+      [-77, 60],
+      [-77, -60],
+    ];
+    poly(border, held ? cyan : fade(-75, 150, ['#212f52cd', '#0a1430ad']), held ? white : '#aeeffeac', 4);
+    poly(
+      [
+        [-33, -37],
+        [-4, -37],
+        [34, 0],
+        [-4, 37],
+        [-33, 37],
+        [4, 0],
+      ],
+      held ? navy : white,
+    );
+    line(-29, 60, 29, 60, held ? navy : cyan, 4);
+    c.restore();
+  }
+  const bx = sx + 10 * s,
+    by = H - 332 * s;
+  hit('brake', bx, by, 169 * s, 103 * s);
+  panel(bx, by, 169 * s, 95 * s, down('brake') ? '#ff9c9e' : '#1b142edb', '#ffabad');
+  text('刹车', bx + 84 * s, by + 47 * s, 30 * s, down('brake') ? navy : '#ffcfcb', 'center', 800);
+
+  function disc(id, dx, dy, r, label, hint, color, on, fill) {
+    const x = W - dx * s,
+      y = H - dy * s;
+    const lit = on || down(id);
+    hit(id, x - r * s, y - r * s, 2 * r * s, 2 * r * s);
+    c.save();
+    c.translate(x, y);
+    c.scale(s, s);
+    if (lit) glow(0, 0, r * 1.5, color, 0.47);
+    ellipse(0, 0, r, r, '#071027ac');
+    ellipse(
+      0,
+      0,
+      r - 7,
+      r - 7,
+      lit ? fade(-r, r * 2, [white, color, color]) : fade(-r, r * 2, ['#263555d9', '#081432a8']),
+    );
+    const arc = (rad, part, stroke, width) => {
+      c.beginPath();
+      c.arc(0, 0, rad, -PI / 2, TAU * clamp(part) - PI / 2);
+      c.lineWidth = width;
+      c.strokeStyle = stroke;
+      c.stroke();
+    };
+    arc(r - 7, 1, lit ? white : color + 'a0', 3);
+    if (fill > 0) arc(r - 4, fill, lit ? white : color, 7);
+    const ink = lit ? navy : white;
+    text(label, 0, hint ? 9 : -2, id === 'drift' ? 41 : id === 'item' ? 26 : 32, ink, 'center', 900, true);
+    if (hint) text(hint, 0, -r * 0.36, 19, lit ? navy : color, 'center', 900, true);
+    if (id === 'drift')
+      for (let i = -1; i <= 1; i++) panel(i * 16 - 6, 45, 13, 12, lit ? navy : color, null, 5);
+    c.restore();
+  }
+  const nitroReady = player.n >= 35 && !cool;
+  const launchWindow = screen === 'count' && count < 0.37;
+  const extra = perfect > 0 || launchWindow;
+  disc('drift', 143, 142, 94, '漂移', 'DRIFT', gold, drifting, drifting ? driftTime / 0.36 : 0);
+  disc(
+    'nitro',
+    135,
+    318,
+    68,
+    cool > 0 && !boosting ? cool.toFixed(1) : '氮气',
+    'N₂O',
+    nitroReady || boosting ? cyan : muted,
+    boosting,
+    boosting ? boostTime / (choice === 2 ? 2.28 : 1.98) : cool ? 1 - cool / 2.75 : player.n / 35,
+  );
+  disc(
+    'gas',
+    324,
+    135,
+    70,
+    auto || extra ? '小喷' : '油门',
+    extra ? 'GO!' : auto ? 'JET' : 'GAS',
+    extra ? gold : cyan,
+    extra,
+    launchWindow ? count / 0.37 : perfect / 0.42,
+  );
+  if (itemRace)
+    disc(
+      'item',
+      312,
+      298,
+      65,
+      slot >= 0 ? lootNames[slot] : shield > 0 ? '护盾' : slowField > 0 ? '慢时' : '道具',
+      '',
+      '#c7a9ff',
+      slot >= 0,
+      shield / 6 || slowField / 3.7,
+    );
+}
 function tallGarage() {
   const a = cars[choice],
     body = bodyColor(choice),

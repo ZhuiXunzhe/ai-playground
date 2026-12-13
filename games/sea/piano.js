@@ -18,6 +18,7 @@ const piano = (() => {
     return (instrument ||= pianoAudio.create(ac, bus));
   }
   function stop() {
+    if (playback?.kind === 'preview') library.highlight(-1);
     playback = null;
     instrument?.stop();
   }
@@ -73,7 +74,7 @@ const piano = (() => {
     });
     glowAt = pulseAt = -10;
     glowX = glowY = noteKey = null;
-    scenery(songs.indexOf(song) % areas.length);
+    scenery(songs.indexOf(song) % palettes.length);
     display(
       'piano',
       '<div class="recital"><div class="piece"><button data-act="pList" aria-label="换曲，当前曲目' +
@@ -237,7 +238,7 @@ const piano = (() => {
     }
   }
   // 触摸节奏只用于练习，回放按曲谱原时值还原。声音走音频时钟，画面慢一帧也不会改变拍速。
-  function launchPlayback(kind, automatic = false) {
+  function launchPlayback(kind, automatic = false, length = song.notes.length) {
     if (saved.mute || !ac) {
       if (automatic) {
         controls();
@@ -247,7 +248,7 @@ const piano = (() => {
       return;
     }
     if (!automatic) stop();
-    const range = kind === 'phrase' ? part[song.notes[cursor].p] : { first: 0, end: song.notes.length };
+    const range = kind === 'phrase' ? part[song.notes[cursor].p] : { first: 0, end: length };
     const { first, end } = range;
     const start = song.notes[first].t;
     playback = {
@@ -263,8 +264,10 @@ const piano = (() => {
       at: clock() + (automatic ? 1.04 : 0.08),
       paused: false,
     };
-    controls();
-    refresh();
+    if (kind !== 'preview') {
+      controls();
+      refresh();
+    }
     tick();
   }
   function pause() {
@@ -309,6 +312,11 @@ const piano = (() => {
     }
     let before = p.head;
     while (p.head + 1 < p.end && song.notes[p.head + 1].t <= here) p.head++;
+    if (p.kind === 'preview') {
+      if (before !== p.head) library.light(song.keys.indexOf(song.notes[p.head].m));
+      if (here >= p.until + 0.4 / p.spb) stop();
+      return;
+    }
     if (before !== p.head) {
       flash(song.notes[p.head].m);
       sparkle(p.head, part[song.notes[p.head].p].end === p.head + 1);
@@ -320,49 +328,25 @@ const piano = (() => {
       refresh();
     }
   }
-  function list() {
-    if (playback && !playback.paused) pause();
-    openBox(
-      'TIDAL PIANO',
-      '星海曲集',
-      '<p>已点亮 ' +
-        solved() +
-        ' / ' +
-        songs.length +
-        ' 首　·　选一首跟着光弹奏</p><div class="songList">' +
-        songs
-          .map((s, i) => {
-            const n = resumeAt(s);
-            return btn(
-              'pSong' + i,
-              '<span class="disc">' +
-                (saved.performances[s.id] ? '✦' : String(i + 1).padStart(2, '0')) +
-                '</span><span><b>' +
-                s.title +
-                '</b><small>' +
-                s.subtitle +
-                '</small></span><em>' +
-                (n
-                  ? '继续 ' + n + '/' + s.notes.length
-                  : saved.performances[s.id]
-                    ? '已点亮'
-                    : '共 ' + s.notes.length + ' 音') +
-                '</em> ›',
-              '',
-              s === song ? 'active' : '',
-            );
-          })
-          .join('') +
-        '</div>',
-    );
+  // 试听走同一套钢琴和伴奏调度，只演奏开头两句，不更改上次练习曲和存档进度。
+  function preview(index) {
+    const track = songs[index];
+    if (mode !== 'home' || !track) return;
+    if (saved.mute || !ac) return notify('请先开启声音');
+    const wasPlaying = playback && song === track;
+    stop();
+    if (wasPlaying) return;
+    song = track;
+    const end = song.notes.findIndex((n) => n.p >= 2);
+    library.highlight(index);
+    launchPlayback('preview', false, end > 0 ? end : song.notes.length);
   }
   function action(key) {
     if (key === 'pOpen') open();
-    else if (key === 'pList') list();
+    else if (key === 'pList') home();
     else if (key.startsWith('pSong')) {
       const target = songs[+key.slice(5)];
-      if (target === song && !finished()) closeBox();
-      else if (target) open(target);
+      if (target) open(target);
     } else if (key === 'pInvite') invite();
     else if (key === 'pCopy') copyInvite();
     else if (key === 'pPause') pause();
@@ -408,6 +392,7 @@ const piano = (() => {
     else notify('没有找到这首曲子，试试曲集里的其他歌吧');
   }
   function silence() {
+    if (playback?.kind === 'preview') return stop();
     if (playback && !playback.paused) pause();
     instrument?.stop();
   }
@@ -525,5 +510,18 @@ const piano = (() => {
     }
     c.restore();
   }
-  return { fromLink, action, resize, tick, paint, stop, silence, lastSong, keydown };
+  return {
+    fromLink,
+    preview,
+    resumeAt,
+    solved,
+    action,
+    resize,
+    tick,
+    paint,
+    stop,
+    silence,
+    lastSong,
+    keydown,
+  };
 })();

@@ -1,6 +1,6 @@
 # AI 游乐场
 
-[打开游乐场](https://zhuixunzhe.github.io/ai-playground/) · [初代星海](https://zhuixunzhe.github.io/ai-playground/sea/classic/)
+[打开游乐场](https://zhuixunzhe.github.io/ai-playground/)
 
 五款原创网页游戏。用手机或电脑浏览器打开就能玩，无需账号。在首页点分享图标，可以复制网址或保存二维码。
 
@@ -9,8 +9,8 @@
 | [云端急递](https://zhuixunzhe.github.io/ai-playground/cloud/) | 长按挂钩，飞到邮机下方松开 | [8 条邮路、3 首原创配乐和好友同局](games/cloud/README.md) |
 | [影子搭档](https://zhuixunzhe.github.io/ai-playground/echo/) | 让白猫进入日门，影子同时站在月台 | [18 关、薄冰与传送、最优路线回放](games/echo/README.md) |
 | [怪兽夜市](https://zhuixunzhe.github.io/ai-playground/feast/) | 看表情猜口味，在金区出餐 | [12 单挑战、星币、5 套摊位装扮](games/feast/README.md) |
-| [夜弧疾驰 2](https://zhuixunzhe.github.io/ai-playground/race/) | 漂移蓄气，出弯喷射 | [8 辆车、5 条赛道和巡回杯](games/race/README.md) |
-| [晚安星海 2](https://zhuixunzhe.github.io/ai-playground/sea/) | 跟着亮起的琴键弹一首[小星星](https://zhuixunzhe.github.io/ai-playground/sea/#piano=twinkle) | [7 首跟弹曲、30 关洋流和音乐信](games/sea/README.md) |
+| [夜弧疾驰 2](https://zhuixunzhe.github.io/ai-playground/race/) | 手机横握，左手转向，右手漂移和喷射 | [8 辆车、5 条赛道和巡回杯](games/race/README.md) |
+| [晚安星海 2](https://zhuixunzhe.github.io/ai-playground/sea/) | 试听或跟弹[茉莉花](https://zhuixunzhe.github.io/ai-playground/sea/#piano=jasmine) | [16 首钢琴曲、分句示范和伴奏回放](games/sea/README.md) |
 
 打开「游乐护照」查看每款游戏的盖章条件。可以抽一款未盖章的游戏，集齐后可保存带二维码的纪念卡。
 
@@ -35,8 +35,8 @@ flowchart LR
 ```
 
 1. 首次开发执行 `npm ci`。修改 `games/`、`lobby/` 或 `games.json` 后，运行 `npm run build`。构建器会生成页面、封面和二维码，求解影子关卡并嵌入提示路线。直接修改 `docs/` 中的文件会在下一次构建时被覆盖。
-2. 执行 `npm test` 检查游戏入口、脚本语法和二维码，核对曲谱、琴键范围和时值，并模拟解谜路径、扇贝收集和派送。仅修改某个玩法时也可单独运行 `npm run test:browser -- lobby echo` 等流程。
-3. 浏览器测试需要本机 Chrome 和与锁文件匹配的 WebKit。首次运行先执行 `npx playwright-core install webkit`。发布前执行 `npm run verify` 重建并运行全部测试。过程截图保存在 `test-results/`。赛车的比赛模拟使用 Chrome，其余四款与主页分别测试 Chrome 和 WebKit。星海的跟弹测试由海域流程载入，含一首正常时长的伴奏回放。
+2. 执行 `npm test` 检查游戏入口、脚本语法和二维码，核对曲谱、琴键范围和时值，并模拟解谜路径和派送。仅修改某个玩法时也可单独运行 `npm run test:browser -- lobby echo` 等流程。
+3. 浏览器测试需要本机 Chrome 和与锁文件匹配的 WebKit。首次运行先执行 `npx playwright-core install webkit`。发布前执行 `npm run verify` 重建并运行全部测试。过程截图保存在 `test-results/`。主页与五款游戏均在 Chrome 和 WebKit 上验证。赛车另外用 Chrome 做 80 场比赛模拟和双指操作测试。星海会逐首跟弹，并完整播放一次伴奏回放。
 4. 一并提交源码和生成的 `docs/`，GitHub Pages 使用 `main` 分支的 `/docs`。发布后核对首页、游戏、初代星海和二维码指向。换域名时同步替换源码、测试及文档中的正式网址并重建。
 
 ## 接入一款新游戏

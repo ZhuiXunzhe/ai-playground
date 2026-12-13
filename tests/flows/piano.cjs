@@ -5,7 +5,29 @@ module.exports = async function testPiano(p, engine, url) {
   const tap = (id) => p.tap('[data-act="' + id + '"]');
   const snap = (id) => p.screenshot({ path: engine + '-piano-' + id + '.jpg', quality: 96, scale: 'css' });
   await p.goto(url);
-  await tap('pOpen');
+  const count = await p.evaluate(() => pianoAudio.songs.length);
+  assert(count >= 15);
+  assert.equal(await p.locator('.songList .choose').count(), count);
+  assert.match(await p.locator('.choose').first().innerText(), /茉莉花/);
+  await snap('library');
+  // 试听从曲库就能听到，切换分类要停止，不能改变跟弹进度。
+  await tap('preview7');
+  await p.waitForSelector('.playing .sample[aria-pressed=true]');
+  await p.waitForFunction(() => happy > 0);
+  await tap('filter2');
+  assert.equal(await p.locator('.playing').count(), 0);
+  assert(await p.locator('[data-act=pSong5]').isVisible());
+  assert.equal(await p.locator('[data-act=pSong7]').count(), 0);
+  await tap('filter0');
+  assert(
+    await p.evaluate(
+      () =>
+        !saved.lastPiano &&
+        !Object.keys(saved.performances).length &&
+        !Object.keys(saved.pianoSteps).length,
+    ),
+  );
+  await tap('pSong0');
   await p.tap('.ebony');
   assert.equal(await p.innerText('.measureLabel'), '第 1 / 6 句　·　0 / 42 音');
   await p.tap('.target');
@@ -13,7 +35,7 @@ module.exports = async function testPiano(p, engine, url) {
   await p.keyboard.press('1');
   assert.equal(await p.getAttribute('.target', 'data-midi'), '67');
   await p.reload();
-  await tap('pOpen');
+  await tap('pSong0');
   assert.equal(await p.getAttribute('.target', 'data-midi'), '67');
   await tap('pPhrase');
   await p.waitForSelector('.sounding');
@@ -23,7 +45,7 @@ module.exports = async function testPiano(p, engine, url) {
   await tap('pStop');
   assert.equal(await p.evaluate(() => saved.pianoSteps.twinkle), 2);
   await tap('pList');
-  assert.equal(await p.locator('.songList button').count(), 7);
+  assert.equal(await p.locator('.songList .choose').count(), count);
   await snap('list');
   await tap('pSong5');
   assert.match(await p.innerText('.piece button'), /卡农/);
@@ -141,11 +163,11 @@ module.exports = async function testPiano(p, engine, url) {
     }
     return Object.values(saved.performances);
   });
-  assert.deepEqual(done, [1, 1, 1, 1, 1, 1, 1]);
+  assert.deepEqual(done, Array(count).fill(1));
   await p.tap('#audio');
   await p.tap('#back');
   await p.reload();
-  assert.equal(await p.evaluate(() => Object.keys(saved.performances).length), 7);
-  assert.equal(await p.evaluate(() => amount()), 0);
-  console.log(engine, '七曲跟弹、错音、断点、单句示范、完整伴奏回放、静音和同曲分享通过');
+  assert.equal(await p.evaluate(() => Object.keys(saved.performances).length), count);
+  assert.equal(await p.locator('.track .marked').count(), count);
+  console.log(engine, count, '曲跟弹、错音、断点、单句示范、完整伴奏回放、静音和同曲分享通过');
 };

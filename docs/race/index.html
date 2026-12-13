@@ -1,4 +1,21 @@
-<!doctype html><html data-arcade lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"><title>夜弧疾驰 · 世界巡回</title><style>html,body{margin:0;overflow:hidden;background:#070926;color:white;overscroll-behavior:none;-webkit-user-select:none;touch-action:none;user-select:none;-webkit-touch-callout:none}canvas{position:fixed;top:env(safe-area-inset-top,0px);left:env(safe-area-inset-left,0px);width:calc(100% - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px));height:calc(100% - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));display:block;touch-action:none}</style></head><body><canvas></canvas><script id="goal" type="application/json">null</script><script id="apex">(function () {
+<!doctype html>
+<html data-arcade lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>夜弧疾驰 · 世界巡回</title>
+<style>
+html,body{margin:0;overflow:hidden;background:#070926;color:white;overscroll-behavior:none;-webkit-user-select:none;touch-action:none;user-select:none;-webkit-touch-callout:none}
+body{position:fixed;inset:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
+main{position:absolute;top:0;left:0;transform-origin:0 0}
+main.sideways{left:100%;transform:rotate(90deg)}
+canvas{display:block;width:100%;height:100%;touch-action:none}
+#sendRace{position:absolute;inset:0;background:#030519bb;display:grid;place-items:center;color:#fff;font:16px system-ui;padding:10px;touch-action:pan-y;overflow:auto}
+#sendRace section{padding:18px;background:#101833;border:1px solid #4e648c;border-radius:20px;max-width:420px;width:100%;box-sizing:border-box;overflow:auto;touch-action:pan-y}
+#sendRace p{line-height:1.5;margin:10px 0}
+@media(max-width:360px),(max-height:360px){#sendRace section{padding:12px 16px}#sendRace p{font-size:14px;margin:5px 0}}
+</style></head>
+<body><main><canvas></canvas></main><script id="goal" type="application/json">null</script><script id="apex">(function () {
   'use strict';
   const WX = typeof wx !== 'undefined' && typeof wx.createCanvas === 'function',
     canvas = WX ? wx.createCanvas() : document.querySelector('canvas'),
@@ -131,6 +148,7 @@
     H,
     U,
     portrait,
+    sideways,
     t = 0,
     screen = 'garage',
     choice = 0,
@@ -141,7 +159,15 @@
     buttons = [],
     keys = {},
     fingers = {},
-    everTouch = WX || navigator.maxTouchPoints > 0;
+    everTouch = WX || navigator.maxTouchPoints > 0 || matchMedia('(pointer: coarse)').matches;
+  // 松手早于下一帧时，短促的喷射点击仍要进入一次物理判定。
+  const taps = new Set();
+  function releaseControls() {
+    keys = {};
+    fingers = {};
+    turning = null;
+    taps.clear();
+  }
   let insetX = 0,
     insetY = 0;
   const routes = [
@@ -626,26 +652,32 @@
   }
   function resize() {
     let info = WX ? (wx.getWindowInfo ? wx.getWindowInfo() : wx.getSystemInfoSync()) : null;
-    // CSS 留出刘海和手势条，触控也必须使用同一块可见区域的坐标。
-    let view = WX ? null : canvas.getBoundingClientRect();
-    if (!WX) {
-      insetX = view.left;
-      insetY = view.top;
-    }
-    w = WX ? info.windowWidth : view.width;
-    h = WX ? info.windowHeight : view.height;
-    if (w <= 0 || h <= 0) return;
-    let wasVertical = portrait;
-    portrait = h > w * 1.05;
-    if (wasVertical !== undefined && wasVertical !== portrait) {
-      keys = {};
-      fingers = {};
-      turning = null;
+    // 始终先在物理屏幕上扣除刘海和手势条，再决定是否换轴。锁定竖屏的浏览器也能横握。
+    const box = WX
+      ? { width: info.windowWidth, height: info.windowHeight }
+      : document.body.getBoundingClientRect();
+    if (box.width <= 0 || box.height <= 0) return;
+    const rotated = !WX && everTouch && box.height > box.width;
+    const tall = !rotated && box.height > box.width * 1.05;
+    if (sideways !== undefined && (sideways !== rotated || portrait !== tall)) {
+      releaseControls();
       if (screen === 'race' || screen === 'count') {
         pausedFrom = screen;
         screen = 'pause';
         motor();
       }
+    }
+    sideways = rotated;
+    portrait = tall;
+    w = rotated ? box.height : box.width;
+    h = rotated ? box.width : box.height;
+    if (!WX) {
+      insetX = box.left;
+      insetY = box.top;
+      const stage = canvas.parentElement;
+      stage.classList.toggle('sideways', rotated);
+      stage.style.width = w + 'px';
+      stage.style.height = h + 'px';
     }
     dpr = min(
       WX ? info.pixelRatio : devicePixelRatio || 1,
@@ -899,8 +931,7 @@
   }
   const rivals = ['遥光', '疾雨', '雾灯', '北辰', '微澜'];
   function start() {
-    keys = {};
-    fingers = {};
+    releaseControls();
     car = cars[choice];
     slot = taken = -1;
     shield = slowField = itemCount = 0;
@@ -1014,13 +1045,15 @@
       tourHistory.push(position);
       tourPoints = standings[5];
     }
-    keys = {};
-    fingers = {};
+    releaseControls();
     toastEnd = 0;
     [392, 494, 587, 784].forEach((f, i) => tone(f, f, 0.5, 0.1, 'triangle', i * 0.115));
   }
   function tick(dt) {
     t += dt;
+    const gasPressed = down('gas') || taps.has('gas'),
+      nitroPressed = down('nitro') || taps.has('nitro');
+    taps.clear();
     if (screen === 'count') {
       count -= dt;
       let n = Math.ceil(count);
@@ -1028,10 +1061,10 @@
         prevCount = n;
         tone(n > 0 ? 480 : 960, n > 0 ? 480 : 1440, n > 0 ? 0.16 : 0.52, 0.11, 'triangle');
       }
-      if (count < 0.37 && down('gas')) launch = true;
+      if (count < 0.37 && gasPressed) launch = true;
       if (count <= 0) {
         screen = 'race';
-        player.v = launch ? 17 : down('gas') || auto ? 8 : 0;
+        player.v = launch ? 17 : gasPressed || auto ? 8 : 0;
         if (launch) {
           miniTurbo = 0.88;
           comboUp('完美起跑');
@@ -1049,11 +1082,11 @@
     cool = max(0, cool - dt);
     miniTurbo = max(0, miniTurbo - dt);
     const turn = Number(down('right')) - Number(down('left')),
-      gas = auto || down('gas'),
+      gas = auto || gasPressed,
       brake = down('brake'),
       k = point(p.d + 5).k;
     steer = mix(steer, turn, 1 - exp(-dt * (turn ? 10 : 13)));
-    if (down('nitro') && p.n >= 35 && boostTime <= 0 && cool === 0 && p.v > 6 && !brake) {
+    if (nitroPressed && p.n >= 35 && boostTime <= 0 && cool === 0 && p.v > 6 && !brake) {
       boostTime = choice === 2 ? 2.28 : 1.98;
       p.n -= 35;
       cool = 2.75;
@@ -1082,7 +1115,7 @@
       combo = driftTime = 0;
     }
     drifting = slide;
-    if (perfect > 0 && down('gas')) {
+    if (perfect > 0 && gasPressed && !brake) {
       perfect = 0;
       miniTurbo += 0.58;
       comboUp('完美衔接');
@@ -2702,13 +2735,146 @@ void main(){
   const hasLobby = () =>
     !WX && document.documentElement.hasAttribute('data-arcade') && location.protocol !== 'file:';
   const touchHelp = [
-    ['转向', '左下角按住左右键，可滑动换方向。'],
-    ['油门', '默认自动加速，刹车优先。点油门可补喷。'],
-    ['漂移', '时速超过 65，转向时用右手按住漂移。'],
-    ['出弯', '漂移 0.36 秒后松开，再点氮气双喷。'],
-    ['跳台', '蓝箭头加速，黄坡起跳，落地点油门。'],
-    ['道具', '拾取彩色补给箱，点亮后轻触使用。'],
+    ['转向', '左手按方向，滑到另一侧可以反打。'],
+    ['油门', '自动加速，左侧刹车。倒数结束前点亮起的小喷。'],
+    ['漂移', '超过 65 km/h，转向时用右手按住漂移。'],
+    ['出弯', '漂移半秒后松手，点小喷补速或点氮气双喷。'],
+    ['跳台', '黄坡落地后点小喷。手动油门也能补喷。'],
+    ['道具', '道具赛拾取补给，点右侧发光的道具。'],
   ];
+  // 左侧的触区相接，手指可以贴着屏幕反打。右侧把漂移放在拇指自然落点，喷射键沿内弧排布。
+  function controls() {
+    const s = clamp(0.55 / U, 0.84, 1.12);
+    const sx = 45 * s;
+    function hit(id, x, y, a, b) {
+      buttons.push({ id, x, y, a, b });
+    }
+    for (let i = 0; i < 2; i++) {
+      const id = i ? 'right' : 'left',
+        x = sx + i * 165 * s,
+        y = H - 214 * s,
+        held = down(id);
+      hit(id, x, y - 5 * s, 165 * s, 176 * s);
+      c.save();
+      c.translate(x + 82 * s, y + 79 * s);
+      c.scale(i ? s : -s, s);
+      const border = [
+        [-62, -75],
+        [54, -75],
+        [77, -52],
+        [77, 52],
+        [54, 75],
+        [-62, 75],
+        [-77, 60],
+        [-77, -60],
+      ];
+      poly(
+        border,
+        held ? cyan : fade(-75, 150, ['#212f52cd', '#0a1430ad']),
+        held ? white : '#aeeffeac',
+        4,
+      );
+      poly(
+        [
+          [-33, -37],
+          [-4, -37],
+          [34, 0],
+          [-4, 37],
+          [-33, 37],
+          [4, 0],
+        ],
+        held ? navy : white,
+      );
+      line(-29, 60, 29, 60, held ? navy : cyan, 4);
+      c.restore();
+    }
+    const bx = sx + 10 * s,
+      by = H - 332 * s;
+    hit('brake', bx, by, 169 * s, 103 * s);
+    panel(bx, by, 169 * s, 95 * s, down('brake') ? '#ff9c9e' : '#1b142edb', '#ffabad');
+    text('刹车', bx + 84 * s, by + 47 * s, 30 * s, down('brake') ? navy : '#ffcfcb', 'center', 800);
+
+    function disc(id, dx, dy, r, label, hint, color, on, fill) {
+      const x = W - dx * s,
+        y = H - dy * s;
+      const lit = on || down(id);
+      hit(id, x - r * s, y - r * s, 2 * r * s, 2 * r * s);
+      c.save();
+      c.translate(x, y);
+      c.scale(s, s);
+      if (lit) glow(0, 0, r * 1.5, color, 0.47);
+      ellipse(0, 0, r, r, '#071027ac');
+      ellipse(
+        0,
+        0,
+        r - 7,
+        r - 7,
+        lit ? fade(-r, r * 2, [white, color, color]) : fade(-r, r * 2, ['#263555d9', '#081432a8']),
+      );
+      const arc = (rad, part, stroke, width) => {
+        c.beginPath();
+        c.arc(0, 0, rad, -PI / 2, TAU * clamp(part) - PI / 2);
+        c.lineWidth = width;
+        c.strokeStyle = stroke;
+        c.stroke();
+      };
+      arc(r - 7, 1, lit ? white : color + 'a0', 3);
+      if (fill > 0) arc(r - 4, fill, lit ? white : color, 7);
+      const ink = lit ? navy : white;
+      text(
+        label,
+        0,
+        hint ? 9 : -2,
+        id === 'drift' ? 41 : id === 'item' ? 26 : 32,
+        ink,
+        'center',
+        900,
+        true,
+      );
+      if (hint) text(hint, 0, -r * 0.36, 19, lit ? navy : color, 'center', 900, true);
+      if (id === 'drift')
+        for (let i = -1; i <= 1; i++) panel(i * 16 - 6, 45, 13, 12, lit ? navy : color, null, 5);
+      c.restore();
+    }
+    const nitroReady = player.n >= 35 && !cool;
+    const launchWindow = screen === 'count' && count < 0.37;
+    const extra = perfect > 0 || launchWindow;
+    disc('drift', 143, 142, 94, '漂移', 'DRIFT', gold, drifting, drifting ? driftTime / 0.36 : 0);
+    disc(
+      'nitro',
+      135,
+      318,
+      68,
+      cool > 0 && !boosting ? cool.toFixed(1) : '氮气',
+      'N₂O',
+      nitroReady || boosting ? cyan : muted,
+      boosting,
+      boosting ? boostTime / (choice === 2 ? 2.28 : 1.98) : cool ? 1 - cool / 2.75 : player.n / 35,
+    );
+    disc(
+      'gas',
+      324,
+      135,
+      70,
+      auto || extra ? '小喷' : '油门',
+      extra ? 'GO!' : auto ? 'JET' : 'GAS',
+      extra ? gold : cyan,
+      extra,
+      launchWindow ? count / 0.37 : perfect / 0.42,
+    );
+    if (itemRace)
+      disc(
+        'item',
+        312,
+        298,
+        65,
+        slot >= 0 ? lootNames[slot] : shield > 0 ? '护盾' : slowField > 0 ? '慢时' : '道具',
+        '',
+        '#c7a9ff',
+        slot >= 0,
+        shield / 6 || slowField / 3.7,
+      );
+  }
   function tallGarage() {
     const a = cars[choice],
       body = bodyColor(choice),
@@ -3150,7 +3316,16 @@ void main(){
       900,
       true,
     );
-    text('0' + (choice + 1) + '   /   08', bx - 51, y + 34, 20, white, 'right', 800, true);
+    text(
+      sideways ? '请横握手机' : '0' + (choice + 1) + '   /   08',
+      bx - 51,
+      y + 34,
+      sideways ? 25 : 20,
+      white,
+      'right',
+      800,
+      true,
+    );
     let ww = bx - m - 38;
     if (compact) {
       button('sky', bx - 392, H - 272, 157, 68, sunset ? '落日光线' : '原景光线', false, 24);
@@ -3452,42 +3627,6 @@ void main(){
       25,
     );
   }
-  function controls() {
-    let m = 58,
-      y = H - 168;
-    function ctl(id, x, y, w, h, title, hint, clr) {
-      let hit = down(id) && !(id === 'nitro' && !boosting),
-        active = (id === 'nitro' && boosting) || (id === 'drift' && drifting);
-      buttons.push({ id, x, y, a: w, b: h });
-      panel(x, y, w, h, hit || active ? clr : '#0b102aac', clr, 14);
-      text(
-        title,
-        x + w * 0.5,
-        y + h * (everTouch ? 0.5 : 0.423),
-        title.length === 1 ? 51 : 26,
-        hit || active ? navy : white,
-        'center',
-        900,
-        true,
-      );
-      if (!everTouch) text(hint, x + w * 0.5, y + h * 0.79, 15, hit || active ? navy : clr, 'center');
-    }
-    ctl('left', m, y, 128, 120, '‹', 'A', cyan);
-    ctl('right', m + 139, y, 128, 120, '›', 'D', cyan);
-    ctl('brake', W - m - 372, y + 18, 108, 102, '刹车', 'S', '#ff898c');
-    ctl('drift', W - m - 252, y, 120, 120, '漂移', 'SPACE', gold);
-    ctl('gas', W - m - 120, y - 9, 120, 129, '油门', 'W', cyan);
-    ctl(
-      'nitro',
-      W - m - 223,
-      y - 104,
-      212,
-      80,
-      boosting ? '喷射中' : cool > 0 ? '冷却中' : '氮气',
-      'SHIFT',
-      boosting || player.n >= 35 ? cyan : '#8896b6',
-    );
-  }
   function raceStatus(p) {
     return air
       ? '腾空 ' + air.toFixed(1) + 'm'
@@ -3529,11 +3668,22 @@ void main(){
     );
     text(trial ? '计时' : '/ 06', margin + 99, Y + 52, 26, muted, 'left', 800, true);
     panel(margin + 182, Y, 208, 86, '#161834db');
-    text('圈数   ' + lap + ' / ' + laps, margin + 214, Y + 23, 19, cyan);
+    text('圈数   ' + lap + ' / ' + laps, margin + 214, Y + 23, everTouch ? 23 : 19, cyan);
     text(clock(time), margin + 212, Y + 57, 30, white, 'left', 800, true);
     panel(margin, Y + 94, 214, 174, '#040b2380', null, 10);
     mapTrack(margin + 18, Y + 108, 179, true);
-    button('camera', W - (WX ? 495 : 296), Y + 3, 132, 73, '视角 ' + (cameraMode + 1), false, 22);
+    const toolRight = W - (WX ? 258 : 57);
+    const toolSize = everTouch ? 93 : 73;
+    button(
+      'camera',
+      toolRight - (everTouch ? 264 : 239),
+      Y,
+      everTouch ? 148 : 132,
+      toolSize,
+      '视角 ' + (cameraMode + 1),
+      false,
+      everTouch ? 26 : 22,
+    );
     if (tour || trial) {
       panel(margin + 214, Y + 97, 155, 42, '#101530be');
       text(
@@ -3546,17 +3696,26 @@ void main(){
       );
     }
     if (chainLife > 0) {
-      panel(W - 245, Y + 98, 191, 49, '#0a0e22ba');
-      text('连击   × ' + chain, W - 150, Y + 121, 22, gold, 'center', 900, true);
-      rect(W - 241, Y + 146, (180 * chainLife) / 3.4, 3, gold);
+      panel(W - 245, Y + 106, 191, 49, '#0a0e22ba');
+      text('连击   × ' + chain, W - 150, Y + 129, 22, gold, 'center', 900, true);
+      rect(W - 241, Y + 154, (180 * chainLife) / 3.4, 3, gold);
     }
-    button('pause', W - (WX ? 352 : 151), Y + 3, 94, 73, 'Ⅱ', false, 25);
+    button(
+      'pause',
+      toolRight - (everTouch ? 105 : 94),
+      Y,
+      everTouch ? 105 : 94,
+      toolSize,
+      'Ⅱ',
+      false,
+      everTouch ? 32 : 25,
+    );
     let x = W / 2,
       y = H - 47;
     panel(x - 184, y - 93, 368, 130, '#080e29de', '#414b70', 22);
-    text(Math.round(p.v * 3.6), x - 19, y - 46, 74, boosting ? cyan : white, 'right', 900, true);
-    text('KM/H', x - 3, y - 31, 18, muted, 'left', 700, true);
-    text('G ' + gear, x - 3, y - 64, 19, cyan, 'left', 900, true);
+    text(Math.round(p.v * 3.6), x - 34, y - 46, 74, boosting ? cyan : white, 'right', 900, true);
+    text('KM/H', x - 18, y - 31, 18, muted, 'left', 700, true);
+    text('G ' + gear, x - 18, y - 64, 19, cyan, 'left', 900, true);
     for (let i = 0; i < 30; i++) {
       panel(
         x - 151 + 10 * i,
@@ -3569,12 +3728,13 @@ void main(){
       );
     }
     rect(x - 47, y + 5, 2, 19, white);
-    text('N₂O  ' + floor(p.n) + '%', x + 146, y - 31, 17, cyan, 'right');
+    text('N₂O  ' + floor(p.n) + '%', x + 154, y - 31, everTouch ? 19 : 17, cyan, 'right');
     if (screen !== 'count') {
       let status = raceStatus(p);
-      text(status, x + 146, y - 63, 16, drifting ? gold : cyan, 'right', 900, true);
+      text(status, x + 146, y - 63, everTouch ? 19 : 16, drifting ? gold : cyan, 'right', 900, true);
     }
     let progress = clamp(p.d / total);
+    if (everTouch) panel(W * 0.38 - 12, 30, W * 0.24 + 24, 68, '#081027a8');
     rect(W * 0.38, 42, W * 0.24, 4, '#727296');
     rect(W * 0.38, 42, W * 0.24 * progress, 4, cyan);
     for (let i = 1; i < laps; i++) rect(W * (0.38 + (0.24 * i) / laps), 37, 2, 14, white);
@@ -3585,7 +3745,7 @@ void main(){
         '%',
       W * 0.5,
       71,
-      17,
+      everTouch ? 21 : 17,
       sameRace() ? gold : white,
       'center',
     );
@@ -3595,7 +3755,7 @@ void main(){
       panel(xx - 84, 104, 168, 49, '#090d29cc');
       text(k > 0 ? '右弯   ›››' : '‹‹‹   左弯', xx, 129, 23, gold, 'center', 900, true);
     }
-    if (itemRace) {
+    if (itemRace && !everTouch) {
       let value =
         shield > 0
           ? '护盾 ' + shield.toFixed(1)
@@ -3631,12 +3791,16 @@ void main(){
         900,
         true,
       );
-      panel(W / 2 - 234, H * 0.497, 468, 44, '#090e2bdc');
+      panel(W / 2 - 211, H * 0.497, 422, 44, '#090e2bdc');
       text(
-        auto ? '自动油门已开   ·   转向时按住漂移' : '按住油门起步   ·   转向时按住漂移',
+        auto
+          ? everTouch
+            ? '左手转向  ·  右手漂移  ·  亮起点小喷'
+            : '自动油门已开   ·   转向时按住漂移'
+          : '按住油门起步   ·   转向时按住漂移',
         W / 2,
         H * 0.527,
-        20,
+        everTouch ? 22 : 20,
         cyan,
         'center',
       );
@@ -3783,6 +3947,15 @@ void main(){
         true,
       );
     } else if (screen === 'pause') {
+      if (everTouch) {
+        panel(x - 306, y - 279, 612, 558, '#0b112ef5', '#5b6795');
+        text('暂停比赛', x, y - 209, 44, white, 'center');
+        button('resume', x - 216, y - 149, 432, 93, '继续驾驶', true, 29);
+        button('retry', x - 216, y - 42, 432, 81, '重新开始', false, 26);
+        button('garage', x - 216, y + 54, 432, 81, '返回选车', false, 26);
+        button('sound', x - 216, y + 150, 432, 81, quiet ? '声音 关' : '声音 开', false, 26);
+        return;
+      }
       panel(x - 270, y - 239, 540, 478, '#0b112ef5', '#5b6795');
       text('暂停比赛', x, y - 174, 38, white, 'center');
       button('resume', x - 184, y - 108, 368, 64, '继续驾驶', true);
@@ -3826,11 +3999,11 @@ void main(){
       buttons = [];
       modal();
     }
-    if (toastEnd > t) {
+    if (toastEnd > t && screen !== 'pause') {
       let x = W / 2,
         y = screen === 'race' ? (portrait ? H * 0.24 : H * 0.275) : H * 0.1;
       panel(x - 258, y - 26, 516, 52, '#060824ec');
-      text(toast, x, y, portrait ? 26 : 22, white, 'center', 800, true);
+      text(toast, x, y, portrait || everTouch ? 26 : 22, white, 'center', 800, true);
     }
     hudDraw();
   }
@@ -3957,10 +4130,8 @@ void main(){
     if (withTime) link.search = new URLSearchParams(challengeInfo()).toString();
     const overlay = document.createElement('div');
     overlay.id = 'sendRace';
-    overlay.style.cssText =
-      'position:fixed;inset:0;background:#030519bb;display:grid;place-items:center;color:#fff;font:16px system-ui;z-index:9;padding:18px;touch-action:pan-y';
     overlay.innerHTML =
-      '<section style="padding:22px;background:#101833;border:1px solid #4e648c;border-radius:20px;max-width:390px;width:100%;max-height:85vh;box-sizing:border-box;overflow:auto;touch-action:pan-y"><strong style="display:block;color:#53ffe9;font-size:20px"></strong><p style="line-height:1.6;margin:12px 0"></p><input readonly aria-label="分享链接" style="width:100%;box-sizing:border-box;border-radius:7px;font-size:16px;user-select:text;-webkit-user-select:text;background:#020b20;border:1px solid #44557e;color:#fff;padding:12px"><div style="display:flex;gap:9px;flex-wrap:wrap;margin-top:15px"></div></section>';
+      '<section><strong style="display:block;color:#53ffe9;font-size:20px"></strong><p></p><input readonly aria-label="分享链接" style="width:100%;box-sizing:border-box;border-radius:7px;font-size:16px;user-select:text;-webkit-user-select:text;background:#020b20;border:1px solid #44557e;color:#fff;padding:12px"><div style="display:flex;gap:9px;flex-wrap:wrap;margin-top:12px"></div></section>';
     let panel = overlay.querySelector('section'),
       msg = panel.querySelector('p'),
       field = panel.querySelector('input');
@@ -4017,8 +4188,21 @@ void main(){
       });
     add('保存离线版', () => exportRace(withTime));
     add('返回游戏', close);
-    document.body.append(overlay);
+    canvas.parentElement.append(overlay);
+    // 触屏会把打开面板那一指的合成 click 发给下方的新按钮。只接受在面板内起手的点击或键盘激活。
+    let engaged = false;
+    overlay.addEventListener(
+      'click',
+      (e) => {
+        if (!engaged && e.detail) {
+          e.preventDefault();
+          e.stopPropagation();
+        }
+      },
+      true,
+    );
     overlay.onpointerdown = (e) => {
+      engaged = true;
       if (e.target === overlay) close();
     };
     document.addEventListener('keydown', dismiss);
@@ -4045,8 +4229,7 @@ void main(){
     if (screen !== 'count' && screen !== 'race') return;
     pausedFrom = screen;
     screen = 'pause';
-    keys = {};
-    fingers = {};
+    releaseControls();
     motor();
     draw();
   }
@@ -4059,8 +4242,7 @@ void main(){
     if (id === 'resume') screen = pausedFrom;
     if (id === 'garage') {
       screen = 'garage';
-      keys = {};
-      fingers = {};
+      releaseControls();
       toastEnd = 0;
     }
     if (id === 'help') screen = 'help';
@@ -4144,9 +4326,10 @@ void main(){
       delete fingers[id];
       return;
     }
-    let X = (x - insetX) / U,
-      Y = (y - insetY) / U;
-    let b = buttons.find((q) => X >= q.x && X <= q.x + q.a && Y >= q.y && Y <= q.y + q.b);
+    // 与画布绕左上角顺时针旋转的矩阵互逆，按手指编号独立处理，转向不打断漂移。
+    const X = (sideways ? y - insetY : x - insetX) / U,
+      Y = (sideways ? h - (x - insetX) : y - insetY) / U;
+    const b = buttons.find((q) => X >= q.x && X <= q.x + q.a && Y >= q.y && Y <= q.y + q.b);
     if (screen === 'garage') {
       if (phase === 'down' && !b && (portrait ? Y < H - 740 : X < W * 0.61))
         turning = { id, x: X, angle: garageAngle };
@@ -4157,6 +4340,7 @@ void main(){
     }
     if (phase === 'move' && !fingers[id]) return;
     if (b && driveKeys.includes(b.id)) {
+      if (b.id !== fingers[id] && (b.id === 'nitro' || b.id === 'gas')) taps.add(b.id);
       fingers[id] = b.id;
       return;
     }
@@ -4192,7 +4376,11 @@ void main(){
     canvas.addEventListener('pointerdown', (e) => {
       e.preventDefault();
       unlock();
-      if (e.pointerType !== 'mouse') everTouch = true;
+      if (e.pointerType !== 'mouse' && !everTouch) {
+        everTouch = true;
+        resize();
+        draw();
+      }
       canvas.setPointerCapture(e.pointerId);
       pointer(e.pointerId, e.clientX, e.clientY, 'down');
     });

@@ -1,3 +1,14 @@
+const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]),
+  lerp = (a, b, t) => a + (b - a) * t,
+  limit = (x, a = 0, b = 1) => Math.max(a, Math.min(x, b));
+// 同一组琴键在不同曲目下有各自的海水与珊瑚配色。
+const palettes = [
+  ['#74f9ef', '#2175aa', '#08306a', '#070f30', '#24cdbf', '#9e82ff'],
+  ['#ffb6bf', '#a25391', '#542968', '#170f38', '#ff749a', '#ffbc70'],
+  ['#b3b6ff', '#4855c3', '#242581', '#0b0e38', '#8eabff', '#f588ff'],
+  ['#ffdb91', '#167f84', '#075462', '#061933', '#61ebac', '#ffbb58'],
+  ['#96ffe3', '#165780', '#142054', '#0b0a35', '#5bfde0', '#bd90ff'],
+];
 const $ = (s) => document.querySelector(s),
   cv = $('#water'),
   ctx = cv.getContext('2d', { alpha: false });
@@ -145,7 +156,7 @@ function kelp(c, x, y, h, col, rr) {
 }
 function scenery(id) {
   scene = id;
-  let [, , accent, top, mid, deep, leaf, petal] = areas[id],
+  let [accent, top, mid, deep, leaf, petal] = palettes[id],
     rr = rand(380 + id),
     c = (far = surface());
   near = surface();
@@ -346,7 +357,7 @@ function scatter(x, y, col, n = 15, v = 1) {
   if (particles.length > 240) particles.splice(0, particles.length - 240);
 }
 function fauna(c, dt, center) {
-  const cols = areas[scene],
+  const cols = palettes[scene],
     num = low ? 16 : fish.length;
   for (let i = 0; i < num; i++) {
     let f = fish[i],
@@ -378,13 +389,6 @@ function fauna(c, dt, center) {
         dy += b * k;
       }
     }
-    if (vortex) {
-      let a = f.x - vortex.x,
-        b = f.y - vortex.y,
-        l = limit(vortex.life);
-      dx = lerp(dx, -a * 2 - b * vortex.spin, l);
-      dy = lerp(dy, -b * 2 + a * vortex.spin, l);
-    }
     f.u = lerp(f.u, dx, dt * 2.9);
     f.v = lerp(f.v, dy, dt * 2.9);
     f.x += f.u * dt;
@@ -393,8 +397,8 @@ function fauna(c, dt, center) {
     c.translate(f.x, f.y);
     c.rotate(atan2(f.v, f.u));
     let r = f.r;
-    c.globalAlpha = mode === 'play' ? 0.31 : 0.67;
-    c.fillStyle = k === 0 ? cols[2] : k === 1 ? cols[6] : cols[7];
+    c.globalAlpha = mode === 'home' ? 0.42 : 0.67;
+    c.fillStyle = k === 0 ? cols[0] : k === 1 ? cols[4] : cols[5];
     let color = c.fillStyle;
     oval(c, 0, 0, r, r * 0.39, 0, color);
     c.beginPath();
@@ -473,10 +477,6 @@ function ocean(c, dt, center) {
   c.restore();
   fauna(c, dt, center);
   c.drawImage(near.canvas, -6 * R + sin(t * 0.39) * 4 * R, cos(t * 0.62) * 3 * R, W + 12 * R, H + 5 * R);
-  if (mode === 'play') {
-    c.fillStyle = '#00062465';
-    c.fillRect(0, 0, W, H);
-  }
 }
 function after(c, dt) {
   c.save();
@@ -489,17 +489,6 @@ function after(c, dt) {
     disk(c, f.x, f.y, r * 0.83, null, f.col + 'aa', 0.65 * R);
   }
   rings = rings.filter((f) => f.time < 1);
-  if (vortex) {
-    let { x, y, spin, life } = vortex;
-    for (let i = 0; i < 84; i++) {
-      let a = i * 2.4 + spin * tide * 1.7,
-        r = (i % 21) * R * 5;
-      c.globalAlpha = limit(life) * 0.72;
-      disk(c, x + cos(a) * r, y + sin(a) * r, 1.6 * R, i % 3 ? teal : cream);
-    }
-    vortex.life -= dt;
-    if (vortex.life < 0) vortex = null;
-  }
   for (let f of particles) {
     f.l -= dt * 0.74;
     f.x += f.u * dt;

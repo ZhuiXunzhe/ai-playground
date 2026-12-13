@@ -16,7 +16,7 @@ const pianoAudio = (() => {
     e: 76,
   };
   const leftHand = new Map();
-  function score(id, title, subtitle, bpm, first, phrases, chords) {
+  function score(id, title, subtitle, bpm, first, phrases, chords, meter) {
     const white = Object.values(midi);
     const keys = white.slice(white.indexOf(midi[first]), white.indexOf(midi[first]) + 8);
     const notes = [];
@@ -29,7 +29,7 @@ const pianoAudio = (() => {
         t += d;
       }
     });
-    leftHand.set(id, arrange(id, chords.split(' '), t));
+    leftHand.set(id, arrange(id, chords.split(' '), t, meter));
     return { id, title, subtitle, bpm, keys, notes, duration: t };
   }
 
@@ -48,13 +48,15 @@ const pianoAudio = (() => {
     G4: [31, 43, 50, 60, 62],
     D7: [38, 45, 54, 60, 62],
   };
-  function arrange(id, progression, end) {
+  // 先唱弱起，再让低音落在第一个重拍。手动划分的跟弹乐句不必和换和弦的位置一致。
+  function arrange(id, progression, end, { beats = 2, pickup = 0 } = {}) {
     const events = [];
-    const triple = id === 'birthday',
-      largo = id === 'canon' || id === 'home';
+    const largo = id === 'canon' || id === 'home' || id === 'farewell';
     for (let i = 0; i < progression.length; i++) {
-      const start = triple ? 1 + 3 * i : 2 * i;
       const last = i === progression.length - 1;
+      // 这两首三拍子在末小节第二拍才回到主音，终止和弦也跟着晚一拍。
+      const resolve = last && (id === 'newyear' || id === 'lullaby');
+      const start = pickup + beats * i + (resolve ? 1 : 0);
       const pitches = voicings[progression[i]];
       function add(offset, index, length, gain) {
         if (start + offset < end)
@@ -68,17 +70,36 @@ const pianoAudio = (() => {
         add(0.1875, 3, 1.8, 0.3);
         continue;
       }
-      if (triple) {
+      if (id === 'row') {
+        // 六八拍的两个重音一高一低，划到三连音时不与主旋律争拍。
+        add(0, 0, 1.4, 0.55);
+        add(1, 2, 0.54, 0.26);
+        add(1.5, 1, 1.25, 0.43);
+        add(2.5, 3, 0.48, 0.26);
+      } else if (id === 'lullaby') {
+        add(0, 0, 2.7, 0.49);
+        add(0.5, 1, 1.9, 0.3);
+        add(1, 2, 1.4, 0.37);
+        add(1.5, 3, 1.1, 0.23);
+        add(2, 2, 0.9, 0.27);
+        add(2.5, 1, 0.7, 0.24);
+      } else if (beats === 3) {
         add(0, 0, 2.4, 0.57);
         add(1, 1, 0.95, 0.39);
         add(1, 2, 0.91, 0.29);
         add(2, 2, 0.65, 0.28);
         if (i % 2 === 0) add(2, 3, 0.66, 0.2);
-      } else if (id === 'jingle' || id === 'tigers') {
+      } else if (['jingle', 'tigers', 'bee', 'susanna'].includes(id)) {
         add(0, i % 2 === 0 ? 0 : 1, 0.92, 0.5);
         add(1, 2, 0.66, 0.38);
         add(1, 3, 0.63, 0.24);
-      } else if (id === 'joy') {
+      } else if (id === 'spring') {
+        add(0, 0, 0.68, 0.54);
+        add(0, 2, 0.52, 0.29);
+        add(0.5, 1, 0.36, 0.36);
+        add(1, 2, 0.47, 0.41);
+        add(1.5, 1, 0.33, 0.34);
+      } else if (id === 'joy' || id === 'london') {
         add(0, 0, 1.77, 0.51);
         add(0.5, 1, 1.25, 0.32);
         add(1, 2, 0.86, 0.37);
@@ -143,6 +164,7 @@ const pianoAudio = (() => {
       'g',
       ['g0.75 g0.25 a g C b2', 'g0.75 g0.25 a g D C2', 'g0.75 g0.25 G E C b a', 'F0.75 F0.25 E C D C2'],
       'C G7 G7 C C F G7 C',
+      { beats: 3, pickup: 1 },
     ),
     score(
       'jingle',
@@ -184,6 +206,133 @@ const pianoAudio = (() => {
         'D1.5 E0.5 D1.5 C0.5 C4',
       ],
       'C Cg Am F Dm Cg G4 G C Ce Am F Dm G7 C C',
+    ),
+    score(
+      'jasmine',
+      '茉莉花',
+      '江苏民歌 · 五声旋律节选',
+      88,
+      'C',
+      [
+        'E E0.5 G0.5 A0.5 c0.5 c0.5 A0.5',
+        'G G0.5 A0.5 G2',
+        'E E0.5 G0.5 A0.5 c0.5 c0.5 A0.5',
+        'G G0.5 A0.5 G2',
+        'G G G E0.5 G0.5 A A G2',
+        'E E0.5 G0.5 A0.5 c0.5 c0.5 A0.5',
+        'G G0.5 A0.5 G2',
+      ],
+      'C F Cg C Am F G4 C Ce Am F C Am F G4 C',
+    ),
+    score(
+      'farewell',
+      '送别',
+      '奥德威 · 八白键主题改编',
+      82,
+      'C',
+      [
+        'G E0.5 G0.5 c2 A c G2',
+        'G C0.5 D0.5 E D0.5 C0.5 D4',
+        'G E0.5 G0.5 c1.5 B0.5 A c G2',
+        'G D0.5 E0.5 F D C4',
+      ],
+      'C Ce F Cg C Am D7 G C Am F Ce G G7 Cg C',
+    ),
+    score(
+      'newyear',
+      '新年好',
+      '节日舞曲 · 三拍子',
+      116,
+      'g',
+      [
+        'C0.5 C0.5 C g E0.5 E0.5 E C',
+        'C0.5 E0.5 G G F0.5 E0.5 D2',
+        'D0.5 E0.5 F F E0.5 D0.5 E C',
+        'C0.5 E0.5 D g b0.5 D0.5 C2',
+      ],
+      'C Ce C G7 Dm C G7 C',
+      { beats: 3 },
+    ),
+    score(
+      'spring',
+      '四季·春',
+      '维瓦尔第 · 协奏曲主题改编',
+      94,
+      'C',
+      [
+        'C0.5 E0.5 E0.5 E0.5 D0.25 C0.25 G1.5',
+        'G0.25 F0.25 E0.5 E0.5 E0.5 D0.25 C0.25 G1.5',
+        'G0.25 F0.25 E0.5 F0.5 G0.5 F0.5 E0.5 D0.5',
+        'C0.5 D0.5 E D C2',
+      ],
+      'C G C G Ce Cg G7 C',
+      { pickup: 0.5 },
+    ),
+    score(
+      'lullaby',
+      '摇篮曲',
+      '勃拉姆斯 · 睡前慢板节选',
+      76,
+      'C',
+      [
+        'E0.5 E0.5 G2 E0.5 E0.5 G2',
+        'E0.5 G0.5 c B A A G',
+        'D0.5 E0.5 F2 D0.5 D0.5 E F',
+        'D0.5 F0.5 B A G B c2',
+      ],
+      'C Ce F Cg G7 Dm G7 C',
+      { beats: 3, pickup: 1 },
+    ),
+    score(
+      'susanna',
+      '哦，苏珊娜',
+      '福斯特 · 民谣主题节选',
+      126,
+      'C',
+      ['C0.5 D0.5 E G G A G E', 'C1.5 D0.5 E E D C D3', 'C0.5 D0.5 E G G A G E', 'C1.5 D0.5 E E D D C3'],
+      'C Am Cg C Am Dm G G7 C Am C Ce Am G7 Cg C',
+      { pickup: 1 },
+    ),
+    score(
+      'bee',
+      '小蜜蜂',
+      '德国童谣 · 跳音练习',
+      136,
+      'C',
+      [
+        'G E E2 F D D2',
+        'C D E F G G G2',
+        'G F E D C E G2',
+        'G F E D C E G2',
+        'G E E2 F D D2',
+        'C E G G C4',
+      ],
+      'C C G G C F Cg C G7 C C C G7 Em Am C C C G G7 C G7 Cg C',
+    ),
+    score(
+      'london',
+      '伦敦桥',
+      '英国童谣 · 附点节奏',
+      120,
+      'C',
+      ['G1.5 A0.5 G F E F G2', 'D E F2 E F G2', 'G1.5 A0.5 G F E F G2', 'D2 G2 E2 C2'],
+      'C G7 C Cg Dm G7 Ce C Am G7 C Cg Dm G7 Ce C',
+    ),
+    score(
+      'row',
+      '划船歌',
+      '英语童谣 · 六八拍摇曳',
+      114,
+      'C',
+      [
+        'C1.5 C1.5 C D0.5 E1.5',
+        'E D0.5 E F0.5 G3',
+        'c0.5 c0.5 c0.5 G0.5 G0.5 G0.5',
+        'E0.5 E0.5 E0.5 C0.5 C0.5 C0.5',
+        'G F0.5 E D0.5 C3',
+      ],
+      'C C Ce Cg Am C G7 C',
+      { beats: 3 },
     ),
   ];
   // 以 24 kHz 预制少量琴弦，邻近三个半音共用一组波形。每次击键只需启动一个采样声部，

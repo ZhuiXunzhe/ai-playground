@@ -56,7 +56,16 @@ function garage() {
   for (let i = 0; i < 3; i++) panel(m + i * 17, y + 13, 19, 35, i === 2 ? pink : cyan, null, 10);
   text('夜弧疾驰', m + 66, y + 30, 42, white, 'left', 900, true);
   text('N E O N    A P E X     //     W O R L D    T O U R', m + 3, y + 76, 15, cyan, 'left', 900, true);
-  text('0' + (choice + 1) + '   /   08', bx - 51, y + 34, 20, white, 'right', 800, true);
+  text(
+    sideways ? '请横握手机' : '0' + (choice + 1) + '   /   08',
+    bx - 51,
+    y + 34,
+    sideways ? 25 : 20,
+    white,
+    'right',
+    800,
+    true,
+  );
   let ww = bx - m - 38;
   if (compact) {
     button('sky', bx - 392, H - 272, 157, 68, sunset ? '落日光线' : '原景光线', false, 24);
@@ -329,42 +338,6 @@ function garage() {
     25,
   );
 }
-function controls() {
-  let m = 58,
-    y = H - 168;
-  function ctl(id, x, y, w, h, title, hint, clr) {
-    let hit = down(id) && !(id === 'nitro' && !boosting),
-      active = (id === 'nitro' && boosting) || (id === 'drift' && drifting);
-    buttons.push({ id, x, y, a: w, b: h });
-    panel(x, y, w, h, hit || active ? clr : '#0b102aac', clr, 14);
-    text(
-      title,
-      x + w * 0.5,
-      y + h * (everTouch ? 0.5 : 0.423),
-      title.length === 1 ? 51 : 26,
-      hit || active ? navy : white,
-      'center',
-      900,
-      true,
-    );
-    if (!everTouch) text(hint, x + w * 0.5, y + h * 0.79, 15, hit || active ? navy : clr, 'center');
-  }
-  ctl('left', m, y, 128, 120, '‹', 'A', cyan);
-  ctl('right', m + 139, y, 128, 120, '›', 'D', cyan);
-  ctl('brake', W - m - 372, y + 18, 108, 102, '刹车', 'S', '#ff898c');
-  ctl('drift', W - m - 252, y, 120, 120, '漂移', 'SPACE', gold);
-  ctl('gas', W - m - 120, y - 9, 120, 129, '油门', 'W', cyan);
-  ctl(
-    'nitro',
-    W - m - 223,
-    y - 104,
-    212,
-    80,
-    boosting ? '喷射中' : cool > 0 ? '冷却中' : '氮气',
-    'SHIFT',
-    boosting || player.n >= 35 ? cyan : '#8896b6',
-  );
-}
 function raceStatus(p) {
   return air
     ? '腾空 ' + air.toFixed(1) + 'm'
@@ -406,11 +379,22 @@ function hud() {
   );
   text(trial ? '计时' : '/ 06', margin + 99, Y + 52, 26, muted, 'left', 800, true);
   panel(margin + 182, Y, 208, 86, '#161834db');
-  text('圈数   ' + lap + ' / ' + laps, margin + 214, Y + 23, 19, cyan);
+  text('圈数   ' + lap + ' / ' + laps, margin + 214, Y + 23, everTouch ? 23 : 19, cyan);
   text(clock(time), margin + 212, Y + 57, 30, white, 'left', 800, true);
   panel(margin, Y + 94, 214, 174, '#040b2380', null, 10);
   mapTrack(margin + 18, Y + 108, 179, true);
-  button('camera', W - (WX ? 495 : 296), Y + 3, 132, 73, '视角 ' + (cameraMode + 1), false, 22);
+  const toolRight = W - (WX ? 258 : 57);
+  const toolSize = everTouch ? 93 : 73;
+  button(
+    'camera',
+    toolRight - (everTouch ? 264 : 239),
+    Y,
+    everTouch ? 148 : 132,
+    toolSize,
+    '视角 ' + (cameraMode + 1),
+    false,
+    everTouch ? 26 : 22,
+  );
   if (tour || trial) {
     panel(margin + 214, Y + 97, 155, 42, '#101530be');
     text(
@@ -423,27 +407,37 @@ function hud() {
     );
   }
   if (chainLife > 0) {
-    panel(W - 245, Y + 98, 191, 49, '#0a0e22ba');
-    text('连击   × ' + chain, W - 150, Y + 121, 22, gold, 'center', 900, true);
-    rect(W - 241, Y + 146, (180 * chainLife) / 3.4, 3, gold);
+    panel(W - 245, Y + 106, 191, 49, '#0a0e22ba');
+    text('连击   × ' + chain, W - 150, Y + 129, 22, gold, 'center', 900, true);
+    rect(W - 241, Y + 154, (180 * chainLife) / 3.4, 3, gold);
   }
-  button('pause', W - (WX ? 352 : 151), Y + 3, 94, 73, 'Ⅱ', false, 25);
+  button(
+    'pause',
+    toolRight - (everTouch ? 105 : 94),
+    Y,
+    everTouch ? 105 : 94,
+    toolSize,
+    'Ⅱ',
+    false,
+    everTouch ? 32 : 25,
+  );
   let x = W / 2,
     y = H - 47;
   panel(x - 184, y - 93, 368, 130, '#080e29de', '#414b70', 22);
-  text(Math.round(p.v * 3.6), x - 19, y - 46, 74, boosting ? cyan : white, 'right', 900, true);
-  text('KM/H', x - 3, y - 31, 18, muted, 'left', 700, true);
-  text('G ' + gear, x - 3, y - 64, 19, cyan, 'left', 900, true);
+  text(Math.round(p.v * 3.6), x - 34, y - 46, 74, boosting ? cyan : white, 'right', 900, true);
+  text('KM/H', x - 18, y - 31, 18, muted, 'left', 700, true);
+  text('G ' + gear, x - 18, y - 64, 19, cyan, 'left', 900, true);
   for (let i = 0; i < 30; i++) {
     panel(x - 151 + 10 * i, y + 6, 10, 15, i < p.n * 0.3 ? (i > 24 ? gold : cyan) : '#353e60', null, 3);
   }
   rect(x - 47, y + 5, 2, 19, white);
-  text('N₂O  ' + floor(p.n) + '%', x + 146, y - 31, 17, cyan, 'right');
+  text('N₂O  ' + floor(p.n) + '%', x + 154, y - 31, everTouch ? 19 : 17, cyan, 'right');
   if (screen !== 'count') {
     let status = raceStatus(p);
-    text(status, x + 146, y - 63, 16, drifting ? gold : cyan, 'right', 900, true);
+    text(status, x + 146, y - 63, everTouch ? 19 : 16, drifting ? gold : cyan, 'right', 900, true);
   }
   let progress = clamp(p.d / total);
+  if (everTouch) panel(W * 0.38 - 12, 30, W * 0.24 + 24, 68, '#081027a8');
   rect(W * 0.38, 42, W * 0.24, 4, '#727296');
   rect(W * 0.38, 42, W * 0.24 * progress, 4, cyan);
   for (let i = 1; i < laps; i++) rect(W * (0.38 + (0.24 * i) / laps), 37, 2, 14, white);
@@ -454,7 +448,7 @@ function hud() {
       '%',
     W * 0.5,
     71,
-    17,
+    everTouch ? 21 : 17,
     sameRace() ? gold : white,
     'center',
   );
@@ -464,7 +458,7 @@ function hud() {
     panel(xx - 84, 104, 168, 49, '#090d29cc');
     text(k > 0 ? '右弯   ›››' : '‹‹‹   左弯', xx, 129, 23, gold, 'center', 900, true);
   }
-  if (itemRace) {
+  if (itemRace && !everTouch) {
     let value =
       shield > 0
         ? '护盾 ' + shield.toFixed(1)
@@ -500,12 +494,16 @@ function hud() {
       900,
       true,
     );
-    panel(W / 2 - 234, H * 0.497, 468, 44, '#090e2bdc');
+    panel(W / 2 - 211, H * 0.497, 422, 44, '#090e2bdc');
     text(
-      auto ? '自动油门已开   ·   转向时按住漂移' : '按住油门起步   ·   转向时按住漂移',
+      auto
+        ? everTouch
+          ? '左手转向  ·  右手漂移  ·  亮起点小喷'
+          : '自动油门已开   ·   转向时按住漂移'
+        : '按住油门起步   ·   转向时按住漂移',
       W / 2,
       H * 0.527,
-      20,
+      everTouch ? 22 : 20,
       cyan,
       'center',
     );
@@ -652,6 +650,15 @@ function modal() {
       true,
     );
   } else if (screen === 'pause') {
+    if (everTouch) {
+      panel(x - 306, y - 279, 612, 558, '#0b112ef5', '#5b6795');
+      text('暂停比赛', x, y - 209, 44, white, 'center');
+      button('resume', x - 216, y - 149, 432, 93, '继续驾驶', true, 29);
+      button('retry', x - 216, y - 42, 432, 81, '重新开始', false, 26);
+      button('garage', x - 216, y + 54, 432, 81, '返回选车', false, 26);
+      button('sound', x - 216, y + 150, 432, 81, quiet ? '声音 关' : '声音 开', false, 26);
+      return;
+    }
     panel(x - 270, y - 239, 540, 478, '#0b112ef5', '#5b6795');
     text('暂停比赛', x, y - 174, 38, white, 'center');
     button('resume', x - 184, y - 108, 368, 64, '继续驾驶', true);
@@ -695,11 +702,11 @@ function draw() {
     buttons = [];
     modal();
   }
-  if (toastEnd > t) {
+  if (toastEnd > t && screen !== 'pause') {
     let x = W / 2,
       y = screen === 'race' ? (portrait ? H * 0.24 : H * 0.275) : H * 0.1;
     panel(x - 258, y - 26, 516, 52, '#060824ec');
-    text(toast, x, y, portrait ? 26 : 22, white, 'center', 800, true);
+    text(toast, x, y, portrait || everTouch ? 26 : 22, white, 'center', 800, true);
   }
   hudDraw();
 }

@@ -3,7 +3,8 @@ const { chromium } = require('playwright-core'),
   fs = require('fs'),
   assert = require('assert');
 const file = 'file://' + path.resolve('index.html');
-const raw = fs.readFileSync('index.html', 'utf8').split('<script id="apex">')[1].split('</script>')[0];
+const html = fs.readFileSync('index.html', 'utf8');
+const raw = html.split('<script id="apex">')[1].split('</script>')[0];
 const instrument = raw.replace(
   /resize\(\);\s*draw\(\);\s*requestAnimationFrame\(frame\);?\s*}\)\(\);\s*$/,
   'resize();draw();window.run=s=>eval(s);})();',
@@ -143,6 +144,7 @@ const batch = () => {
   } finally {
     await b.close();
   }
+  await require('./race-mobile.cjs')(html.replace(raw, () => instrument));
 })().catch((e) => {
   console.error(e);
   process.exitCode = 1;

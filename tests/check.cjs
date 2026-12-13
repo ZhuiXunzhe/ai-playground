@@ -1,7 +1,6 @@
 const fs = require('node:fs'),
   path = require('node:path'),
   assert = require('node:assert/strict'),
-  { execFileSync } = require('node:child_process'),
   { PNG } = require('pngjs'),
   jsQR = require('jsqr');
 const base = path.resolve(__dirname, '..'),
@@ -38,10 +37,6 @@ for (let i = 0; i < api.levels.length; i++) {
   sum += q.length;
 }
 console.log('影子搭档', api.levels.length, '关最短解累计', sum, '步');
-execFileSync(process.execPath, ['simulations.cjs'], {
-  cwd: path.join(base, 'games/sea'),
-  stdio: 'inherit',
-});
 const { routes, newRun, aim, input, advance } = new Function(
   load('games/cloud/logic.js') + '\nreturn {routes,newRun,aim,input,advance}',
 )();
@@ -66,6 +61,10 @@ console.log('云端急递模拟成功', count, '局');
 
 // 所有曲目都必须能在当前八个白键上弹出，乐句边界要和音频调度使用同一条时间线。
 const { songs } = new Function(load('games/sea/piano-audio.js') + '\nreturn pianoAudio;')();
+assert(songs.length >= 15);
+const sea = load('docs/sea/index.html');
+assert(!/月光浅湾|洋流闯关|自由海|function dailyStage/.test(sea));
+assert(!homepage.includes('初代星海'));
 const names = new Set();
 for (const song of songs) {
   assert(!names.has(song.id));
