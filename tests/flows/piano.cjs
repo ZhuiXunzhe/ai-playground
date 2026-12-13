@@ -15,6 +15,25 @@ module.exports = async function testPiano(p, engine, url) {
     await p.waitForTimeout(250);
     assert.equal(await position(), frozen, '暂停时光条仍在移动');
   }
+  // 用三种不同的起始音独立核对数字、唱名和实际渲染的圆点方向。
+  async function checkNotation(expected) {
+    const actual = await p.locator('.ivory').evaluateAll((keys) =>
+      keys.map((key) => {
+        const digit = key.querySelector('b');
+        const dot = getComputedStyle(digit, '::before');
+        const mark =
+          dot.content === 'none'
+            ? ''
+            : parseFloat(dot.top) < 0
+              ? '+'
+              : parseFloat(dot.bottom) < 0
+                ? '-'
+                : '?';
+        return mark + digit.textContent + key.querySelector('small').textContent;
+      }),
+    );
+    assert.deepEqual(actual, expected.split(' '));
+  }
   await p.goto(url);
   const count = await p.evaluate(() => pianoAudio.songs.length);
   assert(count >= 15);
@@ -39,6 +58,7 @@ module.exports = async function testPiano(p, engine, url) {
     ),
   );
   await tap('pSong0');
+  await checkNotation('1Do 2Re 3Mi 4Fa 5Sol 6La 7Si +1Do');
   await landed();
   const resting = await position();
   await p.tap('.ebony');
@@ -71,8 +91,26 @@ module.exports = async function testPiano(p, engine, url) {
   await tap('pList');
   assert.equal(await p.locator('.songList .choose').count(), count);
   await snap('list');
+  await tap('pSong3');
+  await checkNotation('-5Sol -6La -7Si 1Do 2Re 3Mi 4Fa 5Sol');
+  assert.match(await p.textContent('.keyPrompt'), /低音 5 Sol/);
+  await p.tap('[data-midi="67"]');
+  assert.match(await p.innerText('.cue'), /低音 5 Sol/);
+  assert.equal(await p.getAttribute('.target', 'data-midi'), '55');
+  await p.keyboard.press('5');
+  await p.keyboard.press('a');
+  assert.equal(await p.getAttribute('.target', 'data-midi'), '57');
+  await tap('pAgain');
+  await tap('pList');
   await tap('pSong5');
   assert.match(await p.innerText('.piece button'), /卡农/);
+  await checkNotation('3Mi 4Fa 5Sol 6La 7Si +1Do +2Re +3Mi');
+  await p.keyboard.press('a');
+  assert.match(await p.innerText('.cue'), /高音 3 Mi/);
+  assert.equal(await p.getAttribute('.target', 'data-midi'), '76');
+  for (const digit of '321') await p.keyboard.press(digit);
+  assert.equal(await p.getAttribute('.target', 'data-midi'), '71');
+  await tap('pAgain');
   await tap('pDemo');
   await p.waitForSelector('.sounding');
   await p.tap('#audio');
@@ -146,7 +184,7 @@ module.exports = async function testPiano(p, engine, url) {
   );
   for (const [i, n] of first.notes.entries()) {
     if (i < 7) await p.tap('[data-midi="' + n.m + '"]');
-    else await p.keyboard.press(String(1 + first.keys.indexOf(n.m)));
+    else await p.keyboard.press(await p.innerText('.target b'));
     if (i === 3) await snap('playing');
     if (i === 5) {
       // 第一乐句最后的 Sol 尚未弹，下一句的 Fa 就应在上面。跨句后这个光条接着落下。
@@ -208,6 +246,22 @@ module.exports = async function testPiano(p, engine, url) {
       const box = el.getBoundingClientRect();
       return box.left + box.width / 2;
     };
+    // 用独立的音高表逐音输入，覆盖八度跳进和同一数字在两端的情况。
+    const digits = {
+      55: 5,
+      57: 6,
+      59: 7,
+      60: 1,
+      62: 2,
+      64: 3,
+      65: 4,
+      67: 5,
+      69: 6,
+      71: 7,
+      72: 1,
+      74: 2,
+      76: 3,
+    };
     for (const [i, s] of pianoAudio.songs.entries()) {
       if (!i) continue;
       document.querySelector('[data-act=pList]').click();
@@ -223,7 +277,11 @@ module.exports = async function testPiano(p, engine, url) {
           if (!bar || bar.hidden || Math.abs(center(bar) - center(target)) > 1)
             throw Error(s.title + ' 光条偏离琴键 ' + n.t);
         }
-        key.click();
+        const digit = String(digits[n.m]);
+        if (key.querySelector('b').textContent !== digit) throw Error(s.title + ' 简谱数字错误 ' + n.t);
+        document.body.dispatchEvent(
+          new KeyboardEvent('keydown', { key: digit, code: 'Digit' + digit, bubbles: true }),
+        );
       }
       if (!document.querySelector('[data-act=pNext]')) throw Error(s.title + ' 未结束');
     }
@@ -238,6 +296,6 @@ module.exports = async function testPiano(p, engine, url) {
   console.log(
     engine,
     count,
-    '曲跟弹、光条对位、跨句预告、错音等待、断点、单句示范、完整伴奏回放、静音和同曲分享通过',
+    '曲跟弹、简谱与八度、数字键、光条对位、跨句预告、错音等待、断点、单句示范、完整伴奏回放、静音和同曲分享通过',
   );
 };

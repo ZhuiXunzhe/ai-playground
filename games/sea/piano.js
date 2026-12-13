@@ -2,6 +2,12 @@
 const piano = (() => {
   const { songs } = pianoAudio;
   const names = ['Do', 'Do♯', 'Re', 'Re♯', 'Mi', 'Fa', 'Fa♯', 'Sol', 'Sol♯', 'La', 'La♯', 'Si'];
+  // 八个白键的起点随曲目变化，简谱始终按 1=C 标记，中央 C 所在的八度不加点。
+  const whitePitches = [0, 2, 4, 5, 7, 9, 11];
+  const degree = (m) => whitePitches.indexOf(m % 12) + 1;
+  const octave = (m) => (m < 60 ? 'low' : m >= 72 ? 'high' : '');
+  const octaveNames = { low: '低音', '': '中音', high: '高音' };
+  const label = (m) => octaveNames[octave(m)] + ' ' + degree(m) + ' ' + names[m % 12];
   let song, part, cursor, instrument, playback, staff, panels, keys, status, tools;
   const colors = ['#ff92ad', '#ffb276', '#ffe588', '#9bffb5', '#59ffea', '#76ccff', '#afa4ff', '#fc9bff'];
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
@@ -28,7 +34,6 @@ const piano = (() => {
     return playback ? max(playback.first, playback.head) : min(cursor, song.notes.length - 1);
   }
   function keyboard(s) {
-    const label = (m) => names[m % 12];
     return s.keys
       .map((m, i) => {
         const black = s.keys[i + 1] === m + 2;
@@ -36,15 +41,13 @@ const piano = (() => {
           '<button class="ivory" data-midi="' +
           m +
           '" aria-label="' +
-          (i + 1) +
-          ' ' +
           label(m) +
           '"><b class="' +
-          (m >= 72 ? 'high' : m < 60 ? 'low' : '') +
+          octave(m) +
           '">' +
-          label(m) +
+          degree(m) +
           '</b><small>' +
-          (i + 1) +
+          names[m % 12] +
           '</small></button>';
         return (
           key +
@@ -54,7 +57,7 @@ const piano = (() => {
               '%" data-midi="' +
               (m + 1) +
               '" aria-label="' +
-              label(m + 1) +
+              names[(m + 1) % 12] +
               '"></button>'
             : '')
         );
@@ -93,7 +96,7 @@ const piano = (() => {
         part.map(() => '<span><i></i></span>').join('') +
         '</div><div class="measureLabel"></div></div><div class="cue" role="status"></div>' +
         '<div class="melodyStaff" aria-hidden="true"><div class="roll"></div></div>' +
-        '<div class="keyboard" aria-label="钢琴，键盘数字 1 到 8">' +
+        '<div class="keyboard" role="group" aria-label="钢琴，数字 1 到 7 对应 Do 到 Si，上点高八度，下点低八度">' +
         keyboard(song) +
         '</div><div class="pianoActions"></div></div>',
     );
@@ -202,17 +205,20 @@ const piano = (() => {
         '✦　已点亮 ' + solved() + ' / ' + songs.length + ' 首　·　' + (online ? '护照已盖章' : '演奏完成');
       if (transient) status.textContent = '演奏完成 · 进度仅在本次打开期间保留';
     } else {
-      const repeat = song.notes[at - 1]?.m === n.m;
+      const prev = song.notes[at - 1];
+      const range = octave(n.m);
       const upcoming = song.notes[at + 1];
-      if (repeat) status.textContent = '同一个键，再弹一次';
+      if (prev?.m === n.m) status.textContent = '同一个键，再弹一次';
+      else if (range && (!prev || octave(prev.m) !== range))
+        status.textContent =
+          range === 'low' ? '按金色键　·　下方的点表示低八度' : '按金色键　·　上方的点表示高八度';
       else if (!at) status.textContent = '按金色琴键，光条会等你';
       else if (!upcoming) status.textContent = '最后一个音啦';
       else status.innerHTML = '按金色琴键　·　<span>青色是下一音</span>';
-      // 让读屏也能预告下一键，高低八度相同唱名用琴键位置区分。
+      // 让读屏也能预告下一键，直接读出圆点代表的音区。
       const prompt = document.createElement('span');
       prompt.className = 'keyPrompt';
-      const label = (note) => keys.find((k) => +k.dataset.midi === note.m).getAttribute('aria-label');
-      prompt.textContent = '，当前 ' + label(n) + (upcoming ? '，下一键 ' + label(upcoming) : '');
+      prompt.textContent = '，当前 ' + label(n.m) + (upcoming ? '，下一键 ' + label(upcoming.m) : '');
       status.append(prompt);
     }
   }
@@ -245,7 +251,7 @@ const piano = (() => {
     sound()?.play(midi, ac.currentTime, correct ? limit((0.92 * n.d * 60) / song.bpm, 0.26, 1.5) : 0.16);
     flash(midi, !correct);
     if (!correct) {
-      status.textContent = '没关系，试试亮着的 ' + names[n.m % 12];
+      status.textContent = '试试金色键　·　' + label(n.m);
       return;
     }
     const end = part[n.p].end === cursor + 1;
@@ -268,13 +274,21 @@ const piano = (() => {
     save();
   }
   function keydown(e) {
-    if (mode !== 'piano' || !shade.hidden || e.ctrlKey || e.altKey || e.metaKey) return;
-    const i = '12345678'.indexOf(e.key);
-    const index =
-      i >= 0 ? i : ['KeyA', 'KeyS', 'KeyD', 'KeyF', 'KeyG', 'KeyH', 'KeyJ', 'KeyK'].indexOf(e.code);
-    if (index >= 0) {
+    if (mode !== 'piano' || !shade.hidden || playback || finished() || e.ctrlKey || e.altKey || e.metaKey)
+      return;
+    let midi;
+    if (/^[1-7]$/.test(e.key)) {
+      // 两端的白键同名、相差八度。数字跟随目标音区，字母和触摸始终精确对应实体键位。
+      const target = song.notes[cursor].m;
+      const digit = Number(e.key);
+      midi = degree(target) === digit ? target : song.keys.find((m) => degree(m) === digit);
+    } else {
+      const index = ['KeyA', 'KeyS', 'KeyD', 'KeyF', 'KeyG', 'KeyH', 'KeyJ', 'KeyK'].indexOf(e.code);
+      if (index >= 0) midi = song.keys[index];
+    }
+    if (midi !== undefined) {
       e.preventDefault();
-      if (!e.repeat) press(song.keys[index]);
+      if (!e.repeat) press(midi);
     }
   }
   // 触摸节奏只用于练习，回放按曲谱原时值还原。声音走音频时钟，画面慢一帧也不会改变拍速。
