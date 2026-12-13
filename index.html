@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>AI 游乐场 · 夜弧疾驰 2 & 晚安星海</title>
+<meta name="description" content="在霓虹弯道上漂移，或在星海里画一首歌。两款手机、电脑都能玩的原创小游戏。">
+<link rel="icon" href="assets/star.svg" type="image/svg+xml">
+<link rel="stylesheet" href="arcade.css">
+</head>
+<body>
+<svg class="icons" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<symbol viewBox="0 0 24 24" id="share"><g stroke="currentColor" fill="none" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><path d="m8 11 8-5m-8 7 8 5"/><circle cx="5" cy="12" r="3"/><circle cx="18" cy="5" r="3"/><circle cx="18" cy="19" r="3"/></g></symbol>
+<symbol id="play" viewBox="0 0 24 24"><path d="M5 4Q5 1 8 3L21 11Q23 12 21 13L8 21Q5 23 5 20Z" fill="currentColor"/></symbol>
+<symbol id="qr" viewBox="0 0 24 24"><path stroke="currentColor" stroke-width="2.6" fill="none" d="M3 3h6v6H3zM15 3h6v6h-6zM3 15h6v6H3zM14 13v5h4m-4 2v2m6-9h2m-1 4v5"/></symbol>
+</svg>
+<header>
+ <div class="brand"><img src="assets/star.svg" width="38" height="38" alt=""><span>AI 游乐场<small>AI PLAYGROUND</small></span></div>
+ <button class="topShare" data-share="0"><svg><use href="#qr"/></svg>分享游乐场</button>
+</header>
+<main>
+ <div class="heading">
+  <svg class="bolt" viewBox="0 0 92 78" aria-hidden="true"><g stroke="#1d1d28" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path fill="#f7bd30" d="M41 5 15 44l23 2-6 27 41-45-27 4L64 5z"/><path fill="#ffe868" d="M36 3 10 42l23 1-4 26 39-44-27 4L59 3z"/><path d="M5 17l6 5M21 4l2 7M64 55l8 6m0-16 12 3" fill="none"/></g></svg>
+  <h1>今天，<em>玩点什么<span>？</span></em></h1>
+  <svg class="pad" aria-hidden="true" viewBox="0 0 112 88"><g stroke="#1b1b28" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M51 31Q46 8 68 10t19-8" fill="none"/>
+  <path d="M21 37Q25 26 37 26h38q13 0 16 12l9 34c2 14-11 17-19 9L68 66H44L29 82Q12 95 10 76Z" fill="#8479df"/>
+  <path d="M19 32Q22 20 35 20h38q13 0 16 12l9 34c2 14-10 18-19 9L66 60H42L27 76Q10 89 8 70Z" fill="#c5bcff"/>
+  <path fill="#faf7ee" d="M30 31h8v9h9v8h-9v9h-8v-9h-9v-8h9z"/>
+  <circle cx="66" cy="46" r="6" fill="#ff9875"/><circle cx="79" cy="36" r="6" fill="#ffe549"/>
+  </g></svg>
+ </div>
+ <div class="games">
+  <article class="race">
+   <a class="game" href="race/index.html" aria-label="开玩夜弧疾驰 2">
+    <div class="cover"><img src="assets/race.webp" alt="橙色跑车亮起蓝色尾焰，穿过霓虹跨海桥" fetchpriority="high"><b><i></i>街机竞速</b></div>
+    <div class="detail"><div><small>NEON APEX  /  02</small><h2>夜弧疾驰 <i>2</i></h2><p>8 辆赛车，5 条赛道，漂移冲线。</p></div><span class="go"><svg><use href="#play"/></svg>开玩</span></div>
+   </a>
+   <button class="share" data-share="1" aria-label="分享夜弧疾驰 2"><svg><use href="#share"/></svg></button>
+  </article>
+  <article class="sea">
+   <a class="game" href="sea/index.html" aria-label="开玩晚安星海">
+    <div class="cover"><img src="assets/sea.webp" alt="小水母漂浮在月光照亮的星海里" fetchpriority="high"><b><i></i>音乐解谜</b></div>
+    <div class="detail"><div><small>STAR TIDE</small><h2>晚安星海</h2><p>划过星星，把旋律寄给朋友。</p></div><span class="go"><svg><use href="#play"/></svg>开玩</span></div>
+   </a>
+   <button class="share" data-share="2" aria-label="分享晚安星海"><svg><use href="#share"/></svg></button>
+  </article>
+ </div>
+</main>
+<footer><span><svg viewBox="0 0 28 24" fill="none" stroke="currentColor" stroke-width="2.1"><rect x="1.5" y="2" width="19" height="14" rx="2"/><path d="M10 16v5H5h11"/><rect fill="#f8f7ee" x="16" y="7" width="10" height="15" rx="2"/><path d="M20 19h2"/></svg>手机和电脑都能玩 · 免安装</span><a href="https://github.com/ZhuiXunzhe/ai-playground" target="_blank" rel="noopener">GitHub ↗</a></footer>
+<dialog aria-labelledby="dialogTitle">
+ <button class="close" aria-label="关闭">×</button><h2 id="dialogTitle"></h2>
+ <img id="code" alt="游戏二维码" width="208" height="208">
+ <p>扫码即玩，或长按保存二维码</p>
+ <input id="link" aria-label="分享网址" readonly>
+ <div class="actions"><button class="copy">复制链接</button><button class="send" hidden>系统分享</button></div>
+ <div id="info" role="status"></div>
+</dialog>
+<script src="arcade.js"></script>
+</body>
+</html>
