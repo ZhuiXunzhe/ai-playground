@@ -163,7 +163,7 @@ void main(){
  float glint=pow(max(0.,dot(r,normalize(vec3(.39,mix(.23,.132,dusk),1.)))),86.);
  col=mix(C*.795+vec3(.0,.08,.13)*a,lo,.45*smoothstep(.02,.15,r.y)+.018*b);
  col+=vec3(1.,.89,.61)*glint*(.35+1.14*b)+step(.918,b)*.23;
- 
+
  }
  if(k==7.)col=C*(.86+.14*sin(now*11.+P.z));
  if(stageLight>.5&&k==4.)col*=.52;

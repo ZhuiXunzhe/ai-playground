@@ -53,10 +53,30 @@ const { chromium, webkit } = require('playwright-core'),
           await p.screenshot({ path: type.name() + game.id + '.jpg', quality: 94 });
           await p.goto(url);
         }
-        // 这是独立浏览器上下文里的固定存档样例，游玩进度由各游戏的流程测试验证。
         assert.equal(await p.innerText('#total'), '0 / ' + lib.length);
+        // 真正走完第一关再从游戏内返回，避免样例存档掩盖键名不一致或漏存进度。
+        await p.tap('article.echo a.game');
+        await p.tap('#begin');
+        for (const step of [1, 1, 4, 1, 1]) {
+          await p.tap('[data-go=mv' + step + ']');
+          await p.waitForTimeout(180);
+        }
+        await p.waitForSelector('.earned');
+        await p.tap('#panel [data-go=next]');
+        await p.tap('#back');
+        await p.tap('#back');
+        await p.waitForURL(url + 'index.html');
+        assert.equal(await p.innerText('#total'), '1 / ' + lib.length);
+        await p.tap('#passport');
+        assert.match(await p.innerText('#missions a[href="echo/index.html"]'), /已盖章/);
+        await p.tap('#book .close');
+        await p.reload();
+        assert.equal(await p.innerText('#total'), '1 / ' + lib.length);
+        console.log(type.name(), '影子首关通关、回到游乐场盖章、刷新后保留进度通过');
+        // 其余印章使用测试样例，检查满章纪念卡与二维码。
         await p.evaluate((lib) => {
           for (let g of lib) {
+            if (g.id === 'echo') continue;
             let item = { [g.field]: [1] };
             if (g.id === 'race') item.record = { k: 120 };
             if (g.id === 'feast') item = { best: 182, visits: 1 };
