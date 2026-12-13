@@ -124,6 +124,10 @@ function encodeSong(text) {
       : location.href.split(/[?#]/)[0];
   return root + '#duo=' + token;
 }
+// 洋流碰星的即时音高必须和寄给好友的音乐信一致。
+function stageNote([x, y], i) {
+  return [i * 2, round(8 - y * 0.019), i % 2 ? 2 : 0];
+}
 function music(src = 'draft') {
   draftMode = src === 'draft';
   locked = src === 'in';
@@ -134,10 +138,7 @@ function music(src = 'draft') {
     tempo = receive.speed;
     instrument = 2;
   } else {
-    layer =
-      src === 'stage'
-        ? g.song.map(([x, y], i) => [i * 2, round(8 - y * 0.019), i % 2 ? 2 : 0])
-        : saved.draft.map((a) => a.slice());
+    layer = src === 'stage' ? g.song.map(stageNote) : saved.draft.map((a) => a.slice());
     reply = [];
     instrument = 0;
     tempo = src === 'stage' ? 96 : saved.tempo || 96;

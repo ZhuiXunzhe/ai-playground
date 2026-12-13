@@ -73,10 +73,32 @@ const { chromium, webkit } = require('playwright-core'),
         await p.reload();
         assert.equal(await p.innerText('#total'), '1 / ' + lib.length);
         console.log(type.name(), '影子首关通关、回到游乐场盖章、刷新后保留进度通过');
+        // 从同曲邀请跟弹并返回大厅。只靠演奏就能获得星海印章，原有闯关纪录不会被写入。
+        await p.goto(url + 'sea/#piano=canon');
+        await p.tap('#audio');
+        await p.tap('.target');
+        await p.tap('#back');
+        await p.tap('#back');
+        await p.waitForURL(url + 'index.html');
+        assert.equal(await p.innerText('#total'), '1 / ' + lib.length);
+        await p.goto(url + 'sea/#piano=canon');
+        await p.waitForSelector('.target');
+        await p.evaluate(() => {
+          const count = pianoAudio.songs.find((s) => s.id === 'canon').notes.length;
+          for (let i = 1; i < count; i++) document.querySelector('.target').click();
+        });
+        await p.waitForSelector('[data-act=pNext]');
+        await p.tap('#back');
+        await p.tap('#back');
+        await p.waitForURL(url + 'index.html');
+        assert.equal(await p.innerText('#total'), '2 / ' + lib.length);
+        await p.tap('#passport');
+        assert.match(await p.innerText('#missions a[href="sea/index.html"]'), /已盖章/);
+        await p.tap('#book .close');
         // 其余印章使用测试样例，检查满章纪念卡与二维码。
         await p.evaluate((lib) => {
           for (let g of lib) {
-            if (g.id === 'echo') continue;
+            if (g.id === 'echo' || g.id === 'sea') continue;
             let item = { [g.field]: [1] };
             if (g.id === 'race') item.record = { k: 120 };
             if (g.id === 'feast') item = { best: 182, visits: 1 };

@@ -48,7 +48,9 @@ async function verify(engine) {
     await p.waitForTimeout(250);
     assert.equal(await run('state.remaining'), time);
     await dialog('close');
+    let earned = 0;
     for (let i = 0; i < 12; i++) {
+      assert.equal(await run('backgroundKey'), 'market' + Math.floor(i / 4));
       let order = await run('state.o.list.slice()'),
         o = await run('state.o');
       if (o.mask >= 0) order[o.mask] ^= 1;
@@ -57,6 +59,16 @@ async function verify(engine) {
       assert.deepEqual(await run('state.tray'), order);
       await tap('serve');
       assert.equal(await run('state.react.ok'), true);
+      let perfect = await run('state.react.perfect');
+      let bonus = (i + 1) % 3 === 0;
+      let coins = 1 + Number(perfect) + (bonus ? 2 : 0);
+      earned += coins;
+      assert.deepEqual(await run('[state.react.combo,state.react.coins,state.earnings,saved.stars]'), [
+        bonus,
+        coins,
+        earned,
+        0,
+      ]);
       await run('state.react.life=.01;update(.03);render(0)');
       if (i === 3) await p.setViewportSize({ width: 844, height: 390 });
       if (i === 9) await p.setViewportSize({ width: 390, height: 844 });
@@ -66,6 +78,22 @@ async function verify(engine) {
     );
     console.log(name, '同局挑战', res);
     assert.deepEqual(res.slice(0, 6), ['result', 12, 12, 9, 1, 1]);
+    // 首局结算只发一次，首件自动装备。主动换装也不消耗已攒的星币。
+    assert.deepEqual(await run('finish();[saved.stars,saved.gift,saved.stall,state.bonus,saved.visits]'), [
+      earned + 3,
+      true,
+      1,
+      3,
+      1,
+    ]);
+    await tap('stall');
+    assert.equal(await p.locator('#wardrobe button').count(), 5);
+    assert.equal(await p.locator('#wardrobe button:disabled').count(), 3);
+    assert.equal(await p.locator('#wardrobe .on').getAttribute('data-do'), 'wear1');
+    await dialog('wear0');
+    assert.deepEqual(await run('[saved.stars,saved.stall]'), [earned + 3, 0]);
+    await tap('stall');
+    await dialog('wear1');
     await tap('book');
     assert.equal(await p.locator('#book img').count(), 9);
     assert(!(await p.locator('#book img.dim').count()));
@@ -78,6 +106,12 @@ async function verify(engine) {
     assert.equal(await run('state.i'), 0);
     await run('for(let k=0;k<3;k++){state.remaining=.001;update(.08);update(2)};render(0)');
     assert.deepEqual(await run('[page,state.lives,saved.visits,saved.clears]'), ['result', 0, 2, 1]);
+    assert.deepEqual(await run('[saved.stars,saved.stall,state.bonus,state.earnings]'), [
+      earned + 3,
+      1,
+      0,
+      0,
+    ]);
     await tap('home');
     await tap('practice');
     await run('state.tray=answer(state.o);state.tray[0]=(state.tray[0]+2)%6;submit();update(2);render(0)');
@@ -117,6 +151,7 @@ async function verify(engine) {
     }
     await p.goto(mobile + '?check=1' + url.slice(url.indexOf('#')));
     assert.equal(await run('saved.clears'), 1);
+    assert.deepEqual(await run('[saved.stars,saved.stall,saved.gift]'), [earned + 3, 1, true]);
     assert.equal(await run('challenge.goal'), res[6]);
     assert.equal(await run("challengeFromHash('#night=xxx.2')"), null);
     await tap('rush');
@@ -127,6 +162,52 @@ async function verify(engine) {
     assert.equal(await run('challenge'), null);
     await tap('lobby');
     await p.waitForURL('**/ai-playground/index.html');
+    // 老版本存档在加载新版时保留手帐与纪录。首局即使超时打烊，也必得锦鲤花灯。
+    await p.goto(mobile);
+    await run(
+      'localStorage.setItem("starlitFeast1",JSON.stringify({seen:[0,1],tip:true,quiet:true,best:3000,visits:4,clears:1}))',
+    );
+    await p.reload();
+    assert.deepEqual(
+      await run('[saved.seen,saved.best,saved.visits,saved.clears,saved.stall,saved.stars]'),
+      [[0, 1], 3000, 4, 1, 0, 0],
+    );
+    await tap('rush');
+    await run('for(let k=0;k<3;k++){submit(true);update(2)};render(0)');
+    assert.deepEqual(await run('[saved.stars,saved.stall,saved.visits,saved.clears]'), [3, 1, 5, 1]);
+    await tap('home');
+    await tap('practice');
+    await run('state.tray=answer(state.o);submit();update(2);render(0)');
+    await tap('pause');
+    await dialog('restart');
+    assert.deepEqual(await run('[state.earnings,saved.stars]'), [0, 3]);
+    // 完整练习累计 12 星币，后续同一套完美挑战在不同装扮下的成绩、订单必须相同。
+    const playNight = `for(let j=0;j<12;j++){state.tray=answer(state.o);state.gauge=PI/8.7;submit();update(2)};render(0);`;
+    assert.deepEqual(
+      await run(playNight + '[state.earnings,state.perfect,saved.stars,saved.visits,saved.clears]'),
+      [12, 12, 15, 5, 1],
+    );
+    let score;
+    for (let [stars, stall] of [
+      [47, 2],
+      [79, 3],
+      [111, 4],
+    ]) {
+      let value = await run(
+        'start(false,20261213);' +
+          playNight +
+          '[state.points,state.earnings,saved.stars,saved.stall,state.newStall,state.orders]',
+      );
+      if (score) assert.deepEqual([value[0], value[5]], score);
+      else score = [value[0], value[5]];
+      assert.deepEqual(value.slice(1, 5), [32, stars, stall, stall]);
+    }
+    await tap('stall');
+    assert.equal(await p.locator('#wardrobe button:disabled').count(), 0);
+    await dialog('wear2');
+    await p.reload();
+    assert.deepEqual(await run('[saved.stars,saved.stall]'), [111, 2]);
+    console.log(name, '星币发放、换装、五阶成长、旧档迁移及同局计分一致性通过');
     assert.deepEqual(errors, []);
     console.log(name, '无页面错误，分享、存档和游乐场跳转检查通过');
   } finally {

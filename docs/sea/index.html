@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>晚安星海 2 · 星海奇旅</title>
-<meta name="description" content="画一段洋流，陪小水母游过 5 片星海。送一段旋律给想念的人，等一首回信。">
+<meta name="description" content="跟着琴键弹奏熟悉的旋律，或画一道洋流游过 5 片星海。送一段旋律给想念的人，等一首回信。">
 <style>* {
   box-sizing: border-box;
   -webkit-tap-highlight-color: transparent;
@@ -865,6 +865,496 @@ section .flex button {
   }
   .play .foot svg {
     width: 16px;
+  }
+}
+
+.home .pianoEntry {
+  display: flex;
+  margin: 0 auto 10px;
+  min-width: min(76vw, 305px);
+  font-size: 18px;
+  min-height: 56px;
+  padding: 8px 20px;
+  gap: 11px;
+  background: linear-gradient(115deg, #fffae8, #ffedb4 56%, #ffd288);
+  color: #3f2b26;
+  box-shadow:
+    0 4px 34px #ffdb8e42,
+    inset 0 2px 0 #ffffffe3;
+}
+.pianoEntry small {
+  max-width: 8em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding-left: 12px;
+  font-size: 13px;
+  font-weight: 600;
+  border-left: 1px solid #78623152;
+}
+.home .start {
+  min-height: 43px;
+  font-size: 15px;
+  padding: 9px 23px;
+  width: min(76vw, 305px);
+}
+.home .start small {
+  color: #c8f8ff;
+  border-color: #defefe4f;
+  font-size: 12px;
+}
+.home .shortcuts {
+  margin-top: clamp(10px, 2.3vh, 22px);
+}
+.home .welcome {
+  bottom: calc(100% + 12px);
+}
+@media (max-height: 720px) and (orientation: portrait) {
+  .home .welcome {
+    display: none;
+  }
+  .home .pianoEntry {
+    min-height: 46px;
+    margin-bottom: 7px;
+    font-size: 16px;
+  }
+  .home .start {
+    min-height: 40px;
+    padding: 7px 15px;
+  }
+  .home .shortcuts {
+    margin-top: 7px;
+  }
+}
+@media (orientation: landscape) and (max-height: 620px) {
+  .home .pianoEntry,
+  .home .start {
+    min-height: 40px;
+    min-width: 0;
+    width: min(93%, 300px);
+    font-size: 15px;
+    margin-bottom: 6px;
+    padding: 7px 10px;
+  }
+  .home .start small,
+  .home .pianoEntry small {
+    font-size: 11px;
+  }
+  .home .shortcuts {
+    margin-top: 2px;
+    width: 100%;
+  }
+  .home .shortcuts button {
+    min-width: 0;
+    padding: 3px 5px;
+  }
+  .home .hero {
+    top: 14%;
+  }
+  .home .dock {
+    bottom: 4%;
+  }
+}
+@media (max-height: 367px) and (orientation: landscape) {
+  .home .hero p {
+    display: none;
+  }
+}
+#screen.piano:before {
+  background: linear-gradient(
+    180deg,
+    #08143789 0%,
+    #07163c15 31%,
+    #02183e26 61%,
+    #071737cf 80%,
+    #040e24ed
+  );
+}
+.recital {
+  position: absolute;
+  inset: clamp(68px, 10vh, 103px) 0 clamp(12px, 3.2vh, 32px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: min(100%, 920px);
+  margin-inline: auto;
+}
+.piece {
+  text-shadow: 0 2px 9px #012340;
+  width: min(77%, 540px);
+}
+.piece button {
+  padding: 0 6px;
+  min-height: 42px;
+  border: none;
+  background: transparent;
+  text-shadow: inherit;
+  box-shadow: none;
+  gap: 14px;
+}
+.piece button span {
+  font:
+    600 clamp(29px, 4.6vh, 45px)/1.26 "Songti SC",
+    STSong,
+    serif;
+  letter-spacing: 0.1em;
+}
+.piece small {
+  font-size: 13px;
+  color: #fffada;
+  background: #142e4a70;
+  border: 1px solid #fff3bc64;
+  border-radius: 999px;
+  padding: 4px 9px;
+}
+.measures {
+  display: flex;
+  gap: 4px;
+  height: 5px;
+  margin: clamp(8px, 1.8vh, 16px) 0 8px;
+}
+.measures span {
+  flex: 1;
+  overflow: hidden;
+  border-radius: 10px;
+  background: #06183780;
+  box-shadow: 0 0 0 1px #d5ffff52;
+}
+.measures i {
+  display: block;
+  height: 100%;
+  transform: scaleX(0);
+  transform-origin: left;
+  background: linear-gradient(90deg, #80fff4, #fff4a8);
+  transition: transform 0.16s;
+}
+.measureLabel {
+  font-size: 13px;
+  color: #f3ffff;
+  letter-spacing: 1px;
+  font-variant-numeric: tabular-nums;
+}
+.melodyStaff {
+  flex: 1;
+  width: 94%;
+  position: relative;
+  min-height: 0;
+}
+.cue {
+  margin: 0 0 clamp(11px, 2.2vh, 21px);
+  color: #fff4cd;
+  text-shadow: 0 2px 6px #050e32;
+  font-size: clamp(15px, 2.2vh, 21px);
+  font-weight: 600;
+  line-height: 1.5;
+  letter-spacing: 0.035em;
+}
+.keyboard {
+  display: flex;
+  width: min(94%, 760px);
+  height: clamp(128px, 23vh, 235px);
+  position: relative;
+  border-radius: 14px;
+  box-shadow:
+    0 0 0 5px #0a1a39,
+    0 0 0 6px #a6cbde66,
+    0 13px 29px #030c21b8;
+  background: #061835;
+  pointer-events: auto;
+  touch-action: none;
+  -webkit-touch-callout: none;
+}
+.keyboard button {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 1px;
+  position: relative;
+  border-radius: 4px 4px 11px 11px;
+  min-height: 0;
+  transform-origin: 50% 0;
+  touch-action: none;
+  border: 0;
+  transition: none;
+  font-variant-numeric: tabular-nums;
+  opacity: 1;
+}
+.keyboard button:hover,
+.keyboard button:not(:disabled):active {
+  transform: none;
+  filter: none;
+}
+.keyboard button:focus-visible {
+  z-index: 3;
+  outline: 2px solid #ffda89;
+}
+.keyboard .ivory {
+  width: 12.5%;
+  height: 100%;
+  padding: 0 0 min(2vh, 19px);
+  background: linear-gradient(to bottom, #a6c7e2, #e9f7ff 12%, #fcfffe 65%, #d3edf1);
+  color: #344f69;
+  border-inline: 1px solid #0b234b;
+  box-shadow:
+    inset 0 -7px #7fa2b5,
+    inset 0 -10px 1px #edf7f7;
+}
+.ivory:first-child {
+  border-top-left-radius: 12px;
+}
+.ivory:last-child {
+  border-top-right-radius: 12px;
+}
+.ivory b {
+  font-size: clamp(13px, 3.5vw, 19px);
+  position: relative;
+  line-height: 1.35;
+}
+.ivory small {
+  font-size: clamp(10px, 2.8vw, 13px);
+  opacity: 0.77;
+  font-weight: 600;
+}
+.ivory b.high:before,
+.ivory b.low:before {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+  background: currentColor;
+  width: 4px;
+  height: 4px;
+  top: -4px;
+  left: calc(50% - 2px);
+}
+.ivory b.low:before {
+  top: auto;
+  bottom: -1px;
+}
+.keyboard .ebony {
+  position: absolute;
+  top: 0;
+  margin-left: -3.7%;
+  padding: 0;
+  width: 7.4%;
+  height: 55%;
+  z-index: 2;
+  background: linear-gradient(100deg, #0b1b39 0%, #233e61 13%, #172d4d 63%, #0c1938 98%);
+  border: 1px solid #0b142e;
+  border-top: 0;
+  border-radius: 0 0 6px 6px;
+  box-shadow:
+    0 4px 4px #0a193b69,
+    inset 0 -6px #06102c,
+    inset 0 -8px #4c6081,
+    inset 1px 0 #607e98;
+}
+.keyboard .ivory.target,
+.keyboard .ivory.sounding {
+  background: linear-gradient(#ffb85b, #fff5a2 45%, #ffbb4e 100%);
+  color: #55260b;
+  box-shadow:
+    inset 0 -7px #d48032,
+    inset 0 -10px #fff1b4,
+    0 0 21px 4px #ffcb6566;
+}
+.keyboard .ivory.sounding {
+  background: linear-gradient(#66efda, #adfff2 50%, #6ce4e8);
+  color: #073050;
+  box-shadow:
+    inset 0 -7px #3395ac,
+    inset 0 -10px #c2fffd,
+    0 0 27px #48f4ddaa;
+}
+.ivory.target:before,
+.ivory.sounding:before {
+  content: "";
+  position: absolute;
+  left: calc(50% - 6px);
+  top: 23%;
+  width: 12px;
+  height: 12px;
+  border-right: 3px solid currentColor;
+  border-bottom: 3px solid currentColor;
+  transform: rotate(45deg);
+  animation: inviteKey 1.1s ease-in-out infinite;
+}
+.keyboard .pressed {
+  animation: playKey 0.22s ease-out;
+}
+.keyboard .miss.pressed {
+  animation-name: missKey;
+}
+@keyframes inviteKey {
+  50% {
+    transform: translateY(9px) rotate(45deg);
+  }
+}
+@keyframes playKey {
+  0%,
+  30% {
+    transform: scaleY(0.945);
+    filter: brightness(1.23);
+  }
+}
+@keyframes missKey {
+  0%,
+  30% {
+    background: #ffb8a6;
+    transform: scaleY(0.965);
+  }
+}
+.pianoActions {
+  display: flex;
+  justify-content: center;
+  gap: clamp(5px, 2vw, 14px);
+  margin-top: clamp(17px, 3.3vh, 35px);
+}
+.pianoActions button {
+  padding: 8px clamp(9px, 3.3vw, 22px);
+  gap: 5px;
+  font-size: clamp(13px, 3.7vw, 16px);
+}
+.pianoActions svg {
+  width: 18px;
+  height: 18px;
+}
+.songList {
+  display: grid;
+  gap: 7px;
+}
+.songList button {
+  display: flex;
+  gap: 10px;
+  margin: 0;
+  text-align: left;
+  white-space: normal;
+  justify-content: flex-start;
+  padding: 8px 12px;
+  border-radius: 15px;
+}
+.songList b,
+.songList small {
+  display: block;
+}
+.songList small {
+  font-size: 11px;
+  color: #cce5ef;
+}
+.songList .disc {
+  font:
+    600 15px Georgia,
+    serif;
+  color: #ffe298;
+}
+.songList em {
+  margin-left: auto;
+  font-style: normal;
+  font-size: 11px;
+  white-space: nowrap;
+}
+@media (max-height: 670px) {
+  .recital {
+    top: 63px;
+    bottom: 11px;
+  }
+  .piece button {
+    min-height: 35px;
+  }
+  .piece button span {
+    font-size: 26px;
+  }
+  .measures {
+    margin: 7px auto 5px;
+  }
+  .cue {
+    margin-bottom: 12px;
+    font-size: 14px;
+  }
+  .keyboard .ivory {
+    padding-bottom: 11px;
+  }
+  .ivory b {
+    font-size: 13px;
+  }
+  .ivory small {
+    line-height: 1.35;
+  }
+}
+@media (max-height: 620px) and (orientation: landscape) {
+  .recital {
+    top: 7px;
+    bottom: 6px;
+  }
+  .piece {
+    width: min(50%, 420px);
+  }
+  .piece button {
+    min-height: 36px;
+  }
+  .piece button span {
+    font-size: 23px;
+  }
+  .piece small {
+    font-size: 12px;
+    padding: 3px 7px;
+  }
+  .measures {
+    height: 4px;
+    margin: 6px auto 4px;
+  }
+  .measureLabel {
+    font-size: 11px;
+  }
+  .keyboard {
+    height: 30vh;
+    width: min(83%, 690px);
+  }
+  .keyboard .ivory {
+    padding-bottom: 11px;
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 7px;
+  }
+  .ivory b {
+    font-size: 14px;
+  }
+  .ivory small {
+    font-size: 11px;
+  }
+  .ivory.target:before,
+  .ivory.sounding:before {
+    width: 9px;
+    height: 9px;
+    border-width: 2px;
+  }
+  .pianoActions {
+    margin-top: 12px;
+  }
+  .pianoActions button {
+    min-height: 34px;
+    padding: 5px 15px;
+    font-size: 13px;
+  }
+  .cue {
+    font-size: 13px;
+    margin-bottom: 8px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .keyboard button,
+  .ivory.target:before,
+  .ivory.sounding:before {
+    animation: none;
+  }
+}
+
+@media (max-width: 355px) {
+  .pianoActions button {
+    padding-inline: 8px;
+  }
+  .pianoActions button svg {
+    width: 15px;
+    height: 15px;
   }
 }
 </style>
@@ -2134,6 +2624,8 @@ function visitor(c, x, y, r, kind, t = tide) {
 }
 
 const icons = {
+  piano:
+    'M2 4H22V20H2ZM7 5V13M12 5V13M17 5V13M6 13H8V5H6ZM11 13H13V5H11ZM16 13H18V5H16ZM7 13V20M12 13V20M17 13V20',
   home: 'M3 11 12 3 21 11V21H15V14H9V21H3Z',
   audio: 'M4 10H8L13 5V19L8 14H4ZM16 9Q19 12 16 15M19 6Q25 12 19 18',
   mute: 'M3 10H7L12 5V19L7 14H3ZM16 9L22 15M16 15L22 9',
@@ -2169,6 +2661,9 @@ const screenEl = $('#screen'),
 const stateKey = 'starTide2.1';
 let saved = {
     scores: Array(30).fill(0),
+    performances: {},
+    pianoSteps: {},
+    lastPiano: null,
     pearls: [],
     name: '小澜',
     wear: 0,
@@ -2245,6 +2740,7 @@ function closeBox() {
   lastPanel = '';
 }
 function display(which, html) {
+  if (mode === 'piano' && which !== 'piano') piano.stop();
   closeBox();
   mode = which;
   epoch++;
@@ -2265,6 +2761,7 @@ function soundLabel() {
   $('#audio').innerHTML = icon(saved.mute ? 'mute' : 'audio') + (saved.mute ? '静音' : '声音');
 }
 function layout() {
+  if (mode === 'piano') return piano.resize();
   let b = $('.artboard')?.getBoundingClientRect();
   if (!b) return;
   if (mode === 'play') {
@@ -2274,6 +2771,7 @@ function layout() {
 }
 function fit() {
   let box = cv.getBoundingClientRect();
+  const resized = W !== box.width || H !== box.height;
   W = box.width;
   H = box.height;
   if (!W || !H) return;
@@ -2282,9 +2780,11 @@ function fit() {
   cv.width = round(W * D);
   cv.height = round(H * D);
   ctx.setTransform(D, 0, 0, D, 0, 0);
-  cancelStroke();
-  touches.clear();
-  held = null;
+  // 帧率降低时只调整画布像素密度。保留同一坐标系内正在绘制的洋流和多指手势。
+  if (resized) {
+    cancelStroke();
+    touches.clear();
+  }
   tailTime = -1;
   scenery(scene);
   layout();
@@ -2300,14 +2800,16 @@ function home() {
   visit = -1;
   shine = 0;
   if (scene !== floor(k / 6)) scenery(floor(k / 6));
+  const selected = piano.lastSong();
   display(
     'home',
     '<div class="hero"><div class="tag">STAR TIDE Ⅱ</div><h1>晚安星海</h1><p>星海奇旅</p></div><div class="dock"><div class="welcome"></div>' +
+      btn('pOpen', '跟弹钢琴<small>' + selected.title + '　›</small>', 'piano', 'primary pianoEntry') +
       btn(
         'start',
-        (amount() ? '继续旅程' : '启程') + '<small>' + areas[scene][0] + '　›</small>',
+        (amount() ? '继续闯关' : '洋流闯关') + '<small>' + areas[scene][0] + '　›</small>',
         '',
-        'primary start',
+        'start',
       ) +
       '<div class="shortcuts">' +
       btn('atlas', '星图', 'map') +
@@ -2319,9 +2821,11 @@ function home() {
   );
   $('.welcome').textContent = transient
     ? '进度仅在本次打开期间保留'
-    : amount()
-      ? saved.name + ' 和你，点亮了 ' + amount() + ' / 30 片星海'
-      : '画一道洋流，陪小水母去追星';
+    : saved.pianoSteps[selected.id]
+      ? '从上次的音符继续，慢慢弹就好'
+      : amount()
+        ? saved.name + ' 和你，点亮了 ' + amount() + ' / 30 片星海'
+        : '不用识谱，跟着亮起的琴键弹一首歌';
 }
 function atlas(k) {
   chapter = k;
@@ -2606,7 +3110,8 @@ function playEvent(k, value) {
     let [x, y] = worldPoint(value.p);
     scatter(x, y, cream);
     ripple(x, y, teal);
-    note(value.pink ? 2 : 0, (g.lit.length + 2) % 9, 0.74, x / W);
+    const [, pitch, voice] = stageNote(g.song[g.song.length - 1], g.song.length - 1);
+    note(voice, pitch, 0.74, x / W);
     if (st.gate && st.gate[4] === g.lit.length) {
       message('光门打开了');
       chord(2);
@@ -3028,6 +3533,10 @@ function encodeSong(text) {
       : location.href.split(/[?#]/)[0];
   return root + '#duo=' + token;
 }
+// 洋流碰星的即时音高必须和寄给好友的音乐信一致。
+function stageNote([x, y], i) {
+  return [i * 2, round(8 - y * 0.019), i % 2 ? 2 : 0];
+}
 function music(src = 'draft') {
   draftMode = src === 'draft';
   locked = src === 'in';
@@ -3038,10 +3547,7 @@ function music(src = 'draft') {
     tempo = receive.speed;
     instrument = 2;
   } else {
-    layer =
-      src === 'stage'
-        ? g.song.map(([x, y], i) => [i * 2, round(8 - y * 0.019), i % 2 ? 2 : 0])
-        : saved.draft.map((a) => a.slice());
+    layer = src === 'stage' ? g.song.map(stageNote) : saved.draft.map((a) => a.slice());
     reply = [];
     instrument = 0;
     tempo = src === 'stage' ? 96 : saved.tempo || 96;
@@ -3240,6 +3746,905 @@ async function ship(action) {
   }
 }
 
+// 跟弹与回放共用一份主旋律。数字是拍长，小写 g a b 属于低一组，c d e 属于高一组。
+const pianoAudio = (() => {
+  const midi = {
+    g: 55,
+    a: 57,
+    b: 59,
+    C: 60,
+    D: 62,
+    E: 64,
+    F: 65,
+    G: 67,
+    A: 69,
+    B: 71,
+    c: 72,
+    d: 74,
+    e: 76,
+  };
+  const leftHand = new Map();
+  function score(id, title, subtitle, bpm, first, phrases, chords) {
+    const white = Object.values(midi);
+    const keys = white.slice(white.indexOf(midi[first]), white.indexOf(midi[first]) + 8);
+    const notes = [];
+    let t = 0;
+    phrases.forEach((line, p) => {
+      for (const word of line.split(' ')) {
+        const m = midi[word[0]],
+          d = word.length > 1 ? Number(word.slice(1)) : 1;
+        notes.push({ m, t, d, p });
+        t += d;
+      }
+    });
+    leftHand.set(id, arrange(id, chords.split(' '), t));
+    return { id, title, subtitle, bpm, keys, notes, duration: t };
+  }
+
+  // 使用开放排列，把根音和三音拉开，给左手在手机小扬声器上留出清晰的音区。
+  const voicings = {
+    C: [36, 43, 52, 55, 60],
+    Ce: [40, 48, 55, 60, 64],
+    Cg: [43, 48, 52, 55, 60],
+    Dm: [38, 45, 53, 57, 62],
+    Em: [40, 47, 55, 59, 64],
+    Am: [33, 45, 52, 60, 64],
+    F: [41, 48, 53, 57, 60],
+    G: [31, 43, 50, 59, 62],
+    G7: [31, 43, 53, 59, 62],
+    Gb: [35, 43, 50, 55, 59],
+    G4: [31, 43, 50, 60, 62],
+    D7: [38, 45, 54, 60, 62],
+  };
+  function arrange(id, progression, end) {
+    const events = [];
+    const triple = id === 'birthday',
+      largo = id === 'canon' || id === 'home';
+    for (let i = 0; i < progression.length; i++) {
+      const start = triple ? 1 + 3 * i : 2 * i;
+      const last = i === progression.length - 1;
+      const pitches = voicings[progression[i]];
+      function add(offset, index, length, gain) {
+        if (start + offset < end)
+          events.push({ t: start + offset, m: pitches[index], d: length, amp: gain });
+      }
+      // 收束时轻轻滚奏，留出最后的共鸣。伴奏音都保留独立起拍，便于分片预排。
+      if (last) {
+        add(0, 0, 2.4, 0.56);
+        add(0.0625, 1, 2.1, 0.35);
+        add(0.125, 2, 2, 0.38);
+        add(0.1875, 3, 1.8, 0.3);
+        continue;
+      }
+      if (triple) {
+        add(0, 0, 2.4, 0.57);
+        add(1, 1, 0.95, 0.39);
+        add(1, 2, 0.91, 0.29);
+        add(2, 2, 0.65, 0.28);
+        if (i % 2 === 0) add(2, 3, 0.66, 0.2);
+      } else if (id === 'jingle' || id === 'tigers') {
+        add(0, i % 2 === 0 ? 0 : 1, 0.92, 0.5);
+        add(1, 2, 0.66, 0.38);
+        add(1, 3, 0.63, 0.24);
+      } else if (id === 'joy') {
+        add(0, 0, 1.77, 0.51);
+        add(0.5, 1, 1.25, 0.32);
+        add(1, 2, 0.86, 0.37);
+        if (i % 2 === 0) add(1, 3, 0.9, 0.24);
+      } else {
+        const swell = largo && i >= progression.length / 2 ? 1.12 : 1;
+        add(0, 0, 2.2, 0.58 * swell);
+        add(0.5, 1, 1.55, 0.41);
+        add(1, 2, 1.24, 0.43 * swell);
+        add(1.5, i % 4 === 3 ? 1 : 3, 0.86, 0.32);
+        if (largo && i % 4 === 2) add(1.75, 4, 0.68, 0.19);
+      }
+    }
+    return events;
+  }
+  const songs = [
+    score(
+      'twinkle',
+      '小星星',
+      '法国童谣 · 星光分解和弦',
+      98,
+      'C',
+      [
+        'C C G G A A G2',
+        'F F E E D D C2',
+        'G G F F E E D2',
+        'G G F F E E D2',
+        'C C G G A A G2',
+        'F F E E D D C2',
+      ],
+      'C Ce F Cg Dm Ce G7 C Ce F C G Em F Ce G Am Em F Cg Dm Ce G7 C',
+    ),
+    score(
+      'joy',
+      '欢乐颂',
+      '贝多芬 · 第九交响曲主题节选',
+      108,
+      'C',
+      ['E E F G G F E D', 'C C D E E1.5 D0.5 D2', 'E E F G G F E D', 'C C D E D1.5 C0.5 C2'],
+      'C G7 C G Am C D7 G C G7 C G Am Ce G7 C',
+    ),
+    score(
+      'tigers',
+      '两只老虎',
+      '法国童谣 · 轻快跳音版',
+      110,
+      'C',
+      [
+        'C D E C C D E C',
+        'E F G2 E F G2',
+        'G0.5 A0.5 G0.5 F0.5 E C',
+        'G0.5 A0.5 G0.5 F0.5 E C',
+        'C G C2 C G C2',
+      ],
+      'C C Am C C G C G G7 C G7 C C C G C',
+    ),
+    score(
+      'birthday',
+      '生日快乐',
+      '三拍子 · 送给特别的人',
+      96,
+      'g',
+      ['g0.75 g0.25 a g C b2', 'g0.75 g0.25 a g D C2', 'g0.75 g0.25 G E C b a', 'F0.75 F0.25 E C D C2'],
+      'C G7 G7 C C F G7 C',
+    ),
+    score(
+      'jingle',
+      '铃儿响叮当',
+      '节日舞步 · 副歌节选',
+      142,
+      'C',
+      [
+        'E E E2 E E E2',
+        'E G C D E4',
+        'F F F F F E E E0.5 E0.5',
+        'E D D E D2 G2',
+        'E E E2 E E E2',
+        'E G C D E4',
+        'F F F F F E E E0.5 E0.5',
+        'G G F D C4',
+      ],
+      'C C C C C G C C F F F C G4 C D7 G C C Am C C G C C F F F C G4 G7 C C',
+    ),
+    score(
+      'canon',
+      '卡农',
+      '帕赫贝尔 · 八白键主题改编',
+      108,
+      'E',
+      ['e2 d2 c2 B2', 'A2 G2 A2 B2', 'c2 B2 A2 G2', 'F2 E2 F2 d2 c2'],
+      'C Gb Am Em F Ce F G C Gb Am Em F Ce Dm G7 C',
+    ),
+    score(
+      'home',
+      '念故乡',
+      '德沃夏克 · 新世界交响曲慢板节选',
+      78,
+      'C',
+      [
+        'E1.5 G0.5 G2 E1.5 D0.5 C2',
+        'D1.5 E0.5 G1.5 E0.5 D4',
+        'E1.5 G0.5 G2 E1.5 D0.5 C2',
+        'D1.5 E0.5 D1.5 C0.5 C4',
+      ],
+      'C Cg Am F Dm Cg G4 G C Ce Am F Dm G7 C C',
+    ),
+  ];
+  // 以 24 kHz 预制少量琴弦，邻近三个半音共用一组波形。每次击键只需启动一个采样声部，
+  // 不在点击回调中申请一整排泛音振荡器。每根弦含两个衰减速度略异的同音分量。
+  function makeString(ctx, m) {
+    const rate = 24000,
+      length = rate * 4,
+      buffer = ctx.createBuffer(1, length, rate),
+      x = buffer.getChannelData(0);
+    const fundamental = 440 * 2 ** ((m - 69) / 12),
+      high = Math.min(1, Math.max(0, (m - 33) / 45));
+    const spectrum = [
+      0.66 + high * 0.46,
+      0.87 - high * 0.49,
+      0.48 - high * 0.24,
+      0.28,
+      0.21,
+      0.13,
+      0.073,
+      0.026,
+      0.052,
+      0.072,
+      0.049,
+      0.048,
+      0.036,
+      0.032,
+      0.019,
+      0.011,
+      0.009,
+      0.017,
+      0.014,
+      0.012,
+    ];
+    const stretch = 0.00011 + 0.00039 * high ** 3;
+    for (let j = 0; j < spectrum.length; j++) {
+      const k = j + 1,
+        f = fundamental * k * Math.sqrt(1 + stretch * (k * k - 1));
+      if (f > 8500) break;
+      const phase = 1.24 * Math.cos(k * 2.19) + k * 0.52;
+      const power = spectrum[j] / (1 + (f / 3600) ** 2);
+      for (let voice = 0; voice < 2; voice++) {
+        const decay = voice
+          ? 0.71 + 0.8 * high + 0.14 * j + 0.00032 * f
+          : 3.6 + high + j * 0.51 + 0.0022 * f;
+        const w = (2 * Math.PI * f * (voice ? 1.00097 : 1)) / rate,
+          damp = Math.exp(-decay / rate);
+        const a = 2 * Math.cos(w) * damp,
+          b = damp * damp;
+        let now = power * (voice ? 0.54 : 0.46) * Math.sin(phase),
+          prev = (power * (voice ? 0.54 : 0.46) * Math.sin(phase - w)) / damp;
+        const last = Math.min(length, Math.ceil((9 * rate) / decay));
+        // 衰减正弦的二阶差分递推，避免在每个采样点计算超越函数。
+        for (let i = 0; i < last; i++) {
+          x[i] += now;
+          const next = a * now - b * prev;
+          prev = now;
+          now = next;
+        }
+      }
+    }
+    let seed = 7829 + m,
+      noise = 0,
+      peak = 0.01;
+    const attack = rate * (0.0049 - high * 0.0032);
+    for (let i = 0; i < length; i++) {
+      if (i < 4000) {
+        seed = (Math.imul(1664525, seed) + 1013904223) | 0;
+        noise = 0.63 * noise + (0.37 * seed) / 2147483648;
+        x[i] +=
+          (0.29 * noise + 0.16 * Math.sin(i * 0.041) + 0.08 * Math.sin(i * 0.067)) * Math.exp(-i / 480);
+      }
+      x[i] *= Math.min(1, i / attack, (length - 1 - i) / 900);
+      peak = Math.max(peak, Math.abs(x[i]));
+    }
+    for (let i = 0; i < length; i++) x[i] /= peak;
+    return buffer;
+  }
+
+  // 早期反射与短混响共用一份立体声脉冲。左右声道时差使耳机中也有空间感。
+  function room(ctx) {
+    const rate = ctx.sampleRate,
+      ir = ctx.createBuffer(2, Math.ceil(rate * 0.93), rate);
+    let seed = 775468;
+    for (let j = 0; j < 2; j++) {
+      const x = ir.getChannelData(j);
+      let s = 0;
+      for (let i = Math.floor(0.021 * rate); i < x.length; i++) {
+        seed = (Math.imul(1664525, seed) + 1013904223) | 0;
+        s = 0.61 * s + (0.39 * seed) / 2147483648;
+        x[i] = s * (1.8 / Math.sqrt(rate)) * Math.exp((-6.4 * i) / rate);
+      }
+      x[Math.round((0.0127 + j * 0.0049) * rate)] += 0.12;
+      x[Math.round((0.038 - j * 0.0063) * rate)] -= 0.085;
+      x[Math.round((0.051 + j * 0.007) * rate)] += 0.066;
+    }
+    return ir;
+  }
+
+  function create(ctx, output) {
+    const samples = new Map();
+    let impulse, group;
+    const curve = Float32Array.from({ length: 2049 }, (_, i) => {
+      // 输入先留出 6 dB 余量，映射时恢复原响度，避免和弦峰值碰到 WaveShaper 的硬截断。
+      const x = i / 512 - 2;
+      return Math.abs(x) <= 0.66
+        ? x
+        : Math.sign(x) * (0.66 + 0.34 * Math.tanh((Math.abs(x) - 0.66) / 0.34));
+    });
+    function channel() {
+      const main = ctx.createGain(),
+        left = ctx.createBiquadFilter(),
+        wet = ctx.createConvolver(),
+        peak = ctx.createWaveShaper(),
+        master = ctx.createGain();
+      main.gain.value = 0.5;
+      left.type = 'lowpass';
+      left.frequency.value = 3100;
+      left.Q.value = -2;
+      left.connect(main);
+      wet.normalize = false;
+      wet.buffer = impulse || (impulse = room(ctx));
+      peak.curve = curve;
+      main.connect(peak);
+      main.connect(wet);
+      wet.connect(peak);
+      peak.connect(master);
+      master.connect(output);
+      return { main, left, master, playing: new Set() };
+    }
+    function strike(m, when, duration, gain, back) {
+      if (!group) group = channel();
+      const g = group;
+      const anchor = 3 * Math.round(m / 3);
+      if (!samples.has(anchor)) samples.set(anchor, makeString(ctx, anchor));
+      const start = Math.max(ctx.currentTime, when),
+        source = ctx.createBufferSource(),
+        env = ctx.createGain();
+      source.buffer = samples.get(anchor);
+      const ratio = 2 ** ((m - anchor) / 12);
+      source.playbackRate.value = ratio;
+      const hold = Math.min(3.3, Math.max(0.08, duration) * 0.95 + 0.055),
+        release = back ? 0.53 : 0.45;
+      const level = gain * (0.94 + 0.05 * Math.min(1, duration));
+      env.gain.setValueAtTime(level, start);
+      env.gain.setValueAtTime(level, start + hold);
+      env.gain.exponentialRampToValueAtTime(0.0001, start + hold + release);
+      source.connect(env);
+      let node = env;
+      if (ctx.createStereoPanner) {
+        node = ctx.createStereoPanner();
+        node.pan.value = Math.max(-0.37, Math.min(0.31, (m - 58) * 0.012));
+        env.connect(node);
+      }
+      node.connect(back ? g.left : g.main);
+      g.playing.add(source);
+      source.onended = () => g.playing.delete(source);
+      source.start(start);
+      source.stop(start + hold + release + 0.01);
+    }
+    function play(midi, whenSeconds, durationSeconds) {
+      strike(midi, whenSeconds, durationSeconds, 0.91, false);
+    }
+    function backing(song, fromBeat, toBeat, atSeconds, secondsPerBeat) {
+      for (const { t, m, d, amp } of leftHand.get(song.id)) {
+        if (t >= fromBeat && t < toBeat)
+          strike(m, atSeconds + (t - fromBeat) * secondsPerBeat, d * secondsPerBeat, amp, true);
+      }
+    }
+    function stop() {
+      if (!group) return;
+      const old = group,
+        t = ctx.currentTime;
+      group = null;
+      // 旧组整体淡出，连同房间尾音一起静音。下一次按键接入新组，不受上一次淡出的影响。
+      old.master.gain.setValueAtTime(1, t);
+      old.master.gain.linearRampToValueAtTime(0, t + 0.018);
+      for (const src of old.playing) src.stop(t + 0.02);
+    }
+    return { play, backing, stop };
+  }
+  return { songs, create };
+})();
+
+// 乐句提示、琴键判定、自动演奏都从同一份曲谱读取。玩家可以停下来找键，只有主动按对才记进度。
+const piano = (() => {
+  const { songs } = pianoAudio;
+  const names = ['Do', 'Do♯', 'Re', 'Re♯', 'Mi', 'Fa', 'Fa♯', 'Sol', 'Sol♯', 'La', 'La♯', 'Si'];
+  let song, part, cursor, instrument, playback, staff, panels, keys, status, tools;
+  let glowAt, glowX, glowY, pulseAt, noteKey;
+  const lookup = (id) => songs.find((s) => s.id === id);
+  const lastSong = () => lookup(saved.lastPiano) || songs[0];
+  const finished = () => cursor === song.notes.length;
+  const solved = () => songs.filter((s) => saved.performances[s.id] > 0).length;
+  const clock = () => ac.currentTime;
+  function resumeAt(s) {
+    const n = saved.pianoSteps[s.id];
+    return Number.isInteger(n) && n >= 0 && n < s.notes.length ? n : 0;
+  }
+  function sound() {
+    if (saved.mute || !ac || !bus) return null;
+    return (instrument ||= pianoAudio.create(ac, bus));
+  }
+  function stop() {
+    playback = null;
+    instrument?.stop();
+  }
+  function playHead() {
+    return playback ? max(playback.first, playback.head) : min(cursor, song.notes.length - 1);
+  }
+  function keyboard(s) {
+    const label = (m) => names[m % 12];
+    return s.keys
+      .map((m, i) => {
+        const black = s.keys[i + 1] === m + 2;
+        const key =
+          '<button class="ivory" data-midi="' +
+          m +
+          '" aria-label="' +
+          (i + 1) +
+          ' ' +
+          label(m) +
+          '"><b class="' +
+          (m >= 72 ? 'high' : m < 60 ? 'low' : '') +
+          '">' +
+          label(m) +
+          '</b><small>' +
+          (i + 1) +
+          '</small></button>';
+        return (
+          key +
+          (black
+            ? '<button class="ebony" style="left:' +
+              (i + 1) * 12.5 +
+              '%" data-midi="' +
+              (m + 1) +
+              '" aria-label="' +
+              label(m + 1) +
+              '"></button>'
+            : '')
+        );
+      })
+      .join('');
+  }
+  function open(s = lastSong()) {
+    stop();
+    musicOn = false;
+    visit = -1;
+    song = s;
+    cursor = resumeAt(song);
+    saved.lastPiano = song.id;
+    save();
+    part = [];
+    song.notes.forEach((n, i) => {
+      const row = (part[n.p] ||= { first: i, end: i });
+      row.end = i + 1;
+    });
+    glowAt = pulseAt = -10;
+    glowX = glowY = noteKey = null;
+    scenery(songs.indexOf(song) % areas.length);
+    display(
+      'piano',
+      '<div class="recital"><div class="piece"><button data-act="pList" aria-label="换曲，当前曲目' +
+        song.title +
+        '">' +
+        '<span>' +
+        song.title +
+        '</span><small>换曲 ⌄</small></button>' +
+        '<div class="measures">' +
+        part.map(() => '<span><i></i></span>').join('') +
+        '</div><div class="measureLabel"></div></div><div class="melodyStaff" aria-hidden="true"></div>' +
+        '<div class="cue" role="status"></div><div class="keyboard" aria-label="钢琴，键盘数字 1 到 8">' +
+        keyboard(song) +
+        '</div><div class="pianoActions"></div></div>',
+    );
+    panels = $('.measures');
+    status = $('.cue');
+    tools = $('.pianoActions');
+    keys = [...document.querySelectorAll('[data-midi]')];
+    for (const key of keys) {
+      // 指尖刚落下就响。保留键盘或辅助功能产生的 click，忽略触摸后的合成 click。
+      key.onpointerdown = (e) => {
+        if (e.button === 0) {
+          e.preventDefault();
+          press(+key.dataset.midi);
+        }
+      };
+      key.onclick = (e) => {
+        if (e.detail === 0) press(+key.dataset.midi);
+      };
+    }
+    controls();
+    refresh();
+    resize();
+  }
+  function resize() {
+    staff = $('.melodyStaff').getBoundingClientRect();
+    glowX = glowY = null;
+  }
+  function controls() {
+    if (playback) {
+      tools.innerHTML =
+        btn('pPause', playback.paused ? '继续听' : '暂停', playback.paused ? 'go' : 'pause') +
+        btn('pStop', finished() ? '结束回放' : '回到跟弹', '', 'primary') +
+        (finished() ? btn('pInvite', '分享') : btn('pList', '换曲'));
+    } else if (finished()) {
+      tools.innerHTML =
+        btn('pReplay', '再听', 'go') +
+        btn('pNext', '下一曲', '', 'primary') +
+        btn('pAgain', '重弹') +
+        btn('pInvite', '分享');
+    } else {
+      tools.innerHTML =
+        btn('pPhrase', '听本句', 'music') + btn('pDemo', '听全曲', 'go') + btn('pAgain', '重弹', 'retry');
+    }
+  }
+  function refresh() {
+    const at = playHead(),
+      n = song.notes[at],
+      idx = n.p;
+    const total = playback ? max(0, playback.head + 1) : cursor;
+    for (let i = 0; i < part.length; i++) {
+      const f = part[i];
+      panels.children[i].firstElementChild.style.transform =
+        'scaleX(' + limit((total - f.first) / (f.end - f.first)) + ')';
+    }
+    const title = playback
+      ? playback.paused
+        ? '已暂停'
+        : playback.kind === 'replay'
+          ? '伴奏回放'
+          : '示范'
+      : finished()
+        ? '演奏完成'
+        : '第 ' + (idx + 1) + ' / ' + part.length + ' 句';
+    $('.measureLabel').textContent = title + '　·　' + total + ' / ' + song.notes.length + ' 音';
+    const next = !playback && !finished();
+    for (const k of keys) {
+      const m = +k.dataset.midi,
+        focus = n.m === m && next;
+      k.classList.toggle('target', focus);
+      k.classList.toggle('sounding', !!playback && playback.head >= 0 && n.m === m);
+      k.setAttribute('aria-current', String(focus));
+      k.disabled = !next;
+    }
+    if (playback) {
+      status.textContent = playback.paused
+        ? '暂停中，旋律在这里等你'
+        : playback.kind === 'replay'
+          ? '弹完啦！听听配上伴奏的旋律'
+          : playback.kind === 'phrase'
+            ? '听这一句，看琴键亮起的顺序'
+            : '先听一遍，再慢慢弹';
+    } else if (finished()) {
+      status.textContent =
+        '✦　已点亮 ' + solved() + ' / ' + songs.length + ' 首　·　' + (online ? '护照已盖章' : '演奏完成');
+      if (transient) status.textContent = '演奏完成 · 进度仅在本次打开期间保留';
+    } else {
+      const prev = song.notes[at - 1],
+        repeat = prev && prev.m === n.m;
+      status.textContent =
+        (repeat ? '再弹一次　' : at ? '下一个音　' : '按金色琴键　') +
+        names[n.m % 12] +
+        ' · ' +
+        (song.keys.indexOf(n.m) + 1);
+    }
+  }
+  function sparkle(at, accent) {
+    const [x, y] = point(at);
+    glowAt = tide;
+    ripple(x, y, accent ? gold : teal, 0.45);
+    scatter(x, y, accent ? gold : teal, accent ? 23 : 8, accent ? 1.04 : 0.52);
+    happy = 0.43;
+    if (accent) shine = 1.15;
+  }
+  function flash(midi, error = false) {
+    const key = keys.find((k) => +k.dataset.midi === midi);
+    if (!key) return;
+    key.classList.toggle('miss', error);
+    key.classList.remove('pressed');
+    void key.offsetWidth;
+    key.classList.add('pressed');
+    if (!error) {
+      noteKey = key.getBoundingClientRect();
+      pulseAt = tide;
+    }
+  }
+  function press(midi) {
+    if (mode !== 'piano' || !shade.hidden || playback || finished()) return;
+    audio();
+    const n = song.notes[cursor],
+      correct = midi === n.m;
+    // 错音给很短的回声，不扣分、不跳过曲谱上的音。
+    sound()?.play(midi, ac.currentTime, correct ? limit((0.92 * n.d * 60) / song.bpm, 0.26, 1.5) : 0.16);
+    flash(midi, !correct);
+    if (!correct) {
+      status.textContent = '没关系，试试亮着的 ' + names[n.m % 12];
+      return;
+    }
+    const end = part[n.p].end === cursor + 1;
+    sparkle(cursor, end);
+    cursor++;
+    saved.pianoSteps[song.id] = finished() ? 0 : cursor;
+    if (finished()) {
+      saved.performances[song.id] = (saved.performances[song.id] || 0) + 1;
+      launchPlayback('replay', true);
+      visit = 3;
+      visitAt = tide - 0.5;
+      shine = 3.5;
+    } else refresh();
+    save();
+  }
+  function keydown(e) {
+    if (mode !== 'piano' || !shade.hidden || e.ctrlKey || e.altKey || e.metaKey) return;
+    const i = '12345678'.indexOf(e.key);
+    const index =
+      i >= 0 ? i : ['KeyA', 'KeyS', 'KeyD', 'KeyF', 'KeyG', 'KeyH', 'KeyJ', 'KeyK'].indexOf(e.code);
+    if (index >= 0) {
+      e.preventDefault();
+      if (!e.repeat) press(song.keys[index]);
+    }
+  }
+  // 触摸节奏只用于练习，回放按曲谱原时值还原。声音走音频时钟，画面慢一帧也不会改变拍速。
+  function launchPlayback(kind, automatic = false) {
+    if (saved.mute || !ac) {
+      if (automatic) {
+        controls();
+        refresh();
+      }
+      notify('已静音，开启声音后可听伴奏回放');
+      return;
+    }
+    if (!automatic) stop();
+    const range = kind === 'phrase' ? part[song.notes[cursor].p] : { first: 0, end: song.notes.length };
+    const { first, end } = range;
+    const start = song.notes[first].t;
+    playback = {
+      kind,
+      first,
+      end,
+      head: first - 1,
+      next: first,
+      scheduled: start,
+      start,
+      until: song.notes[end]?.t ?? song.duration,
+      spb: (60 / song.bpm) * (kind === 'phrase' ? 1.2 : 1),
+      at: clock() + (automatic ? 1.04 : 0.08),
+      paused: false,
+    };
+    controls();
+    refresh();
+    tick();
+  }
+  function pause() {
+    const p = playback;
+    if (!p) return;
+    if (!p.paused) {
+      p.paused = true;
+      instrument?.stop();
+    } else {
+      if (saved.mute || !ac) return notify('请先开启声音');
+      // 续播从当前音的起点起，既能听清余音也不会漏掉下一个键。
+      p.paused = false;
+      p.next = max(p.first, p.head);
+      p.head = p.next - 1;
+      p.start = p.scheduled = song.notes[p.next].t;
+      p.at = clock() + 0.06;
+    }
+    controls();
+    refresh();
+  }
+  function returnToKeys() {
+    stop();
+    controls();
+    refresh();
+  }
+  function tick() {
+    const p = playback;
+    if (!p || p.paused) return;
+    const now = clock(),
+      here = p.start + (now - p.at) / p.spb,
+      voice = sound();
+    const ahead = min(p.until, here + 0.32 / p.spb);
+    if (p.scheduled < ahead) {
+      const from = max(p.scheduled, here - 0.06 / p.spb);
+      if (from < ahead) voice?.backing(song, from, ahead, p.at + (from - p.start) * p.spb, p.spb);
+      p.scheduled = ahead;
+    }
+    while (p.next < p.end && song.notes[p.next].t < ahead) {
+      const n = song.notes[p.next++],
+        at = p.at + (n.t - p.start) * p.spb;
+      if (at >= now - 0.08) voice?.play(n.m, max(now, at), n.d * p.spb * 0.96);
+    }
+    let before = p.head;
+    while (p.head + 1 < p.end && song.notes[p.head + 1].t <= here) p.head++;
+    if (before !== p.head) {
+      flash(song.notes[p.head].m);
+      sparkle(p.head, part[song.notes[p.head].p].end === p.head + 1);
+      refresh();
+    }
+    if (here >= p.until + 0.52 / p.spb) {
+      playback = null;
+      controls();
+      refresh();
+    }
+  }
+  function list() {
+    if (playback && !playback.paused) pause();
+    openBox(
+      'TIDAL PIANO',
+      '星海曲集',
+      '<p>已点亮 ' +
+        solved() +
+        ' / ' +
+        songs.length +
+        ' 首　·　选一首跟着光弹奏</p><div class="songList">' +
+        songs
+          .map((s, i) => {
+            const n = resumeAt(s);
+            return btn(
+              'pSong' + i,
+              '<span class="disc">' +
+                (saved.performances[s.id] ? '✦' : String(i + 1).padStart(2, '0')) +
+                '</span><span><b>' +
+                s.title +
+                '</b><small>' +
+                s.subtitle +
+                '</small></span><em>' +
+                (n
+                  ? '继续 ' + n + '/' + s.notes.length
+                  : saved.performances[s.id]
+                    ? '已点亮'
+                    : '共 ' + s.notes.length + ' 音') +
+                '</em> ›',
+              '',
+              s === song ? 'active' : '',
+            );
+          })
+          .join('') +
+        '</div>',
+    );
+  }
+  function action(key) {
+    if (key === 'pOpen') open();
+    else if (key === 'pList') list();
+    else if (key.startsWith('pSong')) {
+      const target = songs[+key.slice(5)];
+      if (target === song && !finished()) closeBox();
+      else if (target) open(target);
+    } else if (key === 'pInvite') invite();
+    else if (key === 'pCopy') copyInvite();
+    else if (key === 'pPause') pause();
+    else if (key === 'pStop') returnToKeys();
+    else if (key === 'pDemo') launchPlayback('demo');
+    else if (key === 'pPhrase') launchPlayback('phrase');
+    else if (key === 'pReplay') launchPlayback('replay');
+    else if (key === 'pNext') open(songs[(songs.indexOf(song) + 1) % songs.length]);
+    else if (key === 'pAgain') {
+      saved.pianoSteps[song.id] = 0;
+      open(song);
+    }
+  }
+  // 同曲邀请只带内置曲目的标识，避免把玩家的音乐信、演奏进度或本地路径一起转发。
+  function invite() {
+    if (playback && !playback.paused) pause();
+    openBox(
+      'TIDAL PIANO',
+      '送一首《' + song.title + '》',
+      '<p>朋友打开就能听完整编曲，也能跟着琴键弹。</p><input id="tuneLink" readonly aria-label="同曲邀请网址">' +
+        btn('pCopy', '复制链接', '', 'primary') +
+        '<small class="note" id="copied" role="status">只分享曲目，不包含个人存档。</small>',
+    );
+    const link = $('#tuneLink');
+    link.value = 'https://zhuixunzhe.github.io/ai-playground/sea/#piano=' + song.id;
+    link.onclick = () => link.select();
+  }
+  async function copyInvite() {
+    const link = $('#tuneLink'),
+      msg = $('#copied');
+    try {
+      await navigator.clipboard.writeText(link.value);
+      msg.textContent = '已复制，可发给朋友一起弹。';
+    } catch {
+      link.focus();
+      link.select();
+      msg.textContent = '请长按复制选中的网址。';
+    }
+  }
+  function fromLink(id) {
+    const s = lookup(id);
+    if (s) open(s);
+    else notify('没有找到这首曲子，试试曲集里的其他歌吧');
+  }
+  function silence() {
+    if (playback && !playback.paused) pause();
+    instrument?.stop();
+  }
+  // 曲谱在同一句中固定位置，从左到右读。音高决定星点高度，琴键号码始终与实际键位一致。
+  function point(at) {
+    const n = song.notes[at],
+      row = part[n.p],
+      span = row.end - row.first;
+    const dx = min(staff.width / span, 94);
+    return [
+      staff.left + staff.width / 2 + (at - row.first - (span - 1) * 0.5) * dx,
+      staff.top + staff.height * (0.644 - (song.keys.indexOf(n.m) - 3.5) * 0.044),
+    ];
+  }
+  function paint(c, dt) {
+    const cur = playHead(),
+      row = part[song.notes[cur].p],
+      atEnd = finished() && !playback;
+    const r = min(23, (staff.width / (row.end - row.first)) * 0.344, staff.height * 0.118);
+    const [x, y] = point(cur),
+      t = tide;
+    const h = staff.height;
+    c.save();
+    c.lineCap = 'round';
+    let glint = limit(1 - (t - pulseAt) * 2.4);
+    if (glint > 0 && noteKey) {
+      const center = noteKey.left + noteKey.width / 2;
+      blob(c, center, noteKey.top, min(200, noteKey.width * 1.8), gold, glint * 0.9);
+      const g = fade(c, 0, noteKey.top, 0, noteKey.top - h * 0.86, [gold + '66', teal + '00']);
+      c.fillStyle = g;
+      c.fillRect(noteKey.left, noteKey.top - h * 0.86, noteKey.width, h * 0.86);
+    }
+    const left = point(row.first)[0],
+      right = point(row.end - 1)[0];
+    const arrived = playback ? playback.head : cursor - 1;
+    for (let j = 0; j < 3; j++) {
+      c.beginPath();
+      for (let i = 0; i <= 60; i++) {
+        let v = i / 60,
+          u = lerp(left - 2 * r, right + 2 * r, v);
+        const b =
+          staff.top + staff.height * (0.67 + 0.059 * (j - 1) + 0.033 * sin(t * 0.62 + v * 8 + j * 0.31));
+        if (i) c.lineTo(u, b);
+        else c.moveTo(u, b);
+      }
+      stroke(c, '#b2fffe36', 0.87);
+    }
+    for (let i = row.first + 1; i < row.end; i++) {
+      const [a, b] = point(i - 1),
+        [u, v] = point(i);
+      c.beginPath();
+      c.moveTo(a, b);
+      c.bezierCurveTo((a + u) / 2, b, (a + u) / 2, v, u, v);
+      stroke(c, i <= arrived ? teal : '#ccf7ff99', max(1.3, r * 0.111));
+    }
+    c.textAlign = 'center';
+    c.textBaseline = 'middle';
+    c.font = 'bold ' + max(10, r * 0.94) + 'px system-ui';
+    for (let i = row.first; i < row.end; i++) {
+      const [a, b] = point(i),
+        lit = i <= arrived,
+        target = i === cur && !atEnd;
+      const tone = song.notes[i].m,
+        size = target ? r * 1.1 : r;
+      const col = target ? gold : lit ? teal : '#caf3ff';
+      if (target || lit) blob(c, a, b, size * 2.7, col, target ? 0.86 : 0.33);
+      if (target) {
+        disk(c, a, b, size * (1.26 + 0.08 * sin(t * 5)), null, '#fff5c9bd', 1.2);
+        glyph(c, a + r * 0.9, b - r * 0.89, r * 0.46, cream);
+      }
+      disk(
+        c,
+        a,
+        b,
+        size,
+        target ? '#ffdb88' : lit ? '#9af6e4' : '#092753cf',
+        target || lit ? cream : '#cdeeffa6',
+        1.25,
+      );
+      if (lit && !target) glyph(c, a, b, size * 0.65, '#0c5269', 5);
+      else {
+        c.fillStyle = target ? '#472629' : '#eafcff';
+        c.fillText(song.keys.indexOf(tone) + 1, a, b + 0.45);
+      }
+    }
+    // 水母跟着已演奏的旋律游动，当前目标的星光与键盘用相同的颜色。
+    if (h > 82) {
+      const s = min(h * 0.114, staff.width * 0.094, 52);
+      const cx = limit(x, staff.left + s * 1.3, staff.right - s * 1.3);
+      const cy = staff.top + h * 0.214 + sin(t * 1.72) * s * 0.15;
+      const k = 1 - expDecay(8, dt);
+      glowX = lerp(glowX ?? cx, cx, k);
+      glowY = lerp(glowY ?? cy, cy, k);
+      if (!atEnd) {
+        c.setLineDash([1.4, 6]);
+        c.beginPath();
+        c.moveTo(glowX, glowY + s * 0.1);
+        c.lineTo(x, y - r * 1.35);
+        stroke(c, '#fff2b694', 1.45);
+        c.setLineDash([]);
+      }
+      const swell = 1 + max(0, 1 - 4 * (t - glowAt)) * 0.16;
+      bell(c, glowX, glowY, s * swell, homeColor(), saved.wear, true);
+      if (h > 210) {
+        const side = cx > staff.left + staff.width / 2 ? 1 : -1;
+        for (let j = 1; j <= 2; j++)
+          bell(
+            c,
+            glowX + side * (s * (1.55 + j * 0.79)) * -1,
+            glowY + s * 0.36 * sin(t + j * 3),
+            s * (0.49 - j * 0.092),
+            dyes[j],
+          );
+      }
+    }
+    c.restore();
+  }
+  return { fromLink, action, resize, tick, paint, stop, silence, lastSong, keydown };
+})();
+
 function back() {
   if (wonPending()) {
     home();
@@ -3257,6 +4662,7 @@ function close() {
 }
 function act(key) {
   audio();
+  if (/^p[A-Z]/.test(key)) return piano.action(key);
   if (/^level\d+$/.test(key)) return start(+key.slice(5));
   if (/^tab\d+$/.test(key)) return atlas(+key.slice(3));
   for (let name of ['wear', 'dye', 'buddy'])
@@ -3402,10 +4808,11 @@ document.addEventListener('click', (e) => {
 });
 $('#back').onclick = back;
 $('#audio').onclick = () => {
+  if (mode === 'piano' && !saved.mute) piano.silence();
   saved.mute = !saved.mute;
   if (!saved.mute) {
     audio();
-    note(0, 5);
+    if (mode !== 'piano') note(0, 5);
   }
   if (bus) bus.gain.value = saved.mute ? 0 : 0.55;
   soundLabel();
@@ -3421,11 +4828,12 @@ addEventListener('keydown', (e) => {
     else if (mode !== 'home') home();
     return;
   }
+  if (mode === 'piano') return piano.keydown(e);
   if (e.target.closest('input,textarea,button') || !shade.hidden) return;
   if (mode === 'play' && (e.code === 'KeyZ' || e.code === 'Backspace')) act('undo');
   if (mode === 'play' && e.code === 'KeyR') act('retry');
   if (mode === 'music' && e.code === 'Space') act('toggle');
-  if (mode === 'home' && e.key === 'Enter') act('start');
+  if (mode === 'home' && e.key === 'Enter') act('pOpen');
 });
 function cancelStroke() {
   trackLine = null;
@@ -3444,7 +4852,7 @@ function trace(x, y) {
   syncHud();
 }
 cv.onpointerdown = (e) => {
-  if (!shade.hidden) return;
+  if (mode === 'piano' || !shade.hidden) return;
   audio();
   if (cv.setPointerCapture) cv.setPointerCapture(e.pointerId);
   let x = e.clientX,
@@ -3586,6 +4994,7 @@ document.addEventListener('visibilitychange', () => {
   last = 0;
   touches.clear();
   cancelStroke();
+  if (document.hidden && mode === 'piano') piano.silence();
   if (document.hidden && ac) ac.suspend().catch(() => {});
   else if (!document.hidden && ac && !saved.mute) ac.resume().catch(() => {});
 });
@@ -3630,7 +5039,8 @@ function frame(ms) {
       ripple(held.x, held.y, gold, 2.2);
       secret(0, held.x, held.y);
     }
-    songTick();
+    if (mode === 'piano') piano.tick();
+    else songTick();
   }
   if (!paused || ms % 240 < 28) paint(paused ? 0 : dt);
   requestAnimationFrame(frame);
@@ -3676,6 +5086,8 @@ function paint(dt) {
     let r = min(W * 0.36, H * 0.33) * (visit === 3 ? 1 : 0.65);
     visitor(c, lerp(W + 1.6 * r, -1.54 * r, f), H * (0.58 - 0.14 * sin(f * PI)), r, visit);
   }
+  // 庆祝时让鲸鱼游过谱面后方，保留每个音符的可读性。
+  if (mode === 'piano') piano.paint(c, dt);
   after(c, dt);
 }
 function init() {
@@ -3686,7 +5098,8 @@ function init() {
   fit();
   home();
   paint(0);
-  if (location.hash.startsWith('#duo=')) {
+  if (location.hash.startsWith('#piano=')) piano.fromLink(location.hash.slice(7));
+  else if (location.hash.startsWith('#duo=')) {
     receive = checkGift(location.hash.slice(5));
     if (receive) letters();
     else notify('音乐信不完整，可以重新创作一首');

@@ -33,6 +33,7 @@ const server = http
           errors.push(e.message);
         });
         p.setDefaultTimeout(5000);
+        await require('./piano.cjs')(p, engine, url);
         await p.goto(url);
         let tap = (x) => p.tap('[data-act="' + x + '"]'),
           get = (s) => p.evaluate((s) => eval(s), s),
@@ -73,14 +74,21 @@ const server = http
           let a = q[0];
           await p.mouse.move(...a);
           await p.mouse.down();
+          // 在画线过程中触发降采样，首关仍须用原笔迹抵达终点。
+          await get('low=false; measure=99; slow=56');
+          await p.waitForFunction(() => low);
+          assert(await get('!!trackLine && touches.size===1'));
           for (let pt of q.slice(1)) await p.mouse.move(...pt, { steps: 8 });
           await p.mouse.up();
         };
         await run(coords);
+        assert(await get('!!g.motion || g.won'), '松手后未形成洋流');
         await p.waitForFunction(() => g.won);
         await p.waitForSelector('#panelTitle', { timeout: 6500 });
         await snap('end');
+        const notes = await get('g.song.map(stageNote)');
         await tap('song');
+        assert.deepEqual(await get('layer'), notes);
         let u = await get('encodeSong("星海 🌊 <回信>")');
         await p.goto(url + '?t=1' + u.slice(u.indexOf('#')));
         await tap('listen');

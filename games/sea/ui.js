@@ -1,4 +1,6 @@
 const icons = {
+  piano:
+    'M2 4H22V20H2ZM7 5V13M12 5V13M17 5V13M6 13H8V5H6ZM11 13H13V5H11ZM16 13H18V5H16ZM7 13V20M12 13V20M17 13V20',
   home: 'M3 11 12 3 21 11V21H15V14H9V21H3Z',
   audio: 'M4 10H8L13 5V19L8 14H4ZM16 9Q19 12 16 15M19 6Q25 12 19 18',
   mute: 'M3 10H7L12 5V19L7 14H3ZM16 9L22 15M16 15L22 9',
@@ -34,6 +36,9 @@ const screenEl = $('#screen'),
 const stateKey = 'starTide2.1';
 let saved = {
     scores: Array(30).fill(0),
+    performances: {},
+    pianoSteps: {},
+    lastPiano: null,
     pearls: [],
     name: '小澜',
     wear: 0,
@@ -110,6 +115,7 @@ function closeBox() {
   lastPanel = '';
 }
 function display(which, html) {
+  if (mode === 'piano' && which !== 'piano') piano.stop();
   closeBox();
   mode = which;
   epoch++;
@@ -130,6 +136,7 @@ function soundLabel() {
   $('#audio').innerHTML = icon(saved.mute ? 'mute' : 'audio') + (saved.mute ? '静音' : '声音');
 }
 function layout() {
+  if (mode === 'piano') return piano.resize();
   let b = $('.artboard')?.getBoundingClientRect();
   if (!b) return;
   if (mode === 'play') {
@@ -139,6 +146,7 @@ function layout() {
 }
 function fit() {
   let box = cv.getBoundingClientRect();
+  const resized = W !== box.width || H !== box.height;
   W = box.width;
   H = box.height;
   if (!W || !H) return;
@@ -147,9 +155,11 @@ function fit() {
   cv.width = round(W * D);
   cv.height = round(H * D);
   ctx.setTransform(D, 0, 0, D, 0, 0);
-  cancelStroke();
-  touches.clear();
-  held = null;
+  // 帧率降低时只调整画布像素密度。保留同一坐标系内正在绘制的洋流和多指手势。
+  if (resized) {
+    cancelStroke();
+    touches.clear();
+  }
   tailTime = -1;
   scenery(scene);
   layout();
@@ -165,14 +175,16 @@ function home() {
   visit = -1;
   shine = 0;
   if (scene !== floor(k / 6)) scenery(floor(k / 6));
+  const selected = piano.lastSong();
   display(
     'home',
     '<div class="hero"><div class="tag">STAR TIDE Ⅱ</div><h1>晚安星海</h1><p>星海奇旅</p></div><div class="dock"><div class="welcome"></div>' +
+      btn('pOpen', '跟弹钢琴<small>' + selected.title + '　›</small>', 'piano', 'primary pianoEntry') +
       btn(
         'start',
-        (amount() ? '继续旅程' : '启程') + '<small>' + areas[scene][0] + '　›</small>',
+        (amount() ? '继续闯关' : '洋流闯关') + '<small>' + areas[scene][0] + '　›</small>',
         '',
-        'primary start',
+        'start',
       ) +
       '<div class="shortcuts">' +
       btn('atlas', '星图', 'map') +
@@ -184,9 +196,11 @@ function home() {
   );
   $('.welcome').textContent = transient
     ? '进度仅在本次打开期间保留'
-    : amount()
-      ? saved.name + ' 和你，点亮了 ' + amount() + ' / 30 片星海'
-      : '画一道洋流，陪小水母去追星';
+    : saved.pianoSteps[selected.id]
+      ? '从上次的音符继续，慢慢弹就好'
+      : amount()
+        ? saved.name + ' 和你，点亮了 ' + amount() + ' / 30 片星海'
+        : '不用识谱，跟着亮起的琴键弹一首歌';
 }
 function atlas(k) {
   chapter = k;

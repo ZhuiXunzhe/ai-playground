@@ -130,7 +130,8 @@ function playEvent(k, value) {
     let [x, y] = worldPoint(value.p);
     scatter(x, y, cream);
     ripple(x, y, teal);
-    note(value.pink ? 2 : 0, (g.lit.length + 2) % 9, 0.74, x / W);
+    const [, pitch, voice] = stageNote(g.song[g.song.length - 1], g.song.length - 1);
+    note(voice, pitch, 0.74, x / W);
     if (st.gate && st.gate[4] === g.lit.length) {
       message('光门打开了');
       chord(2);

@@ -63,3 +63,29 @@ for (let j = 0; j < routes.length; j++)
     count++;
   }
 console.log('云端急递模拟成功', count, '局');
+
+// 所有曲目都必须能在当前八个白键上弹出，乐句边界要和音频调度使用同一条时间线。
+const { songs } = new Function(load('games/sea/piano-audio.js') + '\nreturn pianoAudio;')();
+const names = new Set();
+for (const song of songs) {
+  assert(!names.has(song.id));
+  names.add(song.id);
+  assert.equal(song.keys.length, 8);
+  let t = 0,
+    part = 0;
+  for (const note of song.notes) {
+    assert(song.keys.includes(note.m), song.title + ' 有琴键以外的音符');
+    assert(note.p === part || note.p === part + 1);
+    assert(note.d > 0 && note.t === t);
+    t += note.d;
+    part = note.p;
+  }
+  assert.equal(song.duration, t);
+}
+console.log(
+  '星海跟弹曲谱',
+  songs.length,
+  '首',
+  songs.reduce((n, s) => n + s.notes.length, 0),
+  '音',
+);

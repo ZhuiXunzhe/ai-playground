@@ -29,6 +29,27 @@ section input{user-select:text;-webkit-user-select:text;border:2px solid #442640
 .legend{display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap}
 .legend div{background:#fff6dc;border-radius:12px;padding:6px;font-size:13px}
 .legend img{width:34px;height:34px}
+#wardrobe{display:grid;gap:7px;margin-block:12px}
+#wardrobe button{display:flex;align-items:center;text-align:left;gap:10px;padding:5px 9px 5px 5px;margin:0;box-shadow:none;border-color:#92534c}
+#wardrobe img{width:min(50px,14vw);border-radius:10px}
+#wardrobe small{display:block;color:#91533e}
+#wardrobe strong{margin-left:auto;font-size:13px}
+#wardrobe .on{background:#ffdf79}
+#wardrobe button:disabled{background:#ecd5bf;color:#805958;border-color:#b28b73;cursor:default}
+@media(max-height:620px){
+  section.dressing{padding:9px 12px 11px}
+  .dressing h2{font-size:20px;margin-bottom:4px}
+  .dressing p{font-size:13px;margin:5px 0}
+  #wardrobe{gap:5px;margin-block:7px}
+  #wardrobe button{gap:6px;padding:3px 5px}
+  #wardrobe img{width:40px}
+}
+@media(max-height:510px) and (min-width:620px){
+  section.dressing{width:min(100%,710px)}
+  #wardrobe{grid-template-columns:repeat(3,1fr)}
+  #wardrobe button{font-size:14px}
+  #wardrobe strong{font-size:12px}
+}
 </style></head><body>
 <canvas aria-label="怪兽夜市"></canvas><div id="safe"></div><div id="keys"></div>
 <div id="overlay" hidden><section tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="popTitle"></section></div>

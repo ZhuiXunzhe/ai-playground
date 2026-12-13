@@ -34,7 +34,7 @@ const library = [
     title: '怪兽夜市',
     en: 'MONSTER MARKET',
     kind: '限时经营',
-    short: '猜口味，卡准节拍出餐',
+    short: '猜口味赚星币，装点小摊',
     goal: '完成挑战局并得分',
     color: '#ffb6c7',
     ink: '#e74d78',
@@ -62,8 +62,8 @@ const library = [
     title: '晚安星海 2',
     en: 'STAR TIDE II',
     kind: '音乐探索',
-    short: '画洋流，给朋友寄旋律',
-    goal: '点亮一关或每日漂流',
+    short: '跟着光弹琴，画洋流闯关',
+    goal: '弹完一曲或完成一次航行',
     color: '#ccc2ff',
     ink: '#8562cc',
     cover: '发光水母在珊瑚间彼此相遇',
@@ -128,7 +128,10 @@ function statusFor(game) {
     const data = JSON.parse(localStorage.getItem(game.storage) || '{}'),
       field = data[game.field];
     if (game.id === 'feast') return Number(data.visits) > 0 && Number(field) > 0;
-    return Object.values(field || {}).some((n) => n > 0) || (game.id === 'sea' && data.daily > 0);
+    return (
+      Object.values(field || {}).some((n) => n > 0) ||
+      (game.id === 'sea' && (data.daily > 0 || Object.values(data.performances || {}).some((n) => n > 0)))
+    );
   } catch {
     return false;
   }

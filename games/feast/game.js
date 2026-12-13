@@ -13,7 +13,29 @@ let page = 'home',
   beat = -1,
   archivePics = [],
   foodPics = [];
-let saved = { quiet: false, seen: [], best: 0, bestCombo: 0, visits: 0, clears: 0, tip: false },
+// 星币只解锁装扮，使用累计值，换装不扣币。首晚即使提前打烊也能挂上花灯。
+const stalls = [
+  { name: '星灯小串', need: 0, dark: '#622444', main: '#df5b42', light: '#ffcf63', motif: '灯火' },
+  { name: '锦鲤花灯', need: 3, dark: '#832249', main: '#f64063', light: '#ffbaa9', motif: '落樱' },
+  { name: '潮汐水母', need: 36, dark: '#16336f', main: '#019eba', light: '#70fff0', motif: '水泡' },
+  { name: '玉兔望月', need: 68, dark: '#462577', main: '#9258d0', light: '#ffcaef', motif: '月华' },
+  { name: '金麟游龙', need: 108, dark: '#742535', main: '#e6881f', light: '#fff279', motif: '金雨' },
+];
+function level(stars) {
+  return stalls.filter((t) => stars >= t.need).length - 1;
+}
+let saved = {
+    stars: 0,
+    stall: 0,
+    gift: false,
+    quiet: false,
+    seen: [],
+    best: 0,
+    bestCombo: 0,
+    visits: 0,
+    clears: 0,
+    tip: false,
+  },
   volatile = false,
   sticky = '',
   challenge = null;
@@ -23,6 +45,8 @@ try {
 } catch {
   volatile = true;
 }
+if (!Number.isSafeInteger(saved.stars) || saved.stars < 0) saved.stars = 0;
+if (!Number.isInteger(saved.stall) || saved.stall < 0 || saved.stall > level(saved.stars)) saved.stall = 0;
 function save() {
   try {
     localStorage.setItem('starlitFeast1', JSON.stringify(saved));
@@ -145,6 +169,8 @@ function start(practice = false, seed = challenge?.seed || today()) {
     maxStreak: 0,
     perfect: 0,
     unlocks: 0,
+    earnings: 0,
+    settled: false,
   };
   next();
   twinkle();
@@ -223,7 +249,9 @@ function submit(timeout = false) {
   let perfect = ok && abs(hitZone(s) - 0.5) <= 0.16;
   let details = '',
     score = 0,
-    discovery = false;
+    discovery = false,
+    coins = 0,
+    combo = false;
   if (ok) {
     s.served++;
     s.streak++;
@@ -236,6 +264,14 @@ function submit(timeout = false) {
       (perfect ? 80 : 0) +
       (s.practice ? 0 : floor((50 * s.remaining) / o.patience));
     s.points += score;
+    combo = s.streak % 3 === 0;
+    coins = s.practice ? 1 : 1 + Number(perfect) + (combo ? 2 : 0);
+    s.earnings += coins;
+    if (combo) {
+      const { cx, cy } = layout();
+      for (let side of [-1, 1]) puff(cx + side * 140, cy, side === 1 ? gold : rose, 28, 1.38);
+      [1046, 1318, 1568, 2093].forEach((v, i) => tone(v, 0.06, 0.32, 0.32 + 0.085 * i, 'triangle'));
+    }
     if (!saved.seen.includes(o.who)) {
       saved.seen.push(o.who);
       s.unlocks++;
@@ -256,12 +292,26 @@ function submit(timeout = false) {
       ? '客人等太久啦'
       : '第 ' + (error + 1) + ' 口要' + (error === pos ? tastes[o.taste] : treats[answer(o)[error]]);
   }
-  s.react = { ok, error, score, perfect, details, timeout, life: ok ? 1.01 : 1.82 };
+  s.react = { ok, error, score, perfect, details, timeout, coins, combo, life: ok ? 1.01 : 1.82 };
   buttons = [];
 }
 function finish() {
   let s = state;
+  // 只在收摊时结算一笔，重开或半途退出不会带走未入账的星币。
+  if (s.settled) return;
+  s.settled = true;
   page = 'result';
+  s.bonus = saved.gift ? 0 : 3;
+  saved.gift = true;
+  let before = level(saved.stars);
+  saved.stars += s.bonus + s.earnings;
+  let after = level(saved.stars);
+  s.newStall = after > before ? after : 0;
+  if (s.newStall) {
+    saved.stall = after;
+    [659, 784, 988, 1318, 1568, 1976].forEach((v, i) => tone(v, 0.08, 0.51, 0.25 + i * 0.11, 'triangle'));
+  }
+  s.ended = clock;
   s.record = !s.practice && s.points > saved.best;
   s.cleared = s.lives > 0 && s.i === 12;
   if (!s.practice) {
@@ -269,9 +319,9 @@ function finish() {
     saved.bestCombo = max(saved.bestCombo, s.maxStreak);
     saved.visits++;
     if (s.cleared) saved.clears++;
-    save();
   }
-  if (s.cleared) {
+  save();
+  if (s.cleared || s.newStall) {
     twinkle();
     puff(wide ? 647 : 210, H * 0.24, gold, 70, 2.4);
   }

@@ -56,7 +56,10 @@ function statusFor(game) {
     const data = JSON.parse(localStorage.getItem(game.storage) || '{}'),
       field = data[game.field];
     if (game.id === 'feast') return Number(data.visits) > 0 && Number(field) > 0;
-    return Object.values(field || {}).some((n) => n > 0) || (game.id === 'sea' && data.daily > 0);
+    return (
+      Object.values(field || {}).some((n) => n > 0) ||
+      (game.id === 'sea' && (data.daily > 0 || Object.values(data.performances || {}).some((n) => n > 0)))
+    );
   } catch {
     return false;
   }

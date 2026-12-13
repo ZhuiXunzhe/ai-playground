@@ -51,13 +51,18 @@ async function assemble(id) {
   let html = load('template.html');
   if (id === 'cloud')
     return pretty(
-      html.replace('/*STYLE*/', () => load('style.css')).replace('/*DATA*/', () => parts('logic art game')),
+      html
+        .replace('/*STYLE*/', () => load('style.css'))
+        .replace('/*DATA*/', () => parts('logic art music game')),
       'html',
       117,
     );
   if (id === 'sea') {
-    let css = await prettier.format(load('style.css'), { parser: 'css', printWidth: 100 }),
-      js = await pretty(parts('engine levels art creatures ui play music main'));
+    let css = await prettier.format(load('style.css') + '\n' + load('piano.css'), {
+        parser: 'css',
+        printWidth: 100,
+      }),
+      js = await pretty(parts('engine levels art creatures ui play music piano-audio piano main'));
     return html
       .replace('<html lang', '<html data-arcade lang')
       .replace('/*STYLE*/', () => css)

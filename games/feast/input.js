@@ -46,6 +46,7 @@ function popup(title, html) {
   keys.inert = true;
   overlay.hidden = false;
   pop.innerHTML = '<h2 id="popTitle">' + title + '</h2>' + html;
+  pop.classList.toggle('dressing', Boolean(pop.querySelector('#wardrobe')));
   pop.scrollTop = 0;
   pop.focus();
 }
@@ -60,7 +61,11 @@ function cardPhoto(kind, n) {
   c = can.getContext('2d');
   c.lineJoin = 'round';
   c.lineCap = 'round';
-  if (kind === 'face') face(n, 100, 119, 81, 'base', 0, 0.2);
+  if (kind === 'lamp') {
+    let { dark, main } = stalls[n];
+    box(0, 0, 200, 200, 0, grad(0, 200, dark, main));
+    ornament(n, 100, 89, 2.15, 1, 0);
+  } else if (kind === 'face') face(n, 100, 119, 81, 'base', 0, 0.2);
   else food(n, 100, 100, 92, -0.1);
   c = old;
   return can.toDataURL();
@@ -84,10 +89,58 @@ function instructions(starting = false) {
     starting ? '第一晚的出摊指南' : '星灯夜市 · 营业指南',
     '<p>看客人的订单，<b>从左到右</b>点食材串起来，按出餐。标着「倒着串」时，从右往左点。</p><div class="legend">' +
       demo +
-      '</div><p>问号是隐藏口味。爱心要香甜，冒火要麻辣，打颤要冰爽。选同类任意一种都对。第 6 单起先猜表情，等 4 秒会出现提示。</p><p>食材齐了就能送。星星进入金区再出餐，额外赚 80 分。连续答对还有连单小费。</p><p>每晚 12 单，超时或串错扣一颗心。练习不限时，还能解锁手帐。</p><p>电脑按 1–6 选菜，空格出餐，Z 撤销，Esc 暂停。</p>' +
+      '</div><p>问号是隐藏口味。爱心要香甜，冒火要麻辣，打颤要冰爽。选同类任意一种都对。第 6 单起先猜表情，等 4 秒会出现提示。</p><p>食材齐了就能送。星星进入金区再出餐，额外赚 80 分。连续答对还有连单小费。</p><p>每晚 12 单，超时或串错扣一颗心。练习不限时。出餐赚星币，首次收摊送锦鲤花灯。</p><p>电脑按 1–6 选菜，空格出餐，Z 撤销，Esc 暂停。</p>' +
       btn('close', '返回') +
       (starting ? btn('begin', '开摊！', true) : ''),
   );
+}
+let lamps = [];
+function wardrobe() {
+  if (!lamps.length) lamps = stalls.map((_, i) => cardPhoto('lamp', i));
+  const entries = stalls
+    .map(({ name, need, motif }, i) => {
+      let locked = need > saved.stars,
+        active = i === saved.stall;
+      let action = locked ? '差 ' + (need - saved.stars) + ' 币' : active ? '已换上' : '换上';
+      return (
+        '<button data-do="wear' +
+        i +
+        '" class="' +
+        (active ? 'on' : '') +
+        '" ' +
+        (locked ? 'disabled' : '') +
+        '><img alt="" src="' +
+        lamps[i] +
+        '"><span>' +
+        name +
+        '<small>' +
+        motif +
+        ' · ' +
+        (need ? need + ' 星币' : '初始') +
+        '</small></span><strong>' +
+        action +
+        '</strong></button>'
+      );
+    })
+    .join('');
+  popup(
+    '我的摊位 · ' + saved.stars + ' 星币',
+    '<p>' +
+      (saved.gift ? '累计星币解锁新装，换装不扣币。' : '首次收摊额外送 3 星币，解锁锦鲤花灯。') +
+      '</p><div id="wardrobe">' +
+      entries +
+      '</div><p>每单 1 星币。挑战中，金心再加 1，每连对 3 单再加 2。收摊自动入账，新装只改变外观。</p>' +
+      btn('close', '返回', true),
+  );
+}
+function wear(id) {
+  if (!stalls[id] || stalls[id].need > saved.stars) return;
+  saved.stall = id;
+  save();
+  hidePopup();
+  twinkle();
+  let x = wide && page === 'result' ? 642 : 210;
+  puff(x, H * 0.43, stalls[id].light, 27, 1.5);
 }
 function book() {
   if (!archivePics.length) archivePics = guests.map((_, i) => cardPhoto('face', i));
@@ -131,7 +184,9 @@ function pause() {
       (state.i + 1) +
       ' / 12 单　·　' +
       (state.practice ? '练习模式' : '营业中') +
-      '</p>' +
+      '</p><p>本局已赚 ' +
+      state.earnings +
+      ' 星币，收摊时入账。<br>中途退出或重开不保留本局星币。</p>' +
       btn('close', '继续营业', true) +
       btn('restart', '重新开摊') +
       btn('mute', saved.quiet ? '开启声音' : '关闭声音') +
@@ -219,6 +274,7 @@ function act(id) {
   }
   if (id === 'share') share();
   if (id === 'book') book();
+  if (id === 'stall') wardrobe();
   if (id === 'again') start(state.practice, state.seed);
   if (id === 'rush' || id === 'practice') {
     opening = id;
@@ -245,6 +301,7 @@ pop.addEventListener('click', (e) => {
     b.textContent = saved.quiet ? '开启声音' : '关闭声音';
   }
   if (id === 'native' || id === 'copy') send(id === 'native');
+  if (id.startsWith('wear')) wear(+id.slice(4));
   if (id.startsWith('guest')) showGuest(+id.slice(-1));
 });
 addEventListener('keydown', (e) => {

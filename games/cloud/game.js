@@ -1,7 +1,15 @@
 const $ = (s) => document.querySelector(s),
   storeKey = 'cloudpost-v1',
   baseShare = 'https://zhuixunzhe.github.io/ai-playground/cloud/';
-let profile = { stars: Array(8).fill(0), best: Array(8).fill(0), skin: 0, mute: false, stage: 0 },
+let profile = {
+    stars: Array(8).fill(0),
+    best: Array(8).fill(0),
+    skin: 0,
+    mute: false,
+    music: 76,
+    fx: 84,
+    stage: 0,
+  },
   noStore = false;
 try {
   let value = JSON.parse(localStorage.getItem(storeKey));
@@ -44,36 +52,34 @@ let stage = challenge?.stage ?? profile.stage,
   scheduled = 0,
   acc = 0,
   helped = false;
-let ac,
-  nextBeat = 0,
-  beat = 0;
-// 用短句和稀疏低音留出音效空间，完美连击带来的和声随时可静音。
-function music() {
-  if (profile.mute || !ac || run.time < nextBeat) return;
-  const riff = [0, 4, 7, 11, 9, 7, 4, 2, 0, 2, 4, 7, 11, 14, 9, 7],
-    chords = [0, -5, -3, -7],
-    freq = [294, 330, 262][styleIndex];
-  const i = beat % 16;
-  let f = freq * 2 ** (riff[i] / 12),
-    root = freq * 2 ** (chords[floor(beat / 8) % 4] / 12);
-  if (i % 2 === 0 || run.streak >= 2) chirp(f, f * 0.998, 0.24, 0.018, 0, 'triangle');
-  if (i % 4 === 0) chirp(root / 2, root / 2, 0.39, 0.039);
-  if (run.aurora > 0) chirp(f * 1.5, f * 1.5, 0.18, 0.015, 0.07);
-  nextBeat += 0.24;
-  beat++;
+let ac, player;
+function unavailable() {
+  player?.stop();
+  profile.mute = true;
+  soundUI();
+  toast('当前浏览器将静音运行');
 }
 function soundOn() {
-  if (profile.mute) return;
+  if (profile.mute || document.hidden || mode === 'paused') {
+    player?.stop();
+    return;
+  }
   try {
-    if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)();
-    if (ac.state === 'suspended') ac.resume();
+    if (!ac) {
+      ac = new (window.AudioContext || window.webkitAudioContext)();
+      player = postPlayer(ac, () =>
+        mode === 'flying' ? [true, run.streak >= 2, run.aurora > 0] : [false, false, false],
+      );
+    }
+    if (ac.state !== 'running') ac.resume().catch(unavailable);
+    player.play(routes[stage][2], profile.music / 100, profile.fx / 100);
   } catch {
-    profile.mute = true;
-    toast('当前浏览器将静音运行');
+    unavailable();
   }
 }
 function chirp(hz, end, d = 0.115, volume = 0.055, t = 0, wave = 'sine') {
-  if (profile.mute || !ac || document.hidden) return;
+  if (!player?.effects || !profile.fx || document.hidden) return;
+  if (!t) player.accent();
   let o = ac.createOscillator(),
     a = ac.createGain(),
     at = ac.currentTime + t;
@@ -81,10 +87,10 @@ function chirp(hz, end, d = 0.115, volume = 0.055, t = 0, wave = 'sine') {
   o.frequency.setValueAtTime(hz, at);
   o.frequency.exponentialRampToValueAtTime(end, at + d);
   a.gain.setValueAtTime(0.0001, at);
-  a.gain.linearRampToValueAtTime(volume, at + 0.013);
+  a.gain.linearRampToValueAtTime(volume * 2.9, at + 0.013);
   a.gain.exponentialRampToValueAtTime(0.0001, at + d);
   o.connect(a);
-  a.connect(ac.destination);
+  a.connect(player.effects);
   o.start(at);
   o.stop(at + d + 0.01);
 }
@@ -131,9 +137,13 @@ function menu() {
         : '长按挂钩，松手飞出　·　' + routes[stage][4] + ' 站';
   if (styleIndex !== routes[stage][2]) horizon(routes[stage][2]);
   soundUI();
+  if (ac) soundOn();
 }
 function soundUI() {
-  $('[data-do=sound]').innerHTML =
+  const speaker = $('header [data-do=sound]');
+  speaker.setAttribute('aria-label', profile.mute ? '开启声音' : '静音');
+  if ($('#master')) $('#master').textContent = profile.mute ? '开启声音' : '全部静音';
+  speaker.innerHTML =
     '<svg viewBox="0 0 24 24"><path d="M3 9H7L12 5V19L7 15H3Z ' +
     (profile.mute ? 'M16 9L22 15M16 15L22 9' : 'M16 9Q19 12 16 15M19 6Q25 12 19 18') +
     '"/></svg>';
@@ -143,13 +153,13 @@ function pick(n) {
   profile.stage = stage;
   save();
   menu();
+  if (!ac) soundOn();
   chirp(420 + stage * 27, 680, 0.15);
 }
 function start() {
   run = newRun(stage, seed);
   cam = 0;
   fxPool = [];
-  nextBeat = beat = 0;
   feedbackTime = 0;
   shake = 0;
   acc = 0;
@@ -186,9 +196,11 @@ function sheet(kind, title, html, sub = 'SKY EXPRESS') {
 }
 function close() {
   if (mode === 'paused') {
+    if (dialog === 'mixer') return pauseSheet();
     mode = autopause ? 'ready' : 'flying';
     scheduled = performance.now();
     acc = 0;
+    soundOn();
   } else if (mode === 'result') {
     if (dialog === 'share') return results();
     return menu();
@@ -206,6 +218,10 @@ function pause() {
   hold = null;
   autopause = mode === 'ready';
   mode = 'paused';
+  player?.stop();
+  pauseSheet();
+}
+function pauseSheet() {
   sheet(
     'paused',
     '航线暂停',
@@ -220,8 +236,37 @@ function pause() {
       '<div>' +
       button('start', '重新派送') +
       button('menu', '返回邮局') +
-      '</div>',
+      '</div>' +
+      button('mixer', '♫　声音设置'),
   );
+}
+function mixer() {
+  const track = postScores[routes[stage][2]];
+  const fader = (id, text) =>
+    '<label class="fader">' +
+    text +
+    '<input type="range" min="0" max="100" data-level="' +
+    id +
+    '" value="' +
+    profile[id] +
+    '"><output>' +
+    profile[id] +
+    '%</output></label>';
+  sheet(
+    'mixer',
+    '空中电台',
+    '<p>♫　' +
+      track.title +
+      '　·　' +
+      track.bpm +
+      ' BPM</p>' +
+      fader('music', '配乐') +
+      fader('fx', '音效') +
+      '<button data-do="sound" id="master"></button>' +
+      button('close', mode === 'paused' ? '返回暂停' : '完成', 'go'),
+    'SKY RADIO',
+  );
+  soundUI();
 }
 function tips() {
   sheet(
@@ -395,8 +440,9 @@ function act(k) {
     toast(profile.mute ? '已静音' : '声音已开启');
     return;
   }
-  soundOn();
+  if (!['start', 'prev', 'next', 'forward', 'pause'].includes(k)) soundOn();
   let map = {
+    mixer,
     pause,
     menu,
     tips,
@@ -672,7 +718,6 @@ function frame(now) {
     feedbackTime = max(0, feedbackTime - dt);
     shake = max(0, shake - dt);
     if (mode === 'flying') {
-      music();
       acc += dt;
       while (acc >= 1 / 120 && mode === 'flying') {
         acc -= 1 / 120;
@@ -702,6 +747,17 @@ skyline(0, 0);
 hero();
 requestAnimationFrame(frame);
 if (location.protocol === 'file:') $('#lobby').hidden = true;
+document.addEventListener('input', (e) => {
+  const level = e.target.dataset.level;
+  if (!['music', 'fx'].includes(level)) return;
+  profile[level] = Number(e.target.value);
+  e.target.nextElementSibling.textContent = profile[level] + '%';
+  soundOn();
+  save();
+});
+document.addEventListener('change', (e) => {
+  if (e.target.dataset.level === 'fx') chirp(510, 700);
+});
 document.addEventListener('click', (e) => {
   let v = e.target.closest('[data-do]');
   if (v) act(v.dataset.do);
@@ -737,7 +793,18 @@ window.addEventListener('keyup', (e) => {
   if (e.code === 'Space' || e.code === 'ArrowUp') up('key');
 });
 window.addEventListener('resize', resize);
-window.addEventListener('blur', pause);
+function background() {
+  pause();
+  player?.stop();
+}
+function foreground() {
+  if (ac && !document.hidden && mode !== 'paused') soundOn();
+}
+window.addEventListener('blur', background);
+window.addEventListener('focus', foreground);
+window.addEventListener('pagehide', background);
+window.addEventListener('pageshow', foreground);
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden) pause();
+  if (document.hidden) background();
+  else foreground();
 });

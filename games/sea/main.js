@@ -15,6 +15,7 @@ function close() {
 }
 function act(key) {
   audio();
+  if (/^p[A-Z]/.test(key)) return piano.action(key);
   if (/^level\d+$/.test(key)) return start(+key.slice(5));
   if (/^tab\d+$/.test(key)) return atlas(+key.slice(3));
   for (let name of ['wear', 'dye', 'buddy'])
@@ -160,10 +161,11 @@ document.addEventListener('click', (e) => {
 });
 $('#back').onclick = back;
 $('#audio').onclick = () => {
+  if (mode === 'piano' && !saved.mute) piano.silence();
   saved.mute = !saved.mute;
   if (!saved.mute) {
     audio();
-    note(0, 5);
+    if (mode !== 'piano') note(0, 5);
   }
   if (bus) bus.gain.value = saved.mute ? 0 : 0.55;
   soundLabel();
@@ -179,11 +181,12 @@ addEventListener('keydown', (e) => {
     else if (mode !== 'home') home();
     return;
   }
+  if (mode === 'piano') return piano.keydown(e);
   if (e.target.closest('input,textarea,button') || !shade.hidden) return;
   if (mode === 'play' && (e.code === 'KeyZ' || e.code === 'Backspace')) act('undo');
   if (mode === 'play' && e.code === 'KeyR') act('retry');
   if (mode === 'music' && e.code === 'Space') act('toggle');
-  if (mode === 'home' && e.key === 'Enter') act('start');
+  if (mode === 'home' && e.key === 'Enter') act('pOpen');
 });
 function cancelStroke() {
   trackLine = null;
@@ -202,7 +205,7 @@ function trace(x, y) {
   syncHud();
 }
 cv.onpointerdown = (e) => {
-  if (!shade.hidden) return;
+  if (mode === 'piano' || !shade.hidden) return;
   audio();
   if (cv.setPointerCapture) cv.setPointerCapture(e.pointerId);
   let x = e.clientX,
@@ -344,6 +347,7 @@ document.addEventListener('visibilitychange', () => {
   last = 0;
   touches.clear();
   cancelStroke();
+  if (document.hidden && mode === 'piano') piano.silence();
   if (document.hidden && ac) ac.suspend().catch(() => {});
   else if (!document.hidden && ac && !saved.mute) ac.resume().catch(() => {});
 });
@@ -388,7 +392,8 @@ function frame(ms) {
       ripple(held.x, held.y, gold, 2.2);
       secret(0, held.x, held.y);
     }
-    songTick();
+    if (mode === 'piano') piano.tick();
+    else songTick();
   }
   if (!paused || ms % 240 < 28) paint(paused ? 0 : dt);
   requestAnimationFrame(frame);
@@ -434,6 +439,8 @@ function paint(dt) {
     let r = min(W * 0.36, H * 0.33) * (visit === 3 ? 1 : 0.65);
     visitor(c, lerp(W + 1.6 * r, -1.54 * r, f), H * (0.58 - 0.14 * sin(f * PI)), r, visit);
   }
+  // 庆祝时让鲸鱼游过谱面后方，保留每个音符的可读性。
+  if (mode === 'piano') piano.paint(c, dt);
   after(c, dt);
 }
 function init() {
@@ -444,7 +451,8 @@ function init() {
   fit();
   home();
   paint(0);
-  if (location.hash.startsWith('#duo=')) {
+  if (location.hash.startsWith('#piano=')) piano.fromLink(location.hash.slice(7));
+  else if (location.hash.startsWith('#duo=')) {
     receive = checkGift(location.hash.slice(5));
     if (receive) letters();
     else notify('音乐信不完整，可以重新创作一首');
