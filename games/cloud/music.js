@@ -282,6 +282,7 @@ function postBand(ctx, output, instruments, theme) {
 function postPlayer(ctx, energy) {
   const bank = postInstruments(ctx);
   const mix = { theme: -1, position: 0, music: null, effects: null, duck: null, timer: null };
+  let duckUntil = 0;
   const master = ctx.createDynamicsCompressor();
   master.threshold.value = -6;
   master.knee.value = 5;
@@ -306,6 +307,8 @@ function postPlayer(ctx, energy) {
     mix.music = mix.effects = mix.duck = null;
   }
   function play(theme, music, fx) {
+    // 在滑杆之后给配乐留出约 4 dB 的余量，旧存档也能听到新的平衡。
+    const musicLevel = music * 0.63;
     if (mix.theme !== theme) {
       stop();
       mix.theme = theme;
@@ -315,12 +318,13 @@ function postPlayer(ctx, energy) {
       mix.effects = ctx.createGain();
       mix.music = ctx.createGain();
       mix.duck = ctx.createGain();
+      duckUntil = 0;
       mix.duck.connect(mix.music).connect(master);
       mix.effects.connect(master);
-      mix.music.gain.value = music;
+      mix.music.gain.value = musicLevel;
       mix.effects.gain.value = fx;
     } else {
-      mix.music.gain.setTargetAtTime(music, ctx.currentTime, 0.009);
+      mix.music.gain.setTargetAtTime(musicLevel, ctx.currentTime, 0.009);
       mix.effects.gain.setTargetAtTime(fx, ctx.currentTime, 0.009);
     }
     if (mix.timer !== null) return;
@@ -342,13 +346,16 @@ function postPlayer(ctx, energy) {
     schedule();
     mix.timer = setInterval(schedule, 36);
   }
-  function accent() {
-    // 短时压低配乐让出投递和挂钩的起音，避免高频叠加掩盖反馈。
+  function accent(delay) {
+    // 同一串提示音只压低一次，后来的短音不能截掉投递和弦最后一拍。
     const gain = mix.duck.gain,
-      now = ctx.currentTime;
+      now = ctx.currentTime,
+      end = now + delay + 0.075;
+    if (end <= duckUntil) return;
+    duckUntil = end;
     gain.cancelScheduledValues(now);
-    gain.setTargetAtTime(0.72, now, 0.009);
-    gain.setTargetAtTime(1, now + 0.085, 0.062);
+    gain.setTargetAtTime(0.24, now, 0.0025);
+    gain.setTargetAtTime(1, duckUntil, 0.085);
   }
   return Object.assign(mix, { play, stop, accent });
 }

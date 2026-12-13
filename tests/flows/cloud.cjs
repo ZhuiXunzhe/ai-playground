@@ -48,6 +48,23 @@ let results = [];
       const readyRms = await readMusic();
       assert(readyRms > 0.0005, '待飞时配乐没有输出 ' + readyRms);
       assert(await p.evaluate(() => mode === 'ready' && run.time === 0));
+      // 两个滑杆独立渐变，必须等两路都进入目标范围。
+      const checkLevels = (fx) =>
+        p.waitForFunction(
+          (target) =>
+            Math.abs(player.music.gain.value - 0.76 * 0.63) < 0.001 &&
+            Math.abs(player.effects.gain.value - target) < 0.001,
+          fx,
+        );
+      await checkLevels(0.84);
+      // 投递三连音期间再松绳，最后一声仍应清楚，结束后配乐应自行恢复。
+      const sent = await p.evaluate(() => {
+        eventFx('mail', run.p);
+        eventFx('release', run.p);
+        return ac.currentTime;
+      });
+      await p.waitForFunction((t) => ac.currentTime - t >= 0.15 && player.duck.gain.value < 0.45, sent);
+      await p.waitForFunction(() => player.duck.gain.value > 0.98);
       const silent = async () =>
         assert(await p.evaluate(() => player.timer === null && !player.effects && !player.music));
       await p.evaluate(() => window.dispatchEvent(new Event('blur')));
@@ -79,6 +96,7 @@ let results = [];
       );
       await adjust('music', 76);
       await adjust('fx', 66);
+      await checkLevels(0.66);
       await p.tap('#sheet [data-do=close]');
       await p.reload();
       assert(await p.evaluate(() => profile.fx === 66 && profile.music === 76));
@@ -86,6 +104,7 @@ let results = [];
       await tap('close');
       await tap('next');
       assert.equal(await p.evaluate(() => player.theme), 1);
+      await checkLevels(0.66);
       await snap('day');
       await tap('next');
       assert.equal(await p.evaluate(() => player.theme), 2);

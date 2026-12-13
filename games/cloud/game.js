@@ -79,7 +79,7 @@ function soundOn() {
 }
 function chirp(hz, end, d = 0.115, volume = 0.055, t = 0, wave = 'sine') {
   if (!player?.effects || !profile.fx || document.hidden) return;
-  if (!t) player.accent();
+  player.accent(t);
   let o = ac.createOscillator(),
     a = ac.createGain(),
     at = ac.currentTime + t;
