@@ -1,5 +1,5 @@
 #screen.piano:before {
-  background: linear-gradient(180deg, #08143789 0%, #07163c15 31%, #02183e26 61%, #071737cf 80%, #040e24ed);
+  background: linear-gradient(180deg, #08143789, #07163c22 30%, #02183e19 60%, #07173788 80%, #040e24ed);
 }
 .recital {
   position: absolute;
@@ -65,24 +65,86 @@
   letter-spacing: 1px;
   font-variant-numeric: tabular-nums;
 }
-.melodyStaff {
-  flex: 1;
-  width: 94%;
-  position: relative;
-  min-height: 0;
-}
 .cue {
-  margin: 0 0 clamp(11px, 2.2vh, 21px);
+  margin-top: clamp(5px, 1.1vh, 11px);
   color: #fff4cd;
   text-shadow: 0 2px 6px #050e32;
-  font-size: clamp(15px, 2.2vh, 21px);
+  font-size: clamp(14px, 1.95vh, 18px);
   font-weight: 600;
   line-height: 1.5;
   letter-spacing: 0.035em;
 }
+.cue span {
+  color: #a4fff0;
+}
+.keyPrompt {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.melodyStaff,
+.keyboard {
+  width: min(94%, 760px);
+}
+.melodyStaff {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  z-index: 1;
+  background:
+    linear-gradient(90deg, #b3f8ff38 1px, transparent 1px) 0 0 / 12.5% 100%,
+    linear-gradient(180deg, #0a2a5500, #04173952);
+  box-shadow:
+    inset -1px 0 #b3f8ff38,
+    inset 0 -2px #adfafca8;
+  -webkit-mask-image: linear-gradient(transparent, black 15%);
+  mask-image: linear-gradient(transparent, black 15%);
+}
+.roll {
+  position: absolute;
+  inset: 0;
+}
+.roll i {
+  position: absolute;
+  width: 7.8%;
+  transform: translateX(-50%);
+  border-radius: 11px;
+  border: 1px solid #cefaffcf;
+  background: linear-gradient(#719fff73, #6bbdffe8 70%, #acf3ff);
+  box-shadow:
+    inset 0 -3px 3px #e2ffffbd,
+    0 0 10px #58d0ff6b;
+}
+.roll .ahead {
+  border-color: #d9fffa;
+  background: linear-gradient(#00d6aaa3, #52ffdc 72%, #cdfff7);
+  box-shadow:
+    inset 0 -3px 3px #e4fffc,
+    0 0 15px #47fff4c9;
+}
+.roll .aim {
+  border-color: #fff9cf;
+  background: linear-gradient(#ff9a26c9, #ffce59 68%, #fffaab);
+  box-shadow:
+    inset 0 -3px 4px #fff9ce,
+    0 0 18px #ffb535c9;
+}
+.roll i:after {
+  content: '';
+  position: absolute;
+  bottom: 8%;
+  height: 3px;
+  left: 20%;
+  width: 60%;
+  border-radius: 4px;
+  background: #ffffffeb;
+  box-shadow: 0 0 6px white;
+}
 .keyboard {
   display: flex;
-  width: min(94%, 760px);
   height: clamp(128px, 23vh, 235px);
   position: relative;
   border-radius: 14px;
@@ -264,7 +326,7 @@
     margin: 7px auto 5px;
   }
   .cue {
-    margin-bottom: 12px;
+    margin-top: 4px;
     font-size: 14px;
   }
   .keyboard .ivory {
@@ -302,9 +364,12 @@
   .measureLabel {
     font-size: 11px;
   }
+  .melodyStaff,
+  .keyboard {
+    width: min(83%, 690px);
+  }
   .keyboard {
     height: 30vh;
-    width: min(83%, 690px);
   }
   .keyboard .ivory {
     padding-bottom: 11px;
@@ -335,7 +400,14 @@
   }
   .cue {
     font-size: 13px;
-    margin-bottom: 8px;
+    margin-top: 1px;
+  }
+  .roll i {
+    width: 6.8%;
+    border-radius: 6px;
+  }
+  .roll i:after {
+    height: 2px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
